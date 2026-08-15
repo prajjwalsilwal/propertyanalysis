@@ -1,0 +1,28 @@
+R1: A1=DEVELOPMENT SCREENING RETURNS
+R2: A2=Use all-in costs and conservative stabilized NOI. Complete development underwriting before controlling land.
+R4: A4=COSTS & STABILIZATION
+R5: A5=Land and acquisition costs | B5=1000000.0
+R6: A6=Hard costs | B6=1.0E7
+R7: A7=Soft costs | B7=1800000.0
+R8: A8=Financing costs / interest | B8=1000000.0
+R9: A9=Contingency | B9=700000.0
+R10: A10=Lease-up / operating reserve | B10=500000.0
+R11: A11=Total development cost | B11=15000000
+R12: A12=Stabilized NOI | B12=1500000.0
+R13: A13=Market cap rate | B13=0.065
+R14: A14=Loan proceeds | B14=9000000.0
+R15: A15=Interest rate | B15=0.065
+R16: A16=Amortization years | B16=30.0
+R17: A17=Sponsor equity | B17=600000.0
+R18: A18=Total equity required | B18=6000000
+R19: A19=KEY OUTPUTS
+R20: A20=Yield on cost | B20=0.1
+R21: A21=Development spread | B21=0.035
+R22: A22=Value-to-cost | B22=1.538461538
+R23: A23=Stabilized value | B23=23076923.08
+R24: A24=Loan-to-cost | B24=0.6
+R25: A25=Loan-to-value | B25=0.39
+R26: A26=Annual debt service | B26=682633.4654
+R27: A27=Stabilized DSCR | B27=2.197372494
+R28: A28=Stabilized cash-on-cash | B28=0.1362277558
+R29: A29=Outside equity required | B29=5400000

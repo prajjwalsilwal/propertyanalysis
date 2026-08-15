@@ -1,0 +1,295 @@
+{
+  "result": {
+    "input": {
+      "address": {
+        "address": "2877 S Beglis Pkwy, Sulphur, LA 70663"
+      },
+      "vintage": {
+        "isDefault": true,
+        "id": "4",
+        "vintageName": "Current_Current",
+        "vintageDescription": "Current Vintage - Current Benchmark"
+      },
+      "benchmark": {
+        "isDefault": true,
+        "benchmarkDescription": "Public Address Ranges - Current Benchmark",
+        "id": "4",
+        "benchmarkName": "Public_AR_Current"
+      }
+    },
+    "addressMatches": [
+      {
+        "tigerLine": {
+          "side": "L",
+          "tigerLineId": "637994571"
+        },
+        "geographies": {
+          "States": [
+            {
+              "STATENS": "01629543",
+              "GEOID": "22",
+              "CENTLAT": "+30.9025928",
+              "AREAWATER": "23708550639",
+              "STATE": "22",
+              "BASENAME": "Louisiana",
+              "STUSAB": "LA",
+              "OID": "2749052402301",
+              "LSADC": "00",
+              "FUNCSTAT": "A",
+              "INTPTLAT": "+30.7083190",
+              "DIVISION": "7",
+              "NAME": "Louisiana",
+              "REGION": "3",
+              "OBJECTID": 17,
+              "CENTLON": "-091.7982299",
+              "AREALAND": "111943089654",
+              "INTPTLON": "-091.6046207",
+              "MTFCC": "G4000"
+            }
+          ],
+          "Combined Statistical Areas": [
+            {
+              "POP100": "",
+              "GEOID": "324",
+              "CENTLAT": "+30.1829259",
+              "AREAWATER": "1791422483",
+              "BASENAME": "Lake Charles-DeRidder, LA",
+              "OID": "2619034687908058",
+              "LSADC": "M0",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+30.1827267",
+              "NAME": "Lake Charles-DeRidder, LA CSA",
+              "OBJECTID": 86,
+              "CSA": "324",
+              "CENTLON": "-093.2170687",
+              "INTPTLON": "-093.2172213",
+              "AREALAND": "10784434011",
+              "HU100": "",
+              "MTFCC": "G3100"
+            }
+          ],
+          "County Subdivisions": [
+            {
+              "COUSUB": "95728",
+              "GEOID": "2201995728",
+              "CENTLAT": "+30.2100480",
+              "AREAWATER": "5699693",
+              "STATE": "22",
+              "BASENAME": "15",
+              "OID": "27690162632661",
+              "LSADC": "28",
+              "FUNCSTAT": "N",
+              "INTPTLAT": "+30.2081492",
+              "NAME": "District 15",
+              "OBJECTID": 32653,
+              "CENTLON": "-093.3167066",
+              "COUSUBCC": "Z1",
+              "AREALAND": "56556981",
+              "INTPTLON": "-093.3200945",
+              "MTFCC": "G4040",
+              "COUSUBNS": "01929859",
+              "COUNTY": "019"
+            }
+          ],
+          "Census Designated Places": [
+            {
+              "DISP_CLR": 3,
+              "NECTAPCI": "N",
+              "GEOID": "2212840",
+              "CENTLAT": "+30.1760108",
+              "AREAWATER": "92282",
+              "BASENAME": "Carlyss",
+              "STATE": "22",
+              "OID": "28090162639369",
+              "LSADC": "57",
+              "PLACE": "12840",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+30.1767427",
+              "NAME": "Carlyss CDP",
+              "OBJECTID": 28752,
+              "PLACECC": "U1",
+              "CENTLON": "-093.3704409",
+              "CBSAPCI": "N",
+              "AREALAND": "28650010",
+              "INTPTLON": "-093.3695892",
+              "PLACENS": "02402749",
+              "MTFCC": "G4210"
+            }
+          ],
+          "Urban Areas": [
+            {
+              "GEOID": "46531",
+              "CENTLAT": "+30.2176397",
+              "AREAWATER": "2314209",
+              "BASENAME": "Lake Charles, LA",
+              "OID": "27021162653927",
+              "UA": "46531",
+              "LSADC": "67",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+30.2125327",
+              "NAME": "Lake Charles, LA Urban Area",
+              "OBJECTID": 2472,
+              "CENTLON": "-093.2505197",
+              "AREALAND": "330841868",
+              "INTPTLON": "-093.2494851",
+              "MTFCC": "G3500"
+            }
+          ],
+          "Counties": [
+            {
+              "GEOID": "22019",
+              "CENTLAT": "+30.2293504",
+              "AREAWATER": "77635798",
+              "STATE": "22",
+              "BASENAME": "Calcasieu",
+              "OID": "27590162623880",
+              "LSADC": "15",
+              "FUNCSTAT": "A",
+              "INTPTLAT": "+30.2295588",
+              "NAME": "Calcasieu Parish",
+              "OBJECTID": 1746,
+              "CENTLON": "-093.3579244",
+              "COUNTYCC": "H1",
+              "COUNTYNS": "00558468",
+              "AREALAND": "2756236673",
+              "INTPTLON": "-093.3580154",
+              "MTFCC": "G4020",
+              "COUNTY": "019"
+            }
+          ],
+          "2024 State Legislative Districts - Upper": [
+            {
+              "GEOID": "22027",
+              "CENTLAT": "+30.2323575",
+              "AREAWATER": "40080576",
+              "STATE": "22",
+              "BASENAME": "27",
+              "OID": "2129036330285182",
+              "SLDU": "027",
+              "LSADC": "LU",
+              "FUNCSTAT": "N",
+              "INTPTLAT": "+30.2335854",
+              "NAME": "State Senate District 27",
+              "OBJECTID": 314,
+              "CENTLON": "-093.2973562",
+              "LSY": "2024",
+              "AREALAND": "752725247",
+              "INTPTLON": "-093.2956318",
+              "MTFCC": "G5210",
+              "LDTYP": "O"
+            }
+          ],
+          "2024 State Legislative Districts - Lower": [
+            {
+              "GEOID": "22033",
+              "CENTLAT": "+30.1714965",
+              "SLDL": "033",
+              "AREAWATER": "24447431",
+              "STATE": "22",
+              "BASENAME": "33",
+              "OID": "2139036330285496",
+              "LSADC": "LL",
+              "FUNCSTAT": "N",
+              "INTPTLAT": "+30.1721682",
+              "NAME": "State House District 33",
+              "OBJECTID": 2134,
+              "CENTLON": "-093.4474662",
+              "LSY": "2024",
+              "AREALAND": "720253893",
+              "INTPTLON": "-093.4544912",
+              "MTFCC": "G5220",
+              "LDTYP": "O"
+            }
+          ],
+          "2020 Census Blocks": [
+            {
+              "SUFFIX": "",
+              "GEOID": "220190033003000",
+              "CENTLAT": "+30.2078843",
+              "BLOCK": "3000",
+              "AREAWATER": "0",
+              "STATE": "22",
+              "BASENAME": "3000",
+              "OID": "210701000536854",
+              "LSADC": "BK",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+30.2078843",
+              "NAME": "Block 3000",
+              "OBJECTID": 8137299,
+              "TRACT": "003300",
+              "CENTLON": "-093.3552384",
+              "BLKGRP": "3",
+              "AREALAND": "591424",
+              "INTPTLON": "-093.3552384",
+              "MTFCC": "G5040",
+              "LWBLKTYP": "L",
+              "UR": "U",
+              "COUNTY": "019"
+            }
+          ],
+          "Census Tracts": [
+            {
+              "GEOID": "22019003300",
+              "CENTLAT": "+30.1789474",
+              "AREAWATER": "134323",
+              "STATE": "22",
+              "BASENAME": "33",
+              "OID": "20790162650049",
+              "LSADC": "CT",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+30.1767427",
+              "NAME": "Census Tract 33",
+              "OBJECTID": 31082,
+              "TRACT": "003300",
+              "CENTLON": "-093.3706468",
+              "AREALAND": "31669621",
+              "INTPTLON": "-093.3695892",
+              "MTFCC": "G5020",
+              "COUNTY": "019"
+            }
+          ],
+          "119th Congressional Districts": [
+            {
+              "GEOID": "2203",
+              "CENTLAT": "+29.8033477",
+              "CDSESSN": "119",
+              "AREAWATER": "7754506781",
+              "BASENAME": "3",
+              "STATE": "22",
+              "OID": "2119036330284381",
+              "LSADC": "C2",
+              "FUNCSTAT": "N",
+              "INTPTLAT": "+29.8045350",
+              "NAME": "Congressional District 3",
+              "OBJECTID": 363,
+              "CENTLON": "-092.0016804",
+              "CD119": "03",
+              "AREALAND": "19765331411",
+              "INTPTLON": "-092.0076145",
+              "MTFCC": "G5200"
+            }
+          ]
+        },
+        "coordinates": {
+          "x": -93.358472313245,
+          "y": 30.20972774378
+        },
+        "addressComponents": {
+          "zip": "70665",
+          "streetName": "BEGLIS",
+          "preType": "",
+          "city": "SULPHUR",
+          "preDirection": "S",
+          "suffixDirection": "",
+          "fromAddress": "2601",
+          "state": "LA",
+          "suffixType": "PKWY",
+          "toAddress": "2899",
+          "suffixQualifier": "",
+          "preQualifier": ""
+        },
+        "matchedAddress": "2877 S BEGLIS PKWY, SULPHUR, LA, 70665"
+      }
+    ]
+  }
+}

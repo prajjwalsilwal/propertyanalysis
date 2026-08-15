@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 
 import httpx
 import pytest
@@ -45,13 +46,14 @@ async def test_load_sulphur_and_monroe_from_yaml() -> None:
 async def test_geo_resolver_merges_default_and_extra_layers(geocoder_mock: respx.MockRouter) -> None:
     _ = geocoder_mock
     async with httpx.AsyncClient() as client:
-        geo = await resolve_address(client, "500 N Huntington Ave, Sulphur, LA 70663")
+        geo = await resolve_address(client, "2877 S Beglis Pkwy, Sulphur, LA 70663")
     assert geo.county == "22019"
-    assert geo.place == "2273640"
+    assert geo.place == "2212840"
     assert geo.cbsa == "29340"
-    assert geo.zcta == "70663"
+    assert geo.zcta == "70665"
     assert geo.school_district == "2200330"
-    assert geo.lat == pytest.approx(30.24202268776)
+    assert geo.tract == "22019003300"
+    assert geo.lat == pytest.approx(30.20972774378)
     assert geo.retrieval_url.startswith("https://geocoding.geo.census.gov/")
 
 
@@ -83,3 +85,28 @@ async def test_retry_honors_retry_after_then_succeeds() -> None:
             response = await request_with_retry(client, "GET", "https://example.test/retry")
     assert response.status_code == 200
     assert calls["n"] == 3
+
+
+def test_credentials_present_reads_dotenv(tmp_path: Path) -> None:
+    from deal_engine.settings import credentials_present
+
+    empty = tmp_path / ".env"
+    empty.write_text("CENSUS_API_KEY=\n", encoding="utf-8")
+    assert credentials_present(empty) is False
+    filled = tmp_path / "filled.env"
+    filled.write_text("CENSUS_API_KEY=abc\n", encoding="utf-8")
+    assert credentials_present(filled) is True
+
+
+def test_missing_production_credentials_and_run_status() -> None:
+    from deal_engine.ingest import overall_run_status
+    from deal_engine.settings import Settings, missing_production_credentials
+
+    empty = Settings(CENSUS_API_KEY="", HUD_USER_TOKEN="", BEA_API_KEY="", BLS_API_KEY="x")
+    missing = missing_production_credentials(empty)
+    assert missing == ["CENSUS_API_KEY", "HUD_USER_TOKEN", "BEA_API_KEY"]
+    assert overall_run_status(missing_credentials=missing, adapter_statuses=["SUCCESS"]) == "DEGRADED"
+    assert overall_run_status(missing_credentials=missing, adapter_statuses=["FAILED"]) == "FAILED"
+    filled = Settings(CENSUS_API_KEY="a", HUD_USER_TOKEN="b", BEA_API_KEY="c")
+    assert missing_production_credentials(filled) == []
+    assert overall_run_status(missing_credentials=[], adapter_statuses=["SUCCESS", "BLOCKED_EXTERNAL"]) == "SUCCESS"

@@ -86,6 +86,7 @@ observation = Table(
     Column("retrieval_url", Text, nullable=False),
     Column("quality_flag", Text),
     Column("moe", Numeric),
+    Column("subject_address", Text),
     UniqueConstraint(
         "geo_id",
         "metric_id",
@@ -112,6 +113,17 @@ adapter_run = Table(
     schema="market",
 )
 
+snapshot = Table(
+    "snapshot",
+    metadata,
+    Column("snapshot_id", BigInteger, primary_key=True, autoincrement=True),
+    Column("market_id", Text, nullable=False),
+    Column("subject_address", Text, nullable=False),
+    Column("geo_key_set", JSONB, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default="now()"),
+    schema="market",
+)
+
 property_table = Table(
     "property",
     metadata,
@@ -125,6 +137,19 @@ property_table = Table(
     Column("units", Integer),
     Column("year_built", Integer),
     Column("created_at", DateTime(timezone=True), server_default="now()"),
+    schema="deal",
+)
+
+screen_table = Table(
+    "screen",
+    metadata,
+    Column("deal_id", Text, primary_key=True),
+    Column("name", Text, nullable=False),
+    Column("address", Text, nullable=False),
+    Column("payload", JSONB, nullable=False),
+    Column("market_snapshot_id", BigInteger),
+    Column("market_snapshot_address", Text),
+    Column("updated_at", DateTime(timezone=True), nullable=False, server_default="now()"),
     schema="deal",
 )
 

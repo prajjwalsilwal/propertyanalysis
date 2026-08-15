@@ -22,3 +22,90 @@ Completeness now counts missing adapters as gaps. INV-7 baseline: 8 test files, 
 
 `uv run ruff check` and `mypy --strict src` clean. 15 unit/static tests passed. Docker daemon is up. Next: PostGIS integration, e2e, replicate. Catch-all respx 404 so unmocked adapter HTTP is BLOCKED rather than an uncaught mock error.
 
+## 2026-08-15 — split BLOCKED, finish five adapters, check-live
+
+**Failure / hole:** mocked e2e could pass with ~empty observations. `BLOCKED` mixed "I didn't finish" with "source does not exist."
+
+**Corrections applied:**
+- Statuses are `SUCCESS | BLOCKED_EXTERNAL | UNFINISHED | FAILED`. Credentials and missing datasets are `BLOCKED_EXTERNAL`. `UNFINISHED` is not a stopping state.
+- `bls_laus` series IDs: `LAUCN` + county FIPS + `0000000` + 3-digit measure. Calcasieu rate `LAUCN220190000000003`. Dash months skipped.
+- Completed `census_bps` (annual comma files, MF + T36M), `fema_nri` (ArcGIS FeatureServer; old zip 301), `irs_migration` (inflow2223 US+foreign total row), `lehd_lodes` (gzip WAC `C000` county filter), `hud_lihtc` (zip + 3-mile haversine; Mozilla UA).
+- `epa_echo` emits raw count, major sources (`-MJ-` in `FacMapIcon`), TRI reporters. Raw count kept as its own metric.
+- `planetary_computer` stays `BLOCKED_EXTERNAL`. No Black Marble substitute.
+- Census API without a key returns HTML "Missing Key" with HTTP 200. ACS uses www2 summary files when no key. PEP uses www2 county CSV.
+- `check-live` target: live Sulphur ingest; fail if overall < 0.60, if any non-satellite layer is 0.00, or SUCCESS with zero rows. Included in `make check`.
+- INV-7 baseline raised to 10 files / 104 asserts. INV-10 unchanged.
+
+**Unit outcome:** 28 passed after fixing LAUS series width (measure is three digits, not two).
+**E2E outcome:** first run 0.4754 because ACS smoke treated the www2 directory HTML as a missing-key page. Smoke HTML check is API-host only. E2E then green including the 0.60 gate on fixtures.
+
+**check-live:** first live run failed `layer hud completeness is 0.0`. LIHTCPUB.zip contains `LIHTCPUB.DBF` / `.ACCDB`, not CSV. Added a dBase III reader. Second live run passed in 37s.
+
+## 2026-08-15 — golden values, DEGRADED, dual-path ACS
+
+**Constraint:** no new adapters. Validation only. Golden tests cite primary sources; parser bugs are fixed, tolerance is not widened.
+
+**Lookups (2026-08-15):**
+- PEP `ESTIMATESBASE2020`: Sulphur city 21826 (`sub-est2024_22.csv` SUMLEV 162); Calcasieu 216785 (`co-est2024-alldata.csv`).
+- Gazetteer GEOID 2273640 `ALAND_SQMI=11.219`, centroid 30.229792, -93.356343.
+- HUD FY26 FMR xlsx Lake Charles HMFA 2BR = 1217 (exact).
+- QCEW 2025Q4 area CSV Calcasieu NAICS 10 month3 = 89107 vs BLS Table 1 89.1 thousand = 89100.
+- USGS EPQS at gazetteer centroid = 14.7727 ft.
+
+**Changes:** extend `census_pep` (2020 base, place, land area), `hud_fmr` public xlsx fallback, `usgs_elevation` at place centroid, QCEW vintage 2025Q4, ACS always stores www2 and diffs the API when keyed (mismatch → FAILED + `DISCREPANCIES.md`), run-level `DEGRADED` when the production credential trio is missing. INV-7 baseline 11 files / 134 asserts.
+
+## 2026-08-15 — QCEW detail, ACS tract/rings, IRS net, HUD IL workbook
+
+**Focus:** resolution and derived metrics, not new adapters.
+
+**QCEW:** own_code=0 remains total covered employment (golden). own_code=5 supplies NAICS 23 + 2-digit rows; US000 supplies LQ denominators. Unblocks emp_construction_share, emp_permanent_base, emp_lq_23, emp_hhi.
+
+**ACS:** county + tract + 1/3/5-mile rings (centroid-in-ring, area-weighted medians). B25119 owner/renter median income. Invariant: ACS county-only fails check-live.
+
+**IRS:** outflow CSV + net_migration_returns / net_migration_agi.
+
+**BPS:** confirmed T36M 456+532+20=1008 *units*; metric description documents units-not-buildings and no disaster-rebuild split.
+
+**HUD IL:** public `Section8-FY26.xlsx` no-token path (median2026, l50_4).
+
+INV-7 baseline 11 files / 149 asserts. Golden tolerances unchanged.
+
+## 2026-08-15 — rings, MTSP max rent, affordability, BPS series, LODES RAC
+
+**Hole:** ACS already wrote tract and 1/3/5-mile rings, but the derived layer loaded only `GeoKeySet.pairs()` (subject county/place/one tract), so the report still read as county-only. BPS hid the 2025 collapse behind a latest-year metric. LODES was a single C000. LIHTC rents were not first-class.
+
+**Corrections:**
+- Report prints RING TABLES first, then TRACT TABLE, then COUNTY CONTEXT. `live_gate` fails if any `acs_*` metric omits ring rows.
+- `hud_il` parses public `MTSP-IncAvg-Data-FY26.xlsx` (50/60/80% by household size). Derived `lihtc_max_rent_{br}br_{ami}` uses published person limits; Section 42 4-person formula is the cross-check. Golden: Calcasieu 2BR 60% = 1255.5.
+- Affordability gap metrics and `supply_pct_renter_stock_t36m` at county, tract, and ring.
+- BPS emits `bps_mf_units` for 2023, 2024, and 2025. Golden T36M 1008 unchanged; 2025 = 20.
+- LODES WAC CNS sectors plus RAC (jobs held by residents).
+- Derived store load includes rings, all county tracts, and nation (US000).
+
+INV-7 baseline 13 files / 196 asserts. Golden tolerances unchanged.
+
+## 2026-08-15 — derived geo invariant, LODES readout, BPS county-only, LIHTC concentration
+
+**Hole:** derived ACS metrics at rings were a store-load bug the suite could not see. `supply_pct_renter_stock_t36m` mixed county BPS with ring renter stock (1-mile printed 272%).
+
+**Corrections:**
+- `derived_geo_coverage_failures`: a derived metric must exist at every (geo_type, geo_code) where all of its same-geo inputs exist and the formula is computable (positive denom; rent-burden universe minus not-computed). Wired into `live_gate`. Zero-denom ACS tracts are not a missing-output failure.
+- `supply_pct_renter_stock_t36m` is county-only; BPS descriptions say county-only by construction.
+- LODES top-8 WAC vs RAC in the text report; derived `emp_sector_hhi_rac` and `inflow_outflow_job_ratio`.
+- `lihtc_units` at 1/3/5-mile rings; `lihtc_units_per_100_renter_units` uses the same ring's renter stock.
+
+INV-7 baseline 13 files / 207 asserts. Golden tolerances unchanged.
+
+## 2026-08-15 — Deal Engine v2 (underwrite + screen)
+
+**Hole:** market layer green; no pricing engine; Huntington address on Beglis deal; Excel defects D1–D12; unverified inputs could look like findings.
+
+**Corrections:**
+- Re-resolved Beglis; `subject_address` required on ring observations; deal/snapshot address mismatch fails.
+- Provenance P1–P5: Peppermill (4 verified fields) is `INDICATIVE_ONLY` and never emits max supportable price.
+- Engine derives NOI, line-item OpEx, default exit cap +50bps, three LTVs, monthly lease-up, growth after stabilization, IRR/EM/CoC, five-scenario solver, Monte Carlo, market-informed ESTIMATED defaults.
+- FastAPI `/v1/deals` + print HTML `/deals/:id`. React SPA at `/ui`. Playwright against the print page.
+- Thresholds in `config/underwrite/thresholds.yaml`.
+
+
+

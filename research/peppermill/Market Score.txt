@@ -1,0 +1,16 @@
+R1: A1=MARKET & DEMAND SCORE
+R2: A2=Rate each factor 1-5 using evidence. A 3 means acceptable, not average. Weighted maximum = 30 points.
+R4: A4=Factor | B4=Weight | C4=Rating 1-5 | D4=Weighted | E4=Evidence / Observation | F4=Source / Date | G4=Confidence | H4=Required?
+R5: A5=Permanent job growth | B5=0.2 | C5=3.0 | D5=3.6 | G5=3.0 | H5=Yes
+R6: A6=Industry durability/diversification | B6=0.15 | C6=3.0 | D6=2.7 | G6=3.0 | H6=Yes
+R7: A7=Population/household growth | B7=0.12 | C7=3.0 | D7=2.16 | G7=3.0 | H7=No
+R8: A8=Wage growth and rent affordability | B8=0.12 | C8=3.0 | D8=2.16 | G8=3.0 | H8=Yes
+R9: A9=School district / family stickiness | B9=0.1 | C9=3.0 | D9=1.8 | G9=3.0 | H9=No
+R10: A10=Higher education trajectory | B10=0.06 | C10=3.0 | D10=1.08 | G10=3.0 | H10=No
+R11: A11=Crime and neighborhood trajectory | B11=0.1 | C11=3.0 | D11=1.8 | G11=3.0 | H11=Yes
+R12: A12=Access to employment/retail/healthcare | B12=0.08 | C12=3.0 | D12=1.44 | G12=3.0 | H12=No
+R13: A13=Market liquidity / buyer depth | B13=0.04 | C13=3.0 | D13=0.72 | G13=3.0 | H13=No
+R14: A14=Braud & Son operating access | B14=0.03 | C14=3.0 | D14=0.54 | G14=3.0 | H14=Yes
+R16: A16=Metric | B16=Result | C16=Target | D16=Status
+R17: A17=Weighted confidence | B17=3 | C17=3.0 | D17=PASS
+R18: A18=Market score | B18=18 | C18=22.5 | D18=REVIEW

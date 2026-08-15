@@ -1,0 +1,42 @@
+R1: A1=ACQUISITION SCREENING RETURNS
+R2: A2=Screening-level economics only. Replace with detailed monthly underwriting before submitting a binding offer.
+R4: A4=USES & OPERATIONS
+R5: A5=Purchase price | B5=5000000.0
+R6: A6=Closing and financing costs | B6=210000.0
+R7: A7=Renovation budget | B7=450000.0
+R8: A8=Operating / interest reserves | B8=250000.0
+R9: A9=Total project cost | B9=5910000
+R10: A10=Current annual NOI | B10=448000.0
+R11: A11=Stabilized annual NOI | B11=626000.0
+R12: A12=Current effective gross income | B12=1000000.0
+R13: A13=Stabilized effective gross income | B13=1224000.0
+R14: A14=Stabilized operating expenses | B14=450000.0
+R15: A15=Entry cap rate | B15=0.0896
+R16: A16=Stabilized yield on total cost | B16=0.1059221658
+R17: A17=Price per unit | B17=41666.66667
+R18: A18=Total cost per unit | B18=49250
+R20: A20=DEBT & EXIT ASSUMPTIONS
+R21: A21=Loan proceeds | B21=4550000.0
+R22: A22=Interest rate | B22=0.065
+R23: A23=Amortization years | B23=30.0
+R24: A24=Interest-only months | B24=0.0
+R25: A25=Hold years | B25=5.0
+R26: A26=Exit cap rate | B26=0.07
+R27: A27=Selling costs | B27=0.02
+R28: A28=Annual NOI growth after stabilization | B28=0.025
+R30: A30=KEY OUTPUTS
+R31: A31=Stabilized LTV | B31=0.5087859425
+R32: A32=Debt yield | B32=0.1375824176
+R33: A33=Stabilized DSCR | B33=1.81391892
+R34: A34=Annual debt service | B34=345109.1408
+R35: A35=Stabilized cash-on-cash | B35=0.2065373965
+R36: A36=Break-even occupancy | B36=0.6495989713
+R37: A37=Equity required | B37=1360000
+R38: A38=Braud & Son equity | B38=600000.0
+R39: A39=Outside equity required | B39=760000
+R40: A40=Estimated net sale proceeds | B40=5656362.104
+R41: A41=Levered IRR | B41=0.4012309213
+R42: A42=Equity multiple | B42=4.908080519
+R44: A44=ANNUAL EQUITY CASH FLOW
+R45: A45=Year 0 | B45=Year 1 | C45=Year 2 | D45=Year 3 | E45=Year 4 | F45=Year 5 | G45=Year 6 | H45=Year 7
+R46: A46=-1360000 | B46=51445.42959 | C46=77168.14438 | D46=280890.8592 | E46=296540.8592 | F46=5968944.213 | G46=0 | H46=0

@@ -1,0 +1,16 @@
+R1: A1=PROPERTY & OPERATIONS SCORE
+R2: A2=Rate the asset itself and whether a two-person sponsor can execute the plan in a new market. Maximum = 25 points.
+R4: A4=Factor | B4=Weight | C4=Rating 1-5 | D4=Weighted | E4=Evidence / Observation | F4=Source / Date | G4=Confidence | H4=Required?
+R5: A5=Location and resident desirability | B5=0.15 | C5=3.0 | D5=2.25 | G5=3.0 | H5=Yes
+R6: A6=Physical condition / deferred maintenance | B6=0.14 | C6=3.0 | D6=2.1 | G6=3.0 | H6=Yes
+R7: A7=Correctability of underperformance | B7=0.14 | C7=3.0 | D7=2.1 | G7=3.0 | H7=Yes
+R8: A8=Basis versus replacement cost | B8=0.1 | C8=3.0 | D8=1.5 | G8=3.0 | H8=Yes
+R9: A9=Unit mix / tenant stickiness | B9=0.08 | C9=3.0 | D9=1.2 | G9=3.0 | H9=No
+R10: A10=Manager availability and quality | B10=0.1 | C10=3.0 | D10=1.5 | G10=3.0 | H10=Yes
+R11: A11=Renovation scope within capabilities | B11=0.08 | C11=3.0 | D11=1.2 | G11=3.0 | H11=Yes
+R12: A12=Insurance / flood / climate exposure | B12=0.08 | C12=3.0 | D12=1.2 | G12=3.0 | H12=Yes
+R13: A13=Utilities / infrastructure / access | B13=0.05 | C13=3.0 | D13=0.75 | G13=3.0 | H13=Yes
+R14: A14=Crime / security burden | B14=0.04 | C14=3.0 | D14=0.6 | G14=3.0 | H14=Yes
+R15: A15=Exit liquidity | B15=0.04 | C15=3.0 | D15=0.6 | G15=3.0 | H15=No
+R18: A18=Property Score | B18=15
+R19: A19=Required-factor minimum rating | B19=3

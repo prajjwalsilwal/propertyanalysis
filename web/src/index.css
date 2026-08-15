@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  nav,
+  button {
+    display: none !important;
+  }
+  .print-stamp {
+    border: 2px solid #111;
+    font-weight: 700;
+  }
+}

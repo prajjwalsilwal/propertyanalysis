@@ -4,23 +4,20 @@ from __future__ import annotations
 
 import httpx
 
+from deal_engine.adapters.bls_laus import BlsLausAdapter
 from deal_engine.adapters.bls_qcew import BlsQcewAdapter
 from deal_engine.adapters.census_acs import CensusACSAdapter
+from deal_engine.adapters.census_bps import CensusBpsAdapter
 from deal_engine.adapters.census_geocoder import CensusGeocoderAdapter
 from deal_engine.adapters.census_pep import CensusPEPAdapter
 from deal_engine.adapters.epa_echo import EpaEchoAdapter
 from deal_engine.adapters.fema_nfhl import FemaNfhlAdapter
+from deal_engine.adapters.fema_nri import FemaNriAdapter
 from deal_engine.adapters.hud import HudFmrAdapter, HudIlAdapter
-from deal_engine.adapters.pending import (
-    BeaRegionalAdapter,
-    BlsLausAdapter,
-    CensusBpsAdapter,
-    FemaNriAdapter,
-    HudLihtcAdapter,
-    HudUspsVacancyAdapter,
-    IrsMigrationAdapter,
-    LehdLodesAdapter,
-)
+from deal_engine.adapters.hud_lihtc import HudLihtcAdapter
+from deal_engine.adapters.irs_migration import IrsMigrationAdapter
+from deal_engine.adapters.lehd_lodes import LehdLodesAdapter
+from deal_engine.adapters.pending import BeaRegionalAdapter, HudUspsVacancyAdapter
 from deal_engine.adapters.planetary_computer import PlanetaryComputerAdapter
 from deal_engine.adapters.protocol import Adapter
 from deal_engine.adapters.registry import AdapterRegistry, build_registry
@@ -45,7 +42,7 @@ def create_adapters(
         HudFmrAdapter(client, cfg.hud_user_token),
         HudIlAdapter(client, cfg.hud_user_token),
         HudUspsVacancyAdapter(client, cfg.hud_user_token),
-        HudLihtcAdapter(client, cfg.hud_user_token),
+        HudLihtcAdapter(client),
         FemaNfhlAdapter(client),
         FemaNriAdapter(client),
         EpaEchoAdapter(client),

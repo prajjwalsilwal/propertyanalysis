@@ -11,7 +11,9 @@ from urllib.parse import urlencode
 import httpx
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from deal_engine.constants import GAZETTEER_PLACE_ZIP_URL
 from deal_engine.errors import AdapterBlockedError, UnexpectedPayloadError
+from deal_engine.geo.gazetteer import internal_point, place_record, unzip_first_text
 from deal_engine.http_client import request_with_retry
 from deal_engine.types import GeoKeySet, MetricDef, Observation, SmokeResult, SourceDef
 
@@ -48,7 +50,7 @@ class UsgsElevationAdapter:
             code="elevation_ft",
             name="Point elevation (feet)",
             unit="ft",
-            description="3DEP elevation at the subject coordinates, feet.",
+            description="3DEP elevation at the incorporated-place centroid, feet.",
         ),
     )
 
@@ -68,7 +70,7 @@ class UsgsElevationAdapter:
         if response.status_code != 200:
             return SmokeResult(
                 ok=False,
-                status="BLOCKED",
+                status="BLOCKED_EXTERNAL",
                 detail=f"HTTP {response.status_code} {url}",
                 http_status=response.status_code,
             )
@@ -76,7 +78,19 @@ class UsgsElevationAdapter:
 
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:
         _ = since
-        url = self._url(geo.lat, geo.lon)
+        lat, lon = geo.lat, geo.lon
+        place_code = geo.market_place or geo.place
+        if place_code:
+            gaz_response = await request_with_retry(self._client, "GET", GAZETTEER_PLACE_ZIP_URL)
+            if gaz_response.status_code != 200:
+                raise AdapterBlockedError(
+                    self.code, f"HTTP {gaz_response.status_code} {GAZETTEER_PLACE_ZIP_URL}"
+                )
+            record = place_record(unzip_first_text(gaz_response.content), place_code)
+            if record is None:
+                raise AdapterBlockedError(self.code, f"gazetteer had no place {place_code}")
+            lat, lon = internal_point(record)
+        url = self._url(lat, lon)
         response = await request_with_retry(self._client, "GET", url)
         if response.status_code != 200:
             raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {url}")

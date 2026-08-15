@@ -71,7 +71,7 @@ class FemaNfhlAdapter:
         except httpx.HTTPError as exc:
             return SmokeResult(ok=False, status="FAILED", detail=str(exc))
         if response.status_code != 200:
-            return SmokeResult(ok=False, status="BLOCKED", detail=f"HTTP {response.status_code} {url}", http_status=response.status_code)
+            return SmokeResult(ok=False, status="BLOCKED_EXTERNAL", detail=f"HTTP {response.status_code} {url}", http_status=response.status_code)
         return SmokeResult(ok=True, status="SUCCESS", detail="NFHL reachable", http_status=200)
 
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:

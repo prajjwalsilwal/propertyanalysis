@@ -15,23 +15,37 @@ BUILD_EPOCH: datetime = datetime(2026, 8, 15, tzinfo=UTC)
 MAX_RETRY_ATTEMPTS: int = 4
 INITIAL_BACKOFF_SECONDS: float = 0.5
 BACKOFF_MULTIPLIER: float = 2.0
-HTTP_TIMEOUT_SECONDS: float = 60.0
+# LIHTC zip ~21 MiB and ACS summary tables ~46 MiB need a long read timeout.
+HTTP_TIMEOUT_SECONDS: float = 180.0
 
-# 3-mile ring used for LIHTC proximity and EPA ECHO facility search.
-# 3 * 1609.344 m/mile = 4828.032 m
+# 1 / 3 / 5 mile rings for ACS tract aggregation around the subject point.
+# 3-mile ring also used for LIHTC proximity and EPA ECHO facility search.
+RING_MILES: tuple[int, ...] = (1, 3, 5)
 RING_RADIUS_MILES: int = 3
 RING_RADIUS_METERS: float = 4828.032
 METERS_PER_MILE: float = 1609.344
+# Mean Earth radius for haversine joins on rings.
+EARTH_RADIUS_METERS: float = 6371000.0
 
 # ACS 5-year vintage used for census_acs. Confirmed against api.census.gov; bump when a newer year 200s.
 ACS_VINTAGE_YEAR: int = 2023
 
 # QCEW year/quarter used for bls_qcew. Confirmed against data.bls.gov area CSV.
-QCEW_YEAR: int = 2024
+# 2025Q4 is the latest quarter with area-file rows as of 2026-08-15 (2026Q1 is 404).
+QCEW_YEAR: int = 2025
 QCEW_QUARTER: int = 4
+# own_code=0 is all-ownership total (NAICS 10 only on county files). Industry detail
+# and construction live under own_code=5 (private). US rollup area_fips is US000.
+QCEW_OWN_ALL: str = "0"
+QCEW_OWN_PRIVATE: str = "5"
+QCEW_US_AREA_FIPS: str = "US000"
+# County private 2-digit NAICS aggregation level (confirmed on 2025Q4 area CSV).
+QCEW_AGGLVL_COUNTY_2DIGIT: str = "74"
+# Nation private 2-digit NAICS aggregation level (US000 own_code=5 industry 23).
+QCEW_AGGLVL_US_2DIGIT: str = "14"
 
-# Census PEP vintage year. Confirmed against api.census.gov/data/{year}/pep/population.
-PEP_VINTAGE_YEAR: int = 2023
+# Census 2020 estimates base / gazetteer vintage year. Column ESTIMATESBASE2020.
+PEP_CENSUS_BASE_YEAR: int = 2020
 
 # Planetary Computer v0: VIIRS nighttime lights monthly mean, 2015 through present.
 VIIRS_START_YEAR: int = 2015
@@ -46,3 +60,193 @@ GEOCODER_EXTRA_LAYERS: str = (
 # FEMA NFHL MapServer layer id for Flood Hazard Zones, confirmed 2026-08-15 against
 # https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer?f=json
 NFHL_FLOOD_ZONE_LAYER: int = 28
+
+# BPS annual county files used for the annual MF unit series and trailing-36-month sum.
+# Confirmed live as co{year}a.txt on www2.census.gov/econ/bps/County/ (2026-08-15).
+BPS_ANNUAL_YEARS: tuple[int, int, int] = (2023, 2024, 2025)
+
+# LAUS public API year window. Series values of "-" (lapse months) are skipped.
+LAUS_START_YEAR: int = 2024
+LAUS_END_YEAR: int = 2026
+
+# IRS SOI county-to-county inflow file suffix. countyinflow2324.csv was HTTP 404;
+# countyinflow2223.csv was HTTP 200 on 2026-08-15.
+IRS_SOI_FILE_TAG: str = "2223"
+IRS_INFLOW_PERIOD_START_YEAR: int = 2022
+IRS_INFLOW_PERIOD_END_YEAR: int = 2023
+
+# LODES8 WAC vintage. Confirmed la_wac_S000_JT00_2023.csv.gz on 2026-08-15.
+# RAC is the same vintage: la_rac_S000_JT00_2023.csv.gz (HTTP 200).
+LODES_VINTAGE_YEAR: int = 2023
+# LODES8 CNS01-CNS20 to NAICS sector codes used as observation value_text.
+LODES_CNS_TO_NAICS: tuple[tuple[str, str], ...] = (
+    ("CNS01", "11"),
+    ("CNS02", "21"),
+    ("CNS03", "22"),
+    ("CNS04", "23"),
+    ("CNS05", "31-33"),
+    ("CNS06", "42"),
+    ("CNS07", "44-45"),
+    ("CNS08", "48-49"),
+    ("CNS09", "51"),
+    ("CNS10", "52"),
+    ("CNS11", "53"),
+    ("CNS12", "54"),
+    ("CNS13", "55"),
+    ("CNS14", "56"),
+    ("CNS15", "61"),
+    ("CNS16", "62"),
+    ("CNS17", "71"),
+    ("CNS18", "72"),
+    ("CNS19", "81"),
+    ("CNS20", "92"),
+)
+NAICS_SECTOR_LABELS: dict[str, str] = {
+    "11": "Agriculture / forestry / fishing",
+    "21": "Mining / oil and gas",
+    "22": "Utilities",
+    "23": "Construction",
+    "31-33": "Manufacturing",
+    "42": "Wholesale trade",
+    "44-45": "Retail trade",
+    "48-49": "Transportation / warehousing",
+    "51": "Information",
+    "52": "Finance / insurance",
+    "53": "Real estate / rental",
+    "54": "Professional / scientific",
+    "55": "Management of companies",
+    "56": "Admin / support / waste",
+    "61": "Educational services",
+    "62": "Health care / social assistance",
+    "71": "Arts / entertainment",
+    "72": "Accommodation / food services",
+    "81": "Other services",
+    "92": "Public administration",
+}
+LODES_TOP_SECTORS: int = 8
+PER_HUNDRED: int = 100
+
+# PEP county totals CSV on www2 (no API key). Confirmed HTTP 200 on 2026-08-15.
+PEP_COUNTY_CSV_URL: str = (
+    "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/"
+    "counties/totals/co-est2024-alldata.csv"
+)
+
+# PEP subcounty (place) totals. `{state}` is 2-digit state FIPS. Confirmed
+# sub-est2024_22.csv HTTP 200 on 2026-08-15.
+PEP_PLACE_CSV_URL_TEMPLATE: str = (
+    "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/"
+    "cities/totals/sub-est2024_{state}.csv"
+)
+
+# 2020 Census place gazetteer (land area + internal point). www2, no key.
+GAZETTEER_PLACE_ZIP_URL: str = (
+    "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/"
+    "2020_Gazetteer/2020_Gaz_place_national.zip"
+)
+# 2020 Census tract gazetteer (centroid + land area for ring weights).
+GAZETTEER_TRACT_ZIP_URL: str = (
+    "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/"
+    "2020_Gazetteer/2020_Gaz_tracts_national.zip"
+)
+
+# HUD publishes a public FY FMR workbook on huduser.gov (no HUD USER token).
+# Confirmed HTTP 200 on 2026-08-15 with a Mozilla User-Agent.
+HUD_FMR_FY_YEAR: int = 2026
+HUD_FMR_XLSX_URL: str = (
+    "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs.xlsx"
+)
+# HUD publishes Section 8 income limits as a public FY workbook (same pattern).
+# Confirmed HTTP 200 on 2026-08-15: Section8-FY26.xlsx (~771 KiB).
+HUD_IL_XLSX_URL: str = (
+    "https://www.huduser.gov/portal/datasets/il/il26/Section8-FY26.xlsx"
+)
+# Official FY MTSP / LIHTC income-averaging workbook (50/60/80% by household size).
+# Confirmed HTTP 200 on 2026-08-15. 80% limits are only in the income-averaging file;
+# 50/60 match MTSP-Data-FY26.xlsx for Calcasieu / Lake Charles HMFA.
+HUD_MTSP_INCAVG_XLSX_URL: str = (
+    "https://www.huduser.gov/portal/datasets/mtsp/mtsp26/MTSP-IncAvg-Data-FY26.xlsx"
+)
+LIHTC_AMI_PERCENTS: tuple[int, ...] = (50, 60, 80)
+LIHTC_BEDROOMS: tuple[int, ...] = (0, 1, 2, 3, 4)
+MTSP_PERSONS: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7, 8)
+
+# ACS dual-path: Census API vs www2 summary files. Relative difference above
+# this threshold is a parser failure, not a warning.
+ACS_DUAL_PATH_REL_TOLERANCE: float = 0.01
+
+DISCREPANCIES_FILENAME: str = "DISCREPANCIES.md"
+
+# NRI county FeatureServer. hazards.fema.gov NRI zip is a 301 to RAPT; OpenFEMA table 404.
+NRI_COUNTY_QUERY_URL: str = (
+    "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/"
+    "National_Risk_Index_Counties/FeatureServer/0/query"
+)
+
+# HUD LIHTC public microdata zip. No HUD USER token. CDN requires a browser User-Agent.
+LIHTC_ZIP_URL: str = "https://www.huduser.gov/portal/datasets/lihtc/LIHTCPUB.zip"
+
+# IRS SOI county inflow CSV.
+IRS_INFLOW_CSV_URL: str = "https://www.irs.gov/pub/irs-soi/countyinflow2223.csv"
+# IRS SOI county outflow CSV (same vintage tag). Confirmed HTTP 200 on 2026-08-15.
+IRS_OUTFLOW_CSV_URL: str = "https://www.irs.gov/pub/irs-soi/countyoutflow2223.csv"
+
+# check-live overall populated/declared floor. A suite that is green on an empty
+# store is a false pass.
+CHECK_LIVE_MIN_COMPLETENESS: float = 0.60
+
+# FIPS -> lowercase USPS abbreviation. LODES paths are /{st}/wac/{st}_wac_...
+STATE_FIPS_TO_STUSAB: dict[str, str] = {
+    "01": "al",
+    "02": "ak",
+    "04": "az",
+    "05": "ar",
+    "06": "ca",
+    "08": "co",
+    "09": "ct",
+    "10": "de",
+    "11": "dc",
+    "12": "fl",
+    "13": "ga",
+    "15": "hi",
+    "16": "id",
+    "17": "il",
+    "18": "in",
+    "19": "ia",
+    "20": "ks",
+    "21": "ky",
+    "22": "la",
+    "23": "me",
+    "24": "md",
+    "25": "ma",
+    "26": "mi",
+    "27": "mn",
+    "28": "ms",
+    "29": "mo",
+    "30": "mt",
+    "31": "ne",
+    "32": "nv",
+    "33": "nh",
+    "34": "nj",
+    "35": "nm",
+    "36": "ny",
+    "37": "nc",
+    "38": "nd",
+    "39": "oh",
+    "40": "ok",
+    "41": "or",
+    "42": "pa",
+    "44": "ri",
+    "45": "sc",
+    "46": "sd",
+    "47": "tn",
+    "48": "tx",
+    "49": "ut",
+    "50": "vt",
+    "51": "va",
+    "53": "wa",
+    "54": "wv",
+    "55": "wi",
+    "56": "wy",
+    "72": "pr",
+}

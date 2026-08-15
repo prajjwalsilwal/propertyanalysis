@@ -1,19 +1,19 @@
 {
   "result": {
     "input": {
-      "address": {"address": "500 N Huntington Ave, Sulphur, LA 70663"},
+      "address": {"address": "2877 S Beglis Pkwy, Sulphur, LA 70663"},
       "benchmark": {"benchmarkName": "Public_AR_Current", "id": "4"}
     },
     "addressMatches": [
       {
-        "matchedAddress": "500 N HUNTINGTON ST, SULPHUR, LA, 70663",
-        "coordinates": {"x": -93.377406389076, "y": 30.24202268776},
+        "matchedAddress": "2877 S BEGLIS PKWY, SULPHUR, LA, 70665",
+        "coordinates": {"x": -93.358472313245, "y": 30.20972774378},
         "geographies": {
           "States": [{"GEOID": "22", "NAME": "Louisiana"}],
           "Counties": [{"GEOID": "22019", "NAME": "Calcasieu Parish"}],
-          "Incorporated Places": [{"GEOID": "2273640", "NAME": "Sulphur city"}],
-          "Census Tracts": [{"GEOID": "22019002800", "NAME": "Census Tract 28"}],
-          "2020 Census Blocks": [{"GEOID": "220190028001011", "NAME": "Block 1011"}]
+          "Census Designated Places": [{"GEOID": "2212840", "NAME": "Carlyss CDP"}],
+          "Census Tracts": [{"GEOID": "22019003300", "NAME": "Census Tract 33"}],
+          "2020 Census Blocks": [{"GEOID": "220190033003000", "NAME": "Block 3000"}]
         }
       }
     ]

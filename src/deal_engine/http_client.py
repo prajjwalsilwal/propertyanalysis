@@ -15,17 +15,30 @@ from deal_engine.constants import (
     INITIAL_BACKOFF_SECONDS,
     MAX_RETRY_ATTEMPTS,
 )
+from deal_engine.types import SmokeResult
 
 log = structlog.get_logger(__name__)
 
 RETRY_STATUS: frozenset[int] = frozenset({429, 500, 502, 503, 504})
 
 
+def http_smoke(url: str, status_code: int, *, ok_detail: str) -> SmokeResult:
+    if status_code == 200:
+        return SmokeResult(ok=True, status="SUCCESS", detail=ok_detail, http_status=200)
+    return SmokeResult(
+        ok=False,
+        status="BLOCKED_EXTERNAL",
+        detail=f"HTTP {status_code} {url}",
+        http_status=status_code,
+    )
+
+
 def build_client(*, timeout: float = HTTP_TIMEOUT_SECONDS) -> httpx.AsyncClient:
     return httpx.AsyncClient(
         timeout=httpx.Timeout(timeout),
         follow_redirects=True,
-        headers={"User-Agent": "deal-engine/0.1 (public-data research)"},
+        # HUD's LIHTC CDN returns an empty 202 to a non-browser UA.
+        headers={"User-Agent": "Mozilla/5.0 (compatible; deal-engine/0.1; public-data research)"},
     )
 
 

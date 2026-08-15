@@ -112,6 +112,12 @@ async def resolve_address(client: httpx.AsyncClient, address: str) -> GeoKeySet:
         geoid, name = found
         extracted[key] = geoid
         names[key] = name
+    if "place" not in extracted:
+        cdp = _first_geoid(merged, "Census Designated Places")
+        if cdp is not None:
+            extracted["place"] = cdp[0]
+            names["place"] = cdp[1]
+
 
     required = ("state", "county")
     missing = [k for k in required if k not in extracted]
@@ -148,7 +154,7 @@ async def smoke_test(client: httpx.AsyncClient) -> SmokeResult:
     if response.status_code != 200:
         return SmokeResult(
             ok=False,
-            status="BLOCKED",
+            status="BLOCKED_EXTERNAL",
             detail=f"HTTP {response.status_code} {url}",
             http_status=response.status_code,
         )

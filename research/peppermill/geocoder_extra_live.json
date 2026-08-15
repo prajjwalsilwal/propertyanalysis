@@ -1,0 +1,115 @@
+{
+  "result": {
+    "input": {
+      "address": {
+        "address": "2877 S Beglis Pkwy, Sulphur, LA 70663"
+      },
+      "vintage": {
+        "isDefault": true,
+        "id": "4",
+        "vintageName": "Current_Current",
+        "vintageDescription": "Current Vintage - Current Benchmark"
+      },
+      "benchmark": {
+        "isDefault": true,
+        "benchmarkDescription": "Public Address Ranges - Current Benchmark",
+        "id": "4",
+        "benchmarkName": "Public_AR_Current"
+      }
+    },
+    "addressMatches": [
+      {
+        "tigerLine": {
+          "side": "L",
+          "tigerLineId": "637994571"
+        },
+        "geographies": {
+          "2020 Census ZIP Code Tabulation Areas": [
+            {
+              "GEOID": "70665",
+              "CENTLAT": "+30.1275696",
+              "AREAWATER": "14320853",
+              "BASENAME": "70665",
+              "OID": "221704258473494",
+              "ZCTA5": "70665",
+              "LSADC": "Z5",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+30.1218806",
+              "NAME": "ZCTA5 70665",
+              "OBJECTID": 6185,
+              "CENTLON": "-093.4455400",
+              "AREALAND": "396374367",
+              "INTPTLON": "-093.4512244",
+              "MTFCC": "G6350",
+              "ZCTA5CC": "B5"
+            }
+          ],
+          "Unified School Districts": [
+            {
+              "LOGRADE": "PK",
+              "GEOID": "2200330",
+              "CENTLAT": "+30.2293504",
+              "AREAWATER": "77635798",
+              "STATE": "22",
+              "BASENAME": "Calcasieu Parish School District",
+              "OID": "28490162658574",
+              "SDTYP": "",
+              "LSADC": "00",
+              "FUNCSTAT": "E",
+              "INTPTLAT": "+30.2295588",
+              "SDUNI": "00330",
+              "NAME": "Calcasieu Parish School District",
+              "OBJECTID": 6041,
+              "CENTLON": "-093.3579244",
+              "HIGRADE": "12",
+              "AREALAND": "2756236673",
+              "INTPTLON": "-093.3580154",
+              "MTFCC": "G5420"
+            }
+          ],
+          "Metropolitan Statistical Areas": [
+            {
+              "POP100": "",
+              "GEOID": "29340",
+              "CENTLAT": "+30.0357496",
+              "AREAWATER": "1769479556",
+              "BASENAME": "Lake Charles, LA",
+              "OID": "2629034687907489",
+              "LSADC": "M1",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+30.0384514",
+              "NAME": "Lake Charles, LA Metro Area",
+              "CSA": "324",
+              "OBJECTID": 787,
+              "CENTLON": "-093.1773950",
+              "CBSA": "29340",
+              "AREALAND": "7786579890",
+              "INTPTLON": "-093.1900931",
+              "HU100": "",
+              "MTFCC": "G3110"
+            }
+          ]
+        },
+        "coordinates": {
+          "x": -93.358472313245,
+          "y": 30.20972774378
+        },
+        "addressComponents": {
+          "zip": "70665",
+          "streetName": "BEGLIS",
+          "preType": "",
+          "city": "SULPHUR",
+          "preDirection": "S",
+          "suffixDirection": "",
+          "fromAddress": "2601",
+          "state": "LA",
+          "suffixType": "PKWY",
+          "toAddress": "2899",
+          "suffixQualifier": "",
+          "preQualifier": ""
+        },
+        "matchedAddress": "2877 S BEGLIS PKWY, SULPHUR, LA, 70665"
+      }
+    ]
+  }
+}

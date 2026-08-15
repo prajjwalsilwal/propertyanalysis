@@ -1,0 +1,32 @@
+R1: A1=RULES & WEIGHTS
+R2: A2=These are editable provisional policy thresholds. Changes flow through the dashboard and checks.
+R4: A4=DECISION RULES
+R5: A5=Pursue score | B5=75.0
+R6: A6=Watch score | B6=60.0
+R7: A7=Minimum required-factor rating | B7=2.0
+R8: A8=Minimum confidence | B8=2.5
+R9: A9=Maximum driving miles | B9=250.0
+R10: A10=Preferred minimum units | B10=75.0
+R11: A11=Exception minimum units | B11=40.0
+R12: A12=Preferred minimum year built | B12=1985.0
+R13: A13=Maximum hard-gate Yes responses | B13=0.0
+R15: A15=SUPPLY WARNING THRESHOLDS
+R16: A16=Minimum comp occupancy | B16=0.9
+R17: A17=Maximum concessions (months) | B17=1.0
+R18: A18=Maximum committed pipeline / inventory | B18=0.15
+R19: A19=Maximum committed pipeline / absorption | B19=2.0
+R21: A21=ACQUISITION THRESHOLDS
+R22: A22=Maximum break-even occupancy | B22=0.85
+R23: A23=Maximum stabilized LTV | B23=0.7
+R24: A24=Minimum stabilized DSCR | B24=1.3
+R25: A25=Minimum stabilized cash-on-cash | B25=0.08
+R26: A26=Minimum levered IRR | B26=0.15
+R27: A27=Minimum equity multiple | B27=1.75
+R28: A28=Minimum debt yield | B28=0.085
+R30: A30=DEVELOPMENT THRESHOLDS
+R31: A31=Minimum yield on cost | B31=0.095
+R32: A32=Minimum value-to-cost | B32=1.15
+R33: A33=Maximum loan-to-cost | B33=0.65
+R34: A34=Minimum stabilized DSCR | B34=1.35
+R35: A35=Minimum stabilized cash-on-cash | B35=0.08
+R36: A36=Minimum development spread | B36=0.02

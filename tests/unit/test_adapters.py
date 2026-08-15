@@ -6,10 +6,23 @@ from decimal import Decimal
 import httpx
 import pytest
 import respx
+from tests.conftest import (
+    _acs_api_table,
+    _acs_summary_files,
+    _fmr_xlsx,
+    _gazetteer_zip,
+    _il_xlsx,
+    _mtsp_xlsx,
+    _pep_csv,
+    _pep_place_csv,
+    _tract_gazetteer_zip,
+)
 
 from deal_engine.adapters.bls_qcew import BlsQcewAdapter
 from deal_engine.adapters.census_acs import CensusACSAdapter
+from deal_engine.adapters.census_pep import CensusPEPAdapter
 from deal_engine.adapters.census_table import parse_census_table
+from deal_engine.adapters.hud import HudFmrAdapter, HudIlAdapter
 from deal_engine.adapters.usgs_elevation import UsgsElevationAdapter
 from deal_engine.errors import UnexpectedPayloadError
 from deal_engine.types import GeoKeySet
@@ -27,60 +40,130 @@ def test_census_table_parses_header_and_rows() -> None:
 
 @pytest.mark.asyncio
 async def test_usgs_fetch_yields_sourced_elevation(sulphur_geo: GeoKeySet) -> None:
-    payload = {"location": {"x": sulphur_geo.lon, "y": sulphur_geo.lat}, "value": 16.4, "units": "Feet"}
+    payload = {"location": {"x": -93.356343, "y": 30.229792}, "value": 14.77, "units": "Feet"}
     with respx.mock:
+        respx.get(
+            url__regex=r"https://www2\.census\.gov/geo/docs/maps-data/data/gazetteer/.*/2020_Gaz_place_national\.zip"
+        ).mock(return_value=httpx.Response(200, content=_gazetteer_zip()))
         respx.get("https://epqs.nationalmap.gov/v1/json").mock(return_value=httpx.Response(200, json=payload))
         async with httpx.AsyncClient() as client:
             adapter = UsgsElevationAdapter(client)
             rows = [obs async for obs in adapter.fetch(sulphur_geo, None)]
     assert len(rows) == 1
-    assert rows[0].value == Decimal("16.4")
+    assert rows[0].value == Decimal("14.77")
     assert rows[0].retrieval_url.startswith("https://epqs.nationalmap.gov/")
+    assert "30.229792" in rows[0].retrieval_url
     assert rows[0].metric_code == "elevation_ft"
 
 
 @pytest.mark.asyncio
-async def test_acs_fetch_maps_estimates_and_moe(sulphur_geo: GeoKeySet) -> None:
-    table = [
-        ["NAME", "B01003_001E", "B01003_001M", "B11001_001E", "B11001_001M"],
-        ["Calcasieu Parish, Louisiana", "210123", "412", "80000", "200"],
-    ]
-    # Adapter requests many columns; respx matches by host+path.
+async def test_acs_www2_maps_estimates_and_moe(sulphur_geo: GeoKeySet) -> None:
     with respx.mock:
-        respx.get("https://api.census.gov/data/2023/acs/acs5").mock(
-            return_value=httpx.Response(200, json=table)
-        )
+        for table, body in _acs_summary_files().items():
+            respx.get(url__regex=rf"https://www2\.census\.gov/.*/acsdt5y2023-{table}\.dat").mock(
+                return_value=httpx.Response(200, text=body)
+            )
+        respx.get(
+            url__regex=r"https://www2\.census\.gov/geo/docs/maps-data/data/gazetteer/.*/2020_Gaz_tracts_national\.zip"
+        ).mock(return_value=httpx.Response(200, content=_tract_gazetteer_zip()))
         async with httpx.AsyncClient() as client:
-            adapter = CensusACSAdapter(client, api_key="test-key")
-            # The fixture table is missing later columns — parse_census_table will still
-            # accept it because we mock the exact JSON. Mapping uses .get => empty => SUPPRESSED.
+            adapter = CensusACSAdapter(client, api_key="")
             rows = [obs async for obs in adapter.fetch(sulphur_geo, None)]
-    pop = next(obs for obs in rows if obs.metric_code == "acs_total_pop")
-    assert pop.value == Decimal("210123")
-    assert pop.moe == Decimal("412")
-    assert pop.retrieval_url.startswith("https://api.census.gov/")
+    pop = next(obs for obs in rows if obs.metric_code == "acs_total_pop" and obs.geo_type == "county")
+    tract_pop = next(obs for obs in rows if obs.metric_code == "acs_total_pop" and obs.geo_type == "tract")
+    ring_pop = next(obs for obs in rows if obs.metric_code == "acs_total_pop" and obs.geo_type == "ring")
+    renter_inc = next(
+        obs for obs in rows if obs.metric_code == "acs_median_hh_income_renter" and obs.geo_type == "county"
+    )
+    assert pop.value == Decimal("100")
+    assert pop.moe == Decimal("100")
+    assert tract_pop.geo_code == "22019003300"
+    assert ring_pop.geo_code == "1mi"
+    assert renter_inc.value == Decimal("100")
+    assert pop.retrieval_url.startswith("https://www2.census.gov/")
     assert pop.period_start == date(2019, 1, 1)
+    assert "CENSUS_API_KEY" in adapter.discrepancy_markdown
 
 
 @pytest.mark.asyncio
-async def test_qcew_maps_total_and_construction(sulphur_geo: GeoKeySet) -> None:
-    csv_body = (
+async def test_acs_dual_path_agree_keeps_www2(sulphur_geo: GeoKeySet) -> None:
+    with respx.mock:
+        for table, body in _acs_summary_files().items():
+            respx.get(url__regex=rf"https://www2\.census\.gov/.*/acsdt5y2023-{table}\.dat").mock(
+                return_value=httpx.Response(200, text=body)
+            )
+        respx.get(
+            url__regex=r"https://www2\.census\.gov/geo/docs/maps-data/data/gazetteer/.*/2020_Gaz_tracts_national\.zip"
+        ).mock(return_value=httpx.Response(200, content=_tract_gazetteer_zip()))
+        respx.get("https://api.census.gov/data/2023/acs/acs5").mock(
+            return_value=httpx.Response(200, json=_acs_api_table())
+        )
+        async with httpx.AsyncClient() as client:
+            adapter = CensusACSAdapter(client, api_key="test-key")
+            rows = [obs async for obs in adapter.fetch(sulphur_geo, None)]
+    pop = next(obs for obs in rows if obs.metric_code == "acs_total_pop" and obs.geo_type == "county")
+    assert pop.value == Decimal("100")
+    assert pop.retrieval_url.startswith("https://www2.census.gov/")
+    assert "agree" in adapter.discrepancy_markdown.lower()
+
+
+@pytest.mark.asyncio
+async def test_acs_dual_path_mismatch_is_failed(sulphur_geo: GeoKeySet) -> None:
+    api_table = _acs_api_table()
+    api_table[1][1] = "99999"
+    with respx.mock:
+        for table, body in _acs_summary_files().items():
+            respx.get(url__regex=rf"https://www2\.census\.gov/.*/acsdt5y2023-{table}\.dat").mock(
+                return_value=httpx.Response(200, text=body)
+            )
+        respx.get(
+            url__regex=r"https://www2\.census\.gov/geo/docs/maps-data/data/gazetteer/.*/2020_Gaz_tracts_national\.zip"
+        ).mock(return_value=httpx.Response(200, content=_tract_gazetteer_zip()))
+        respx.get("https://api.census.gov/data/2023/acs/acs5").mock(
+            return_value=httpx.Response(200, json=api_table)
+        )
+        async with httpx.AsyncClient() as client:
+            adapter = CensusACSAdapter(client, api_key="test-key")
+            with pytest.raises(UnexpectedPayloadError, match="disagree"):
+                _ = [obs async for obs in adapter.fetch(sulphur_geo, None)]
+    assert "FAILED" in adapter.discrepancy_markdown
+
+
+@pytest.mark.asyncio
+async def test_qcew_maps_total_construction_and_private(sulphur_geo: GeoKeySet) -> None:
+    county_csv = (
         "area_fips,own_code,industry_code,agglvl_code,size_code,year,qtr,disclosure_code,"
         "qtrly_estabs,month1_emplvl,month2_emplvl,month3_emplvl,total_qtrly_wages\n"
-        "22019,0,10,70,0,2024,4,,1,1,1,50000,1\n"
-        "22019,0,23,70,0,2024,4,,1,1,1,4000,1\n"
+        "22019,0,10,70,0,2025,4,,1,1,1,50000,1\n"
+        "22019,5,10,71,0,2025,4,,1,1,1,40000,1\n"
+        "22019,5,23,74,0,2025,4,,1,1,1,4000,1\n"
+        "22019,5,62,74,0,2025,4,,1,1,1,8000,1\n"
+    )
+    us_csv = (
+        "area_fips,own_code,industry_code,agglvl_code,size_code,year,qtr,disclosure_code,"
+        "qtrly_estabs,month1_emplvl,month2_emplvl,month3_emplvl,total_qtrly_wages\n"
+        "US000,5,10,11,0,2025,4,,1,1,1,1000000,1\n"
+        "US000,5,23,14,0,2025,4,,1,1,1,80000,1\n"
     )
     with respx.mock:
-        respx.get("https://data.bls.gov/cew/data/api/2024/4/area/22019.csv").mock(
-            return_value=httpx.Response(200, text=csv_body)
+        respx.get("https://data.bls.gov/cew/data/api/2025/4/area/22019.csv").mock(
+            return_value=httpx.Response(200, text=county_csv)
+        )
+        respx.get("https://data.bls.gov/cew/data/api/2025/4/area/US000.csv").mock(
+            return_value=httpx.Response(200, text=us_csv)
         )
         async with httpx.AsyncClient() as client:
             adapter = BlsQcewAdapter(client)
             rows = [obs async for obs in adapter.fetch(sulphur_geo, None)]
     totals = [obs for obs in rows if obs.metric_code == "qcew_emp_total"]
     construction = [obs for obs in rows if obs.metric_code == "qcew_emp_23"]
+    private = [obs for obs in rows if obs.metric_code == "qcew_emp_private_total"]
+    us_total = [obs for obs in rows if obs.metric_code == "qcew_emp_us_total"]
     assert totals[0].value == Decimal("50000")
     assert construction[0].value == Decimal("4000")
+    assert private[0].value == Decimal("40000")
+    assert us_total[0].value == Decimal("1000000")
+    assert us_total[0].geo_type == "nation"
 @pytest.mark.asyncio
 async def test_nfhl_maps_flood_zone(sulphur_geo: GeoKeySet) -> None:
     from deal_engine.adapters.fema_nfhl import FemaNfhlAdapter
@@ -104,10 +187,11 @@ async def test_echo_counts_facilities(sulphur_geo: GeoKeySet) -> None:
     payload = {
         "Results": {
             "Message": "Success",
-            "QueryRows": "2",
+            "QueryRows": "3",
             "Facilities": [
-                {"FacSNCFlg": "N"},
-                {"FacSNCFlg": "Y"},
+                {"FacMapIcon": "air-MN-ok.png", "TRIFlag": "N"},
+                {"FacMapIcon": "air-MJ-ok.png", "TRIFlag": "N"},
+                {"FacMapIcon": "tri-MN-ok.png", "TRIFlag": "Y"},
             ],
         }
     }
@@ -118,9 +202,76 @@ async def test_echo_counts_facilities(sulphur_geo: GeoKeySet) -> None:
         async with httpx.AsyncClient() as client:
             rows = [obs async for obs in EpaEchoAdapter(client).fetch(sulphur_geo, None)]
     count = next(obs for obs in rows if obs.metric_code == "echo_facility_count_3mi")
-    snc = next(obs for obs in rows if obs.metric_code == "echo_snc_count_3mi")
-    assert count.value == Decimal("2")
-    assert snc.value == Decimal("1")
+    major = next(obs for obs in rows if obs.metric_code == "echo_major_source_count_3mi")
+    tri = next(obs for obs in rows if obs.metric_code == "echo_tri_reporter_count_3mi")
+    assert count.value == Decimal("3")
+    assert major.value == Decimal("1")
+    assert tri.value == Decimal("1")
+
+
+@pytest.mark.asyncio
+async def test_pep_emits_2020_base_place_and_land_area(sulphur_geo: GeoKeySet) -> None:
+    with respx.mock:
+        respx.get(
+            url__regex=r"https://www2\.census\.gov/programs-surveys/popest/datasets/.*/co-est2024-alldata\.csv"
+        ).mock(return_value=httpx.Response(200, text=_pep_csv()))
+        respx.get(
+            url__regex=r"https://www2\.census\.gov/programs-surveys/popest/datasets/.*/cities/totals/sub-est2024_\d+\.csv"
+        ).mock(return_value=httpx.Response(200, text=_pep_place_csv()))
+        respx.get(
+            url__regex=r"https://www2\.census\.gov/geo/docs/maps-data/data/gazetteer/.*/2020_Gaz_place_national\.zip"
+        ).mock(return_value=httpx.Response(200, content=_gazetteer_zip()))
+        async with httpx.AsyncClient() as client:
+            rows = [obs async for obs in CensusPEPAdapter(client).fetch(sulphur_geo, None)]
+    county_base = next(
+        obs
+        for obs in rows
+        if obs.metric_code == "pep_estimates_base_2020" and obs.geo_type == "county"
+    )
+    place_base = next(
+        obs
+        for obs in rows
+        if obs.metric_code == "pep_estimates_base_2020" and obs.geo_type == "place"
+    )
+    land = next(obs for obs in rows if obs.metric_code == "land_area_sqmi")
+    assert county_base.value == Decimal("216785")
+    assert place_base.value == Decimal("21826")
+    assert land.value == Decimal("11.219")
+    assert land.retrieval_url.startswith("https://www2.census.gov/")
+
+
+@pytest.mark.asyncio
+async def test_hud_fmr_xlsx_without_token(sulphur_geo: GeoKeySet) -> None:
+    with respx.mock:
+        respx.get(url__regex=r"https://www\.huduser\.gov/portal/datasets/fmr/.*\.xlsx").mock(
+            return_value=httpx.Response(200, content=_fmr_xlsx())
+        )
+        async with httpx.AsyncClient() as client:
+            rows = [obs async for obs in HudFmrAdapter(client, token="").fetch(sulphur_geo, None)]
+    two_br = next(obs for obs in rows if obs.metric_code == "fmr_2br")
+    assert two_br.value == Decimal("1217")
+    assert two_br.retrieval_url.startswith("https://www.huduser.gov/")
+
+
+@pytest.mark.asyncio
+async def test_hud_il_emits_published_mtsp_person_limits(sulphur_geo: GeoKeySet) -> None:
+    with respx.mock:
+        respx.get(url__regex=r"https://www\.huduser\.gov/portal/datasets/il/.*\.xlsx").mock(
+            return_value=httpx.Response(200, content=_il_xlsx())
+        )
+        respx.get(url__regex=r"https://www\.huduser\.gov/portal/datasets/mtsp/.*\.xlsx").mock(
+            return_value=httpx.Response(200, content=_mtsp_xlsx())
+        )
+        async with httpx.AsyncClient() as client:
+            rows = [obs async for obs in HudIlAdapter(client, token="").fetch(sulphur_geo, None)]
+    median = next(obs for obs in rows if obs.metric_code == "il_median_family")
+    limits = {
+        obs.value_text: obs.value for obs in rows if obs.metric_code == "mtsp_income_limit"
+    }
+    assert median.value == Decimal("93000")
+    assert limits["50:4"] == Decimal("46500")
+    assert limits["60:3"] == Decimal("50220")
+    assert limits["80:3"] == Decimal("66960")
 
 
 @pytest.mark.asyncio

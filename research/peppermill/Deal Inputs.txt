@@ -1,0 +1,38 @@
+R1: A1=DEAL INTAKE
+R2: A2=Complete yellow and blue-font cells before relying on the score. Use one workbook copy per opportunity.
+R4: A4=IDENTIFICATION
+R5: A5=Deal Name | B5=Peppermill
+R6: A6=Strategy | B6=Acquisition
+R7: A7=Address | B7=2877 S Beglis Pkwy
+R8: A8=City | B8=Sulphur
+R9: A9=State | B9=LA
+R10: A10=County / Parish | B10=Calcasieu
+R11: A11=Driving miles from Monroe | B11=203.0
+R12: A12=Units | B12=120.0
+R13: A13=Year Built | B13=2006.0
+R14: A14=Current Occupancy | B14=0.78
+R15: A15=Target Stabilized Occupancy | B15=0.93
+R16: A16=Property Class | B16=B-
+R18: A18=STRATEGY & OPERATING PLAN
+R19: A19=Value-creation thesis | B19=Management / occupancy recovery
+R20: A20=Target resident | B20=Workforce families and young professionals
+R21: A21=Management plan | B21=Self-managed
+R22: A22=Known manager in market? | B22=No
+R23: A23=Renovation intensity | B23=Moderate
+R24: A24=Expected renovation months | B24=24.0
+R25: A25=Target hold years | B25=3.0
+R26: A26=Sponsor visits per month | B26=2.0
+R27: A27=Outside LP capital anticipated? | B27=Yes
+R28: A28=Primary demand thesis | B28=Value-add property modernization
+R30: A30=HARD-GATE QUESTIONS
+R31: A31=Fatal environmental issue? | B31=No
+R32: A32=Unresolved title/access issue? | B32=No
+R33: A33=Uninsurable or uneconomic insurance? | B33=No
+R34: A34=Severe foundation/structural issue? | B34=No
+R35: A35=Crime trend unacceptable? | B35=No
+R36: A36=Demand depends on uncommitted project? | B36=No
+R37: A37=Single-employer concentration unacceptable? | B37=No
+R38: A38=Required rents exceed superior new product? | B38=No
+R39: A39=Utilities/infrastructure cannot support plan? | B39=No
+R40: A40=Outside firm's 250-mile mandate? | B40=No
+R41: A41=Other fatal issue? | B41=No

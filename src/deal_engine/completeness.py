@@ -3,14 +3,22 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from deal_engine.adapters.registry import AdapterRegistry
+from deal_engine.constants import CHECK_LIVE_MIN_COMPLETENESS, RING_MILES
 from deal_engine.db.tables import adapter_run, metric, observation
-from deal_engine.features.definitions import DERIVED_METRICS
+from deal_engine.features.definitions import (
+    DERIVED_METRICS,
+    DERIVED_POSITIVE_DIFF,
+    DERIVED_POSITIVE_INPUTS,
+    DERIVED_REQUIRES_ANYWHERE,
+    DERIVED_SAME_GEO_INPUTS,
+)
 
 LAYERS: dict[str, tuple[str, ...]] = {
     "geo": ("census_geocoder",),
@@ -87,6 +95,129 @@ async def completeness(
         "layers": layers_out,
         "populated_counts": populated_counts,
     }
+
+
+def live_gate_failures(
+    completeness_report: dict[str, Any],
+    runs: list[dict[str, Any]],
+    observations: list[dict[str, Any]] | None = None,
+) -> list[str]:
+    """Return human-readable failures for check-live. Empty list means the live bar is met."""
+    failures: list[str] = []
+    overall = float(completeness_report["overall_fraction"])
+    if overall < CHECK_LIVE_MIN_COMPLETENESS:
+        failures.append(
+            f"overall completeness {overall:.4f} is below {CHECK_LIVE_MIN_COMPLETENESS:.2f}"
+        )
+    layers = completeness_report["layers"]
+    for layer, data in layers.items():
+        if layer == "satellite":
+            continue
+        fraction = data.get("fraction")
+        if fraction is None or float(fraction) == 0.0:
+            failures.append(f"layer {layer} completeness is {fraction}")
+    for run in runs:
+        status = str(run["status"])
+        rows = int(run["rows_written"])
+        adapter = str(run["adapter"])
+        if adapter == "credentials":
+            continue
+        if status == "SUCCESS" and rows == 0:
+            failures.append(f"{adapter} reported SUCCESS with zero rows")
+        if status == "UNFINISHED":
+            failures.append(f"{adapter} is UNFINISHED (not a valid stopping state)")
+    if observations is not None:
+        failures.extend(acs_county_only_failures(observations))
+        failures.extend(derived_geo_coverage_failures(observations))
+    return failures
+
+
+def acs_county_only_failures(observations: list[dict[str, Any]]) -> list[str]:
+    """FAIL when any ACS metric exists only at county level (no tract or ring rows)."""
+    required_rings = {f"{miles}mi" for miles in RING_MILES}
+    by_metric: dict[str, set[str]] = defaultdict(set)
+    rings_by_metric: dict[str, set[str]] = defaultdict(set)
+    for obs in observations:
+        code = str(obs.get("metric_code", ""))
+        if not code.startswith("acs_"):
+            continue
+        geo_type = str(obs.get("geo_type", ""))
+        by_metric[code].add(geo_type)
+        if geo_type == "ring":
+            rings_by_metric[code].add(str(obs.get("geo_code", "")))
+    failures: list[str] = []
+    for code, geos in sorted(by_metric.items()):
+        if "tract" not in geos:
+            failures.append(
+                f"{code} exists only at {sorted(geos)} — tract-level ACS is required"
+            )
+        if "ring" not in geos:
+            failures.append(
+                f"{code} omits ring-level rows — ring-level ACS is required"
+            )
+        else:
+            missing = sorted(required_rings - rings_by_metric[code])
+            if missing:
+                failures.append(f"{code} missing ring(s) {missing} — ring-level ACS is required")
+    return failures
+
+
+def _obs_number(obs: dict[str, Any]) -> Decimal | None:
+    raw = obs.get("value")
+    if raw is None:
+        return None
+    try:
+        return Decimal(str(raw))
+    except InvalidOperation:
+        return None
+
+
+def _derived_computable(
+    derived: str,
+    geo: tuple[str, str],
+    values: dict[str, dict[tuple[str, str], Decimal]],
+) -> bool:
+    for code in DERIVED_POSITIVE_INPUTS.get(derived, ()):
+        amount = values.get(code, {}).get(geo)
+        if amount is None or amount <= 0:
+            return False
+    for left, right in DERIVED_POSITIVE_DIFF.get(derived, ()):
+        minuend = values.get(left, {}).get(geo)
+        subtrahend = values.get(right, {}).get(geo)
+        if minuend is None or subtrahend is None or (minuend - subtrahend) <= 0:
+            return False
+    return True
+
+
+def derived_geo_coverage_failures(observations: list[dict[str, Any]]) -> list[str]:
+    """FAIL when a derived metric is missing at a geo where all its inputs exist."""
+    present: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    values: dict[str, dict[tuple[str, str], Decimal]] = defaultdict(dict)
+    for obs in observations:
+        if obs.get("value") is None and obs.get("value_text") is None:
+            continue
+        geo = (str(obs.get("geo_type", "")), str(obs.get("geo_code", "")))
+        code = str(obs.get("metric_code", ""))
+        present[code].add(geo)
+        number = _obs_number(obs)
+        if number is not None:
+            values[code][geo] = number
+    failures: list[str] = []
+    for derived, inputs in DERIVED_SAME_GEO_INPUTS.items():
+        extras = DERIVED_REQUIRES_ANYWHERE.get(derived, ())
+        if any(not present.get(code) for code in extras):
+            continue
+        geos = [present.get(code, set()) for code in inputs]
+        if not geos or any(len(g) == 0 for g in geos):
+            continue
+        required = {geo for geo in set.intersection(*geos) if _derived_computable(derived, geo, values)}
+        have = present.get(derived, set())
+        missing = sorted(required - have)
+        for geo_type, geo_code in missing:
+            failures.append(
+                f"{derived} missing at {geo_type}:{geo_code} where inputs {list(inputs)} exist"
+            )
+    return failures
 
 
 def layer_status_from_runs(runs: list[dict[str, Any]]) -> dict[str, list[str]]:

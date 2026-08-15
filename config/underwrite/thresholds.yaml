@@ -1,0 +1,61 @@
+# Braud & Son Deal Screen v1.0 — versioned policy. Edit here, not in code.
+version: "1.0"
+
+decision:
+  pursue_score: 75
+  watch_score: 60
+  minimum_required_factor_rating: 2.0
+  minimum_confidence: 2.5
+  maximum_driving_miles: 250
+  preferred_minimum_units: 75
+  exception_minimum_units: 40
+  preferred_minimum_year_built: 1985
+  maximum_hard_gate_yes: 0
+
+acquisition:
+  max_breakeven_occupancy: 0.85
+  max_ltv: 0.70
+  min_dscr: 1.30
+  min_coc: 0.08
+  min_levered_irr: 0.15
+  min_equity_multiple: 1.75
+  min_debt_yield: 0.085
+  warn_ltp: 0.75
+  fail_ltp: 0.80
+  agency_min_occupancy: 0.90
+  agency_occupancy_days: 90
+  default_exit_cap_spread_bps: 50
+  breakeven_margin_red_points: 0.05
+  supply_conflict_pct: 0.25
+  rent_vs_median_warn_pct: 0.10
+  insurance_parish_floor_per_unit: 2500
+
+weights:
+  market: 30
+  supply: 20
+  property: 25
+  financial: 25
+
+# Rank 1 = most sensitive for the input-confidence bar (P2).
+sensitivity_rank:
+  exit_cap: 1
+  current_egi: 2
+  opex_line_items: 3
+  purchase_price: 4
+  current_occupancy: 5
+  loan_amount: 6
+  interest_rate: 7
+  units: 8
+  hold_years: 9
+  reno_budget: 10
+  reno_months: 11
+  selling_costs: 12
+  noi_growth: 13
+  marketing: 14
+
+max_price_verified_fields:
+  - purchase_price
+  - current_egi
+  - opex_line_items
+  - current_occupancy
+  - units

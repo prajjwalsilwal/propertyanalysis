@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from deal_engine.api.store import get_deal, list_deal_ids, patch_purchase_price
 from deal_engine.db.engine import apply_schema, make_engine
 from deal_engine.db.tables import property_table
 from deal_engine.db.writer import persist_geo_key_set
@@ -15,9 +21,20 @@ from deal_engine.ingest import ingest_market
 from deal_engine.logging import configure_logging
 from deal_engine.report import build_report
 from deal_engine.settings import get_settings
+from deal_engine.underwrite.engine import UnderwriteResult, underwrite
+from deal_engine.underwrite.model import Deal
+from deal_engine.underwrite.serialize import deal_html, result_view
 
 configure_logging()
 app = FastAPI(title="deal-engine", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+WEB_DIST = Path(__file__).resolve().parents[3] / "web" / "dist"
 
 
 class AddressBody(BaseModel):
@@ -33,6 +50,10 @@ class PropertyBody(BaseModel):
 
 class IngestBody(BaseModel):
     adapters: list[str] | None = Field(default=None)
+
+
+class DealPatchBody(BaseModel):
+    purchase_price: Decimal
 
 
 @app.post("/v1/geo/resolve")
@@ -130,3 +151,87 @@ async def property_context(property_id: int) -> dict[str, Any]:
             }
     finally:
         await engine.dispose()
+
+
+def _underwrite_or_404(deal_id: str) -> tuple[Deal, UnderwriteResult]:
+    deal = get_deal(deal_id)
+    if deal is None:
+        raise HTTPException(status_code=404, detail="deal not found")
+    return deal, underwrite(deal)
+
+
+@app.get("/v1/deals")
+def deals_list() -> dict[str, Any]:
+    deals: list[dict[str, Any]] = []
+    for deal_id, deal in list_deal_ids():
+        result = underwrite(deal)
+        view = result_view(deal, result)
+        deals.append(
+            {
+                "id": deal_id,
+                "name": view["name"],
+                "address": view["address"],
+                "units": view["units"],
+                "ask": view["purchase_price"],
+                "price_per_unit": view["price_per_unit"],
+                "max_supportable_price": view["max_supportable_price"],
+                "mode": view["mode"],
+                "recommendation": view["recommendation"],
+                "verified_count": view["verified_count"],
+                "verified_denominator": view["verified_denominator"],
+                "confidence_weight": view["confidence_weight"],
+                "delta_to_ask": None if result.delta_to_ask is None else str(result.delta_to_ask),
+            }
+        )
+    return {"deals": deals}
+
+
+@app.get("/v1/deals/{deal_id}")
+def deal_get(deal_id: str) -> dict[str, Any]:
+    deal, result = _underwrite_or_404(deal_id)
+    return result_view(deal, result)
+
+
+@app.patch("/v1/deals/{deal_id}")
+def deal_patch(deal_id: str, body: DealPatchBody) -> dict[str, Any]:
+    deal = patch_purchase_price(deal_id, body.purchase_price)
+    if deal is None:
+        raise HTTPException(status_code=404, detail="deal not found")
+    return result_view(deal, underwrite(deal))
+
+
+@app.get("/deals/{deal_id}")
+def deal_page(deal_id: str) -> HTMLResponse:
+    deal, result = _underwrite_or_404(deal_id)
+    return HTMLResponse(deal_html(deal, result, deal_id=deal_id))
+
+
+@app.get("/v1/deals/{deal_id}/simulation")
+def deal_simulation(deal_id: str) -> dict[str, Any]:
+    from deal_engine.underwrite.monte_carlo import monte_carlo
+
+    deal = get_deal(deal_id)
+    if deal is None:
+        raise HTTPException(status_code=404, detail="deal not found")
+    out = monte_carlo(deal, runs=256, seed=7)
+    return {
+        "runs": out["runs"],
+        "probability_of_clearing_hurdle": out["probability_of_clearing_hurdle"],
+        "irr": {k: str(v) for k, v in out["irr"].items()},
+        "em": {k: str(v) for k, v in out["em"].items()},
+        "dscr_min": {k: str(v) for k, v in out["dscr_min"].items()},
+        "tornado": [
+            {
+                **row,
+                "swing": str(row["swing"]),
+                "low_irr": str(row["low_irr"]),
+                "high_irr": str(row["high_irr"]),
+                "base_irr": str(row["base_irr"]),
+            }
+            for row in out["tornado"]
+        ],
+    }
+
+
+if WEB_DIST.is_dir():
+    app.mount("/ui", StaticFiles(directory=WEB_DIST, html=True), name="ui")

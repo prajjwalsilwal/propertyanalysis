@@ -1,0 +1,27 @@
+R1: A1=SOURCES, DEFINITIONS & USE INSTRUCTIONS
+R2: A2=Keep URLs and dates beside every important fact. The model is an initial screen, not a substitute for detailed underwriting or diligence.
+R4: A4=HOW TO USE
+R5: A5=1 | B5=Save a fresh copy of this workbook for each deal.
+R6: A6=2 | B6=Complete Deal Inputs and choose Acquisition or Development.
+R7: A7=3 | B7=Enter evidence and 1-5 ratings in Market, Supply, and Property sheets.
+R8: A8=4 | B8=Enter screening-level financial assumptions in the applicable returns sheet.
+R9: A9=5 | B9=Log material risks and mitigation steps in the Risk Register.
+R10: A10=6 | B10=Review Dashboard and Checks. A hard-gate failure cannot be offset by a high score.
+R11: A11=7 | B11=Revisit scores as evidence changes; do not manipulate ratings to reach a desired result.
+R12: A12=8 | B12=Before an LOI or contract, replace the screening economics with detailed underwriting.
+R14: A14=CORE DATA SOURCES
+R15: A15=Topic | B15=Preferred source | C15=URL | D15=Notes
+R16: A16=Jobs and wages | B16=BLS QCEW | C16=https://www.bls.gov/qcew/ | D16=County-level employment and wages by industry; distinguish permanent from temporary jobs.
+R17: A17=Population and migration | B17=U.S. Census | C17=https://www.census.gov/topics/population/data.html | D17=Use population estimates and ACS migration flows.
+R18: A18=Housing permits | B18=Census Building Permits Survey | C18=https://www.census.gov/construction/bps/index.html | D18=Supplement with city/parish planning and permit records.
+R19: A19=Flood risk | B19=FEMA National Flood Hazard Layer | C19=https://www.fema.gov/flood-maps/national-flood-hazard-layer | D19=Confirm with survey, insurer, and lender.
+R20: A20=Environmental | B20=EPA and Phase I provider | C20=https://www.epa.gov/ | D20=Obtain a current Phase I ESA.
+R21: A21=Agency baseline | B21=Fannie Mae Multifamily | C21=https://multifamily.fanniemae.com/financing-options/conventional-properties-term-sheet | D21=Published maximums are not internal risk targets.
+R22: A22=Small-balance context | B22=Freddie Mac Multifamily | C22=https://mf.freddiemac.com/docs/mf_sbl_investor_presentation.pdf | D22=Terms vary by market classification and execution.
+R24: A24=RATING DEFINITIONS
+R25: A25=Rating | B25=Meaning | C25=Evidence standard | D25=Action
+R26: A26=1.0 | B26=Unacceptable | C26=Contradictory or strongly negative evidence | D26=Reject unless an explicit exceptional case exists
+R27: A27=2.0 | B27=Weak | C27=Material concern or evidence gap | D27=Resolve before advancing
+R28: A28=3.0 | B28=Acceptable | C28=Meets minimum standard with credible evidence | D28=Advance with normal diligence
+R29: A29=4.0 | B29=Strong | C29=Clear advantage supported by multiple sources | D29=Positive contributor
+R30: A30=5.0 | B30=Exceptional | C30=Durable, unusual advantage with high confidence | D30=Do not use casually

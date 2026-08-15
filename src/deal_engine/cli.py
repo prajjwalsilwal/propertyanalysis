@@ -8,7 +8,7 @@ import typer
 from deal_engine.http_client import build_client
 from deal_engine.ingest import ingest_market
 from deal_engine.logging import configure_logging
-from deal_engine.report import build_report, write_report
+from deal_engine.report import build_report, render_report_text, write_report
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
@@ -35,6 +35,7 @@ def report_cmd(
 ) -> None:
     payload = asyncio.run(build_report(market))
     write_report(payload, out)
+    typer.echo(render_report_text(payload))
     typer.echo(str(out))
 
 

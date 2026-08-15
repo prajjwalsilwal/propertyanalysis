@@ -69,11 +69,11 @@ class PlanetaryComputerAdapter:
         except (httpx.HTTPError, ValidationError) as exc:
             return SmokeResult(ok=False, status="FAILED", detail=str(exc))
         if status != 200:
-            return SmokeResult(ok=False, status="BLOCKED", detail=f"HTTP {status} {url}", http_status=status)
+            return SmokeResult(ok=False, status="BLOCKED_EXTERNAL", detail=f"HTTP {status} {url}", http_status=status)
         if not self._viirs_ids(catalog):
             return SmokeResult(
                 ok=False,
-                status="BLOCKED",
+                status="BLOCKED_EXTERNAL",
                 detail="No VIIRS/nighttime-lights collection in Planetary Computer STAC catalog (confirmed 2026-08-15)",
                 http_status=status,
             )

@@ -144,7 +144,7 @@ async def test_inv9_success_requires_rows(db_engine: AsyncEngine) -> None:
         run_id = await start_adapter_run(conn, "fake_source", "sulphur_la")
         await finish_adapter_run(conn, run_id, status="SUCCESS", rows_written=1)
         bad = await start_adapter_run(conn, "empty_source", "sulphur_la")
-        await finish_adapter_run(conn, bad, status="BLOCKED", rows_written=0)
+        await finish_adapter_run(conn, bad, status="BLOCKED_EXTERNAL", rows_written=0)
         result = await conn.execute(
             select(adapter_run.c.status, adapter_run.c.rows_written)
         )

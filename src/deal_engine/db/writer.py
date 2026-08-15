@@ -10,7 +10,15 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-from deal_engine.db.tables import adapter_run, geography, metric, observation, source, utcnow
+from deal_engine.db.tables import (
+    adapter_run,
+    geography,
+    metric,
+    observation,
+    snapshot,
+    source,
+    utcnow,
+)
 from deal_engine.types import GeoKeySet, MetricDef, Observation, SourceDef
 
 
@@ -152,6 +160,7 @@ async def _write_one(
             retrieval_url=obs.retrieval_url,
             quality_flag=obs.quality_flag,
             moe=obs.moe,
+            subject_address=obs.subject_address,
         )
         .on_conflict_do_update(
             index_elements=[
@@ -169,10 +178,38 @@ async def _write_one(
                 "retrieval_url": obs.retrieval_url,
                 "quality_flag": obs.quality_flag,
                 "moe": obs.moe,
+                "subject_address": obs.subject_address,
             },
         )
     )
     await conn.execute(stmt)
+
+
+async def persist_snapshot(conn: AsyncConnection, market_id: str, geo: GeoKeySet) -> int:
+    stmt = (
+        insert(snapshot)
+        .values(
+            market_id=market_id,
+            subject_address=geo.address,
+            geo_key_set=geo.model_dump(mode="json"),
+            created_at=utcnow(),
+        )
+        .returning(snapshot.c.snapshot_id)
+    )
+    result = await conn.execute(stmt)
+    return int(result.scalar_one())
+
+
+async def latest_snapshot_address(conn: AsyncConnection, market_id: str) -> str | None:
+    stmt = (
+        select(snapshot.c.subject_address)
+        .where(snapshot.c.market_id == market_id)
+        .order_by(snapshot.c.snapshot_id.desc())
+        .limit(1)
+    )
+    result = await conn.execute(stmt)
+    value = result.scalar_one_or_none()
+    return str(value) if value is not None else None
 
 
 async def start_adapter_run(conn: AsyncConnection, adapter: str, market_id: str) -> int:

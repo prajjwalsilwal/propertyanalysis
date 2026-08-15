@@ -1,0 +1,16 @@
+R1: A1=MODEL CHECKS & DECISION ENGINE
+R2: A2=All critical checks must be PASS. REVIEW means evidence or an exception decision is still required.
+R4: A4=Weighted total score | B4=70
+R5: A5=Market score | B5=18
+R6: A6=Supply score | B6=12
+R7: A7=Property score | B7=15
+R8: A8=Required-factor floor | B8=3
+R9: A9=Confidence | B9=3
+R10: A10=Financial score | B10=25
+R12: A12=Check | B12=Actual | C12=Expected | D12=Difference | E12=Status | F12=Notes
+R13: A13=Fatal gate count | B13=0 | C13=0 | D13=0 | E13=PASS
+R14: A14=Supply automatic warnings | B14=2 | C14=0.0 | D14=2 | E14=REVIEW
+R15: A15=Hard Gate Status | F15=REVIEW
+R16: A16=Financial Status | F16=PASS
+R17: F17=WATCH
+R18: F18=Resolve weak categories before spending more time

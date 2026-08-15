@@ -1,0 +1,25 @@
+R1: A1=SUPPLY ANALYSIS
+R2: A2=Use the competitive submarket, not a blind radius. Record actual properties/projects in the evidence column.
+R4: A4=QUANTITATIVE PIPELINE
+R5: A5=Existing competitive units | B5=950.0
+R6: A6=Units delivered last 12 months | B6=0.0
+R7: A7=Units currently in lease-up | B7=0.0
+R8: A8=Units under construction | B8=150.0
+R9: A9=Permitted / highly probable units | B9=100.0
+R10: A10=Speculative planned units | B10=150.0
+R11: A11=Trailing 12-month net absorption | B11=25.0
+R12: A12=Average comp occupancy | B12=0.94
+R13: A13=Typical concession (months) | B13=0.25
+R14: A14=Pipeline / inventory | B14=0.2631578947
+R15: A15=Committed pipeline / annual absorption | B15=10
+R17: A17=SUPPLY SCORE
+R18: A18=Factor | B18=Weight | C18=Rating 1-5 | D18=Weighted | E18=Evidence / Observation | F18=Source / Date | G18=Confidence | H18=Required?
+R19: A19=Current competitive occupancy | B19=0.2 | C19=3.0 | D19=2.4 | G19=3.0 | H19=Yes
+R20: A20=Concession pressure | B20=0.15 | C20=3.0 | D20=1.8 | G20=3.0 | H20=Yes
+R21: A21=Under-construction pipeline | B21=0.2 | C21=3.0 | D21=2.4 | G21=3.0 | H21=Yes
+R22: A22=Permitted/proposed pipeline | B22=0.15 | C22=3.0 | D22=1.8 | G22=3.0 | H22=Yes
+R23: A23=Historical absorption capacity | B23=0.15 | C23=3.0 | D23=1.8 | G23=3.0 | H23=Yes
+R24: A24=Barriers to future supply | B24=0.1 | C24=3.0 | D24=1.2 | G24=3.0 | H24=No
+R25: A25=Peak-cycle supply resilience | B25=0.05 | C25=3.0 | D25=0.6 | G25=3.0 | H25=No
+R27: A27=Supply Score | B27=12
+R28: A28=Automatic warning count | B28=2

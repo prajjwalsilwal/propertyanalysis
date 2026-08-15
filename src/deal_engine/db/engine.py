@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS market.observation (
   retrieval_url TEXT NOT NULL,
   quality_flag  TEXT,
   moe           NUMERIC,
+  subject_address TEXT,
   CONSTRAINT observation_natural_key UNIQUE (geo_id, metric_id, source_id, period_start, period_end, vintage)
 );
 CREATE INDEX IF NOT EXISTS ix_observation_metric_geo_period
@@ -77,6 +78,16 @@ CREATE TABLE IF NOT EXISTS market.adapter_run (
   error TEXT
 );
 
+CREATE TABLE IF NOT EXISTS market.snapshot (
+  snapshot_id BIGSERIAL PRIMARY KEY,
+  market_id TEXT NOT NULL,
+  subject_address TEXT NOT NULL,
+  geo_key_set JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE market.observation ADD COLUMN IF NOT EXISTS subject_address TEXT;
+
 CREATE TABLE IF NOT EXISTS deal.property (
   property_id BIGSERIAL PRIMARY KEY,
   name TEXT,
@@ -88,6 +99,16 @@ CREATE TABLE IF NOT EXISTS deal.property (
   units INT,
   year_built INT,
   created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS deal.screen (
+  deal_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  address TEXT NOT NULL,
+  payload JSONB NOT NULL,
+  market_snapshot_id BIGINT REFERENCES market.snapshot(snapshot_id),
+  market_snapshot_address TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 """
 
@@ -104,6 +125,6 @@ async def apply_schema(engine: AsyncEngine) -> None:
 
 async def reset_analytics_store(conn: AsyncConnection) -> None:
     await conn.exec_driver_sql(
-        "TRUNCATE market.observation, market.adapter_run, deal.property, "
+        "TRUNCATE market.observation, market.adapter_run, market.snapshot, deal.screen, deal.property, "
         "market.geography, market.metric, market.source RESTART IDENTITY CASCADE"
     )

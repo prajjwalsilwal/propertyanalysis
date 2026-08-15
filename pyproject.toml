@@ -41,6 +41,7 @@ dev = [
     "mypy>=1.14.0",
     "types-pyyaml>=6.0.12",
     "testcontainers[postgres]>=4.9.0",
+    "playwright>=1.62.0",
 ]
 
 [tool.pytest.ini_options]
@@ -51,6 +52,7 @@ markers = [
     "db: tests that require PostgreSQL/PostGIS",
     "e2e: end-to-end ingest and report",
     "replicate: second-market config-only replication",
+    "live: live HTTP ingest against public endpoints",
 ]
 
 [tool.ruff]

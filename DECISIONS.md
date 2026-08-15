@@ -2,13 +2,21 @@
 
 Format: choice, rejected alternative, reason.
 
-## Default suite never calls live government APIs
+## Default suite mocks HTTP; check-live does not
 
-**Choice:** pytest uses `respx` fixtures. e2e/replicate mock the Census Geocoder (and any registered adapter URLs) against saved payloads. `deal-engine doctor` is the live smoke path.
+**Choice:** unit/e2e/replicate use `respx` fixtures. `make check-live` (and `make check`) runs a live Sulphur ingest with real HTTP and fails if overall completeness < 0.60, any non-satellite layer is 0.00, or any adapter reports SUCCESS with zero rows.
 
-**Rejected:** live e2e ingest against Census/BLS/HUD.
+**Rejected:** treating a mocked ingest of two geocoder points on an otherwise empty store as a green suite.
 
-**Why:** the spec forbids live calls in the default suite, and unattended live APIs would make `make check` flaky.
+**Why:** a green suite on an empty database is a false pass.
+
+## BLOCKED split into BLOCKED_EXTERNAL vs UNFINISHED
+
+**Choice:** `BLOCKED_EXTERNAL` = credential missing, endpoint gone, or dataset does not exist. `UNFINISHED` = the agent did not complete the parser. `UNFINISHED` is not a valid stopping state for a specified adapter.
+
+**Rejected:** a single `BLOCKED` status covering both "I stopped" and "the source is gone."
+
+**Why:** the five file adapters were unfinished, not externally blocked. Planetary Computer VIIRS remains `BLOCKED_EXTERNAL`.
 
 ## Geo resolver uses two Census Geocoder requests
 
@@ -57,3 +65,108 @@ Format: choice, rejected alternative, reason.
 **Rejected:** omitting a layer until the adapter exists (would inflate completeness).
 
 **Why:** honest scoreboard.
+
+## Completeness never certifies production-ready
+
+**Choice:** if `CENSUS_API_KEY`, `HUD_USER_TOKEN`, or `BEA_API_KEY` is absent, the ingest writes `adapter_run.adapter=credentials` with status `DEGRADED` and the report JSON `run_status` is `DEGRADED` (unless an adapter `FAILED`). Completeness fraction is unchanged.
+
+**Rejected:** treating a high completeness score as production-ready when official APIs were not authorized.
+
+**Why:** www2/xlsx fallbacks keep the store populated; they do not replace keyed APIs.
+
+## ACS dual-path: store www2, fail on API disagreement
+
+**Choice:** always persist ACS summary-file (www2) observations. When `CENSUS_API_KEY` is present, fetch the same variables from the Census API and diff. Relative difference over 1% is adapter `FAILED` and is logged to `DISCREPANCIES.md`. Agreement keeps www2 as the no-key fallback.
+
+**Rejected:** storing the API path when a key is present and treating www2 as unused; treating mismatches as warnings.
+
+**Why:** the summary-file parser is the no-key path. Disagreement means the parser is wrong.
+
+## Golden values are the correctness tests
+
+**Choice:** `tests/live/test_golden_values.py` asserts independently published figures (PEP estimates base, gazetteer land area, HUD FY FMR 2BR exact, QCEW vs BLS county profile, USGS EPQS at the gazetteer centroid). Tolerance is 2% for counts, exact for FMR.
+
+**Rejected:** treating provenance (INV-1/2) as proof the number is correct; widening tolerance when a parser is off.
+
+**Why:** provenance proves traceability. Only a cited published value proves correctness.
+
+## QCEW private industry detail + US LQ denominators
+
+**Choice:** keep `qcew_emp_total` as own_code=0 NAICS 10 (all-ownership covered employment). Pull own_code=5 for construction, 2-digit supersectors, and private total; pull `US000` for LQ denominators.
+
+**Rejected:** treating the own_code=0 county file as industry-complete (it only carries NAICS 10).
+
+**Why:** county own_code=0 rollups omit industry rows; private ownership carries 2-digit detail.
+
+## ACS tract + rings, never county-only
+
+**Choice:** every ACS metric is written at county, every county tract present in the summary file, and 1/3/5-mile rings around the subject. Ring membership is centroid-in-ring; medians are area-weighted among included tracts. `live_gate` fails if any `acs_*` metric lacks tract rows or ring-level rows (1/3/5-mile). The text report prints RING TABLES first; county is context.
+
+**Rejected:** county-only ACS as a stopping state; full polygon intersection without a GIS dependency.
+
+**Why:** county rent burden is not the submarket. Centroid + area weights are the no-new-deps approximation of area-weighted apportionment.
+
+## HUD IL public workbook
+
+**Choice:** `https://www.huduser.gov/portal/datasets/il/il26/Section8-FY26.xlsx` as the no-token path for `hud_il` (median + l50_4), same pattern as FY26_FMRs.xlsx.
+
+**Rejected:** leaving `hud_il` blocked when a public workbook exists.
+
+**Why:** confirmed HTTP 200 on 2026-08-15.
+
+## LIHTC max rent from published MTSP, not Section 8 alone
+
+**Choice:** parse `https://www.huduser.gov/portal/datasets/mtsp/mtsp26/MTSP-IncAvg-Data-FY26.xlsx` in `hud_il` (same huduser.gov host). Store 50/60/80% limits for 1-8 persons. Derived `lihtc_max_rent_{br}br_{ami}` uses published person limits (1.5 persons/BR, interpolate half-steps, 0.30 x IL / 12). Section 42 size-adjustment from the 4-person limit is a cross-check. 80% exists only in the income-averaging workbook; 50/60 match `MTSP-Data-FY26.xlsx` for Calcasieu.
+
+**Rejected:** deriving LIHTC rents from Section 8 `l50_4` alone (hold-harmless can diverge); a new adapter.
+
+**Why:** HUD publishes MTSP tables separately from Section 8. Lake Charles HMFA 2BR 60% = 0.30 x 50220 / 12 = 1255.5, and 0.90 x Lim60 4-person 55800 = 50220.
+
+## Derived metrics follow their inputs' geography
+
+**Choice:** `live_gate` requires every derived metric in `DERIVED_SAME_GEO_INPUTS` at each (geo_type, geo_code) where all listed inputs have values. `supply_pct_renter_stock_t36m` lists both BPS T36M and ACS renter stock, so it is required only at county. Tract/ring rows are not written.
+
+**Rejected:** silently dividing county permits by ring renter stock; apportioning county permits by ring share of renter stock (that identity-equals the county ratio).
+
+**Why:** a 272% 1-mile "supply" figure is a mixed-geography artifact, not a submarket signal.
+
+## Subject address is Beglis, not Huntington
+
+**Choice:** seed and ingest `2877 S Beglis Pkwy, Sulphur, LA 70663`. Ring observations require `subject_address`. A deal whose snapshot address differs raises `AddressMismatchError`.
+
+**Rejected:** leaving Huntington ring metrics attached to Peppermill.
+
+**Why:** the previous ingest described the wrong location with full confidence.
+
+## Carlyss CDP vs Sulphur city for PEP/USGS
+
+**Choice:** the subject `geo.place` is Carlyss CDP (`2212840`). YAML `place_geoid: "2273640"` is `GeoKeySet.market_place` so PEP city estimates and USGS elevation stay on the Sulphur city centroid.
+
+**Rejected:** forcing Incorporated Place Sulphur onto a point outside the city; moving USGS to the Carlyss centroid (breaks the golden elevation).
+
+**Why:** Census has no Incorporated Place on Beglis. Lying about the place code is worse than overlaying the market's city series.
+
+## Hard loan failures are collected, not thrown
+
+**Choice:** D4 LTP/agency/bridge violations land on `UnderwriteResult.failures` so the deal page still loads.
+
+**Rejected:** raising `UnderwriteBlocked` and 500ing the Peppermill screen.
+
+**Why:** Peppermill must display INDICATIVE_ONLY plus every gate and conflict on one page.
+
+## Print page is server-rendered; React is `/ui`
+
+**Choice:** FastAPI HTML at `/deals/:id` is the meeting one-pager (P4 print stamp, Playwright). React+Vite+TanStack Query+recharts lives at `/ui` and consumes `/v1` JSON.
+
+**Rejected:** making Playwright depend on a Vite build; putting the print stylesheet only in the SPA.
+
+**Why:** a PDF that leaves the building cannot depend on `npm run build`.
+
+## Playwright on Windows uses Proactor, then restores Selector
+
+**Choice:** the Playwright test temporarily sets `WindowsProactorEventLoopPolicy` so the driver can spawn Chromium, then restores the previous policy.
+
+**Rejected:** leaving Proactor set for the rest of the pytest session (breaks async psycopg).
+
+**Why:** `db.engine` selects Selector for Postgres; Playwright subprocess needs Proactor.
+

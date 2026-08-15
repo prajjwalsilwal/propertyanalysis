@@ -1,61 +1,42 @@
 # SUMMARY
 
-Acceptance suite (`uv run python scripts/check.py`, equivalent to `make check`) is green: ruff, mypy --strict, unit/integration, invariants INV-1–10, Sulphur e2e, Monroe replicate with zero Python changes.
+Acceptance suite (`uv run python scripts/check.py`, equivalent to `make check`) includes lint, types, unit/integration, invariants INV-1–10, Sulphur e2e, Monroe replicate, and **`check-live`**. `check-live` is a real-HTTP Sulphur ingest plus **golden-value tests**. It fails if overall completeness is below 0.60, if any layer other than `satellite` is 0.00, if any adapter reports `SUCCESS` with zero rows, or if a golden published value is outside tolerance. A green suite on an empty store is a false pass. Completeness never certifies a run as production-ready: missing `CENSUS_API_KEY`, `HUD_USER_TOKEN`, or `BEA_API_KEY` marks the run `DEGRADED`.
 
 ## What works
 
-- **Geo resolver** — Census Geocoder, two-request merge (default geographies + explicit CBSA/ZCTA/school-district layers). Sulphur live check: county `22019`, place `2273640`, CBSA `29340`.
-- **Observation store** — PostgreSQL/PostGIS schemas `market` and `deal`. SQLAlchemy Core upserts on the natural key. `retrieval_url` and `retrieved_at` are required.
-- **Adapters that parse real payloads (fixture-tested, live-confirmed where noted):**
-  - `census_geocoder` — writes lat/lon with the geocoder URL
-  - `census_acs` — estimates + MOE (needs `CENSUS_API_KEY`)
-  - `census_pep` — county POP (needs key)
-  - `bls_qcew` — area CSV, NAICS 10 and 23 plus by-industry rows (no key)
-  - `usgs_elevation` — 3DEP point elevation (Sulphur live: 13.67 ft)
-  - `fema_nfhl` — layer 28 Flood Hazard Zones (Sulphur live: zone X, SFHA F)
-  - `epa_echo` — 3-mile facility count + SNC count (Sulphur live: HTTP 200, hundreds of facilities)
-- **Derived features** — `renter_share`, rent-burden ratios, construction share / permanent base, population CAGRs when inputs exist. Missing inputs are logged, never written as zero.
-- **API + CLI** — resolve, ingest, profile, series, completeness, properties; `deal-engine ingest|report|doctor`.
-- **Replicate** — `config/markets/monroe_la.yaml` (Ouachita `22073`, CBSA `33740`) ingest/report with the same code.
+- **Geo resolver** — Census Geocoder, two-request merge. Sulphur: county `22019`, place `2273640`, CBSA `29340`.
+- **Observation store** — PostgreSQL/PostGIS, SQLAlchemy Core upserts. `retrieval_url` and `retrieved_at` required.
+- **Statuses** — `SUCCESS`, `BLOCKED_EXTERNAL` (credential missing, endpoint gone, dataset does not exist), `UNFINISHED` (agent did not finish — not a valid stopping state), `FAILED`, plus run-level `DEGRADED` when production credentials are absent.
+- **Adapters that parse real payloads:**
+  - `census_geocoder` — lat/lon
+  - `census_acs` — www2 summary files at county, tract, and 1/3/5-mile rings (centroid-in-ring, area-weighted medians); B25119 owner/renter median income; when `CENSUS_API_KEY` is set, county variables are dual-pathed vs the Census API. Mismatch over 1% is `FAILED`. Invariant: ACS must not exist only at county.
+  - `census_pep` — county totals CSV on www2 (annual `POPESTIMATE` plus `ESTIMATESBASE2020`); place 2020 estimates base from `sub-est2024_{state}.csv`; place land area from the 2020 Gazetteer
+  - `census_bps` — annual county files; MF *units* series for each year in `BPS_ANNUAL_YEARS` (Calcasieu 2023=456, 2024=532, 2025=20) plus T36M 1008; no disaster-rebuild split in the series
+  - `bls_qcew` — own_code=0 NAICS 10 total; own_code=5 private industry detail (incl. NAICS 23 + 2-digit); US000 for LQ denominators
+  - `bls_laus` — deterministic series `LAUCN` + 5-digit FIPS + `0000000` + 3-digit measure. Calcasieu rate = `LAUCN220190000000003`. Dash months skipped.
+  - `hud_fmr` — HUD USER API when `HUD_USER_TOKEN` is set; otherwise public FY FMR xlsx on huduser.gov
+  - `hud_il` — HUD USER API when token set; otherwise public `Section8-FY26.xlsx`; always parses public MTSP income-averaging workbook for 50/60/80% person limits
+  - `hud_lihtc` — public zip, no token; 3-mile haversine. HUD CDN needs a Mozilla User-Agent.
+  - `fema_nfhl` — layer 28 Flood Hazard Zones
+  - `fema_nri` — ArcGIS FeatureServer county scores (not the retired hazards.fema.gov zip)
+  - `epa_echo` — raw 3-mile count, major sources (`FacMapIcon` contains `-MJ-`), TRI reporters (`TRIFlag=Y`)
+  - `usgs_elevation` — 3DEP feet at the 2020 Gazetteer place centroid
+  - `lehd_lodes` — LODES8 WAC + RAC gzip; county `C000` plus CNS01-CNS20 NAICS sectors (jobs at work vs jobs held by residents)
+  - `irs_migration` — SOI inflow + outflow; US+foreign totals; `net_migration_returns` / `net_migration_agi`
+- **Golden values (check-live)** — Sulphur city and Calcasieu 2020 estimates base, Sulphur land area, Lake Charles HMFA 2BR FMR (exact), QCEW covered employment vs BLS county profile, USGS centroid elevation, BPS T36M = 1008 with 2025 = 20, LIHTC 2BR 60% max rent 1255.5 vs published MTSP.
+- **Derived** — renter share and rent burden at county/tract/ring; construction share / permanent base / emp_lq_23 / emp_hhi; CAGRs when PEP years span 5/10; `lihtc_units_within_3mi`; `lihtc_max_rent_{br}br_{ami}` from published MTSP; affordability gap metrics at tract and ring; `supply_pct_renter_stock_t36m` **county-only** (BPS has no ring file); `lihtc_units_per_100_renter_units` at matching rings; `emp_sector_hhi_rac` and `inflow_outflow_job_ratio`. Missing inputs are logged, never written as zero. The text report prints ring tables first, then tract, then county as context. `live_gate` fails if any `acs_*` metric lacks tract or 1/3/5-mile ring rows, or if a derived metric is missing at a geo where all of its same-geo inputs exist.
+- **Replicate** — `config/markets/monroe_la.yaml` with zero Python changes.
 
-## BLOCKED and why
+## BLOCKED_EXTERNAL (valid stopping states)
 
-| Item | Status | Why |
-|---|---|---|
-| `CENSUS_API_KEY` | `BLOCKED_NEEDS_CREDENTIAL` | Free key: https://api.census.gov/data/key_signup.html |
-| `HUD_USER_TOKEN` | `BLOCKED_NEEDS_CREDENTIAL` | Free token: https://www.huduser.gov/hudapi/public/register |
-| `BEA_API_KEY` | `BLOCKED_NEEDS_CREDENTIAL` | Free key: https://apps.bea.gov/api/signup/ |
-| `census_bps` | `BLOCKED` | County file probe exists; fixed-width parser not confirmed |
-| `bls_laus` | `BLOCKED` | Will not guess LAUS series IDs |
-| `hud_usps_vacancy` | `BLOCKED` | Separate HUD access; not filled from ACS |
-| `hud_lihtc` | `BLOCKED` | Download + 3-mile join not wired |
-| `fema_nri` | `BLOCKED` | County CSV zip URL not confirmed |
-| `lehd_lodes` | `BLOCKED` | Large files; streaming county filter not wired |
-| `irs_migration` | `BLOCKED` | Latest SOI CSV URL not confirmed |
-| `planetary_computer` | `BLOCKED` | STAC catalog 2026-08-15 has **no VIIRS/nighttime-lights collection** (404 on `black-marble` / `noaa-cdr-viirs-ndc`). Not substituting another dataset. |
+| Item | Why |
+|---|---|
+| `hud_usps_vacancy` | Separate HUD USER dataset; not filled from ACS |
+| `bea_regional` | `BEA_API_KEY` missing |
+| `planetary_computer` | STAC catalog has **no VIIRS / nighttime-lights collection**. Not substituting. Later path only: NASA Black Marble via LAADS DAAC (Earthdata login). Not built. |
 
-Copy `.env.example` to `.env`. Adapters that need keys are already written; they should run without code changes once the vars are set.
+## UNFINISHED
 
-## Sulphur completeness by layer
+None. `census_bps`, `fema_nri`, `irs_migration`, `lehd_lodes`, and `hud_lihtc` are implemented.
 
-This is the **honest suite score** (empty PostGIS, geocoder mocked, no credentials, unmocked HTTP → 404). Live completeness will rise when keys are present and file parsers land — it will not be backfilled with estimates.
-
-| Layer | Declared metrics | Populated in suite e2e | Fraction |
-|---|---|---|---|
-| geo | 2 (`geocoder_lat`, `geocoder_lon`) | 2 | 1.00 |
-| census | 14 (ACS+PEP+BPS) | 0 | 0.00 |
-| labor | 5 (QCEW+LAUS+BEA) | 0 | 0.00 |
-| hud | 9 | 0 | 0.00 |
-| risk | 6 (NFHL+NRI+ECHO+USGS) | 0 | 0.00 |
-| flows | 2 | 0 | 0.00 |
-| satellite | 1 | 0 | 0.00 |
-| derived | 13 | 0 | 0.00 |
-| **overall** | **52** | **2** | **0.038** |
-
-Unregistered adapters count as gaps (a `__missing_adapter__*` slot), so omitting code cannot inflate the score.
-
-## Three things to build next
-
-1. **BPS trailing-36-month multifamily permits** — unlocks `supply_demand_ratio` with household growth.
-2. **HUD FMR/IL + LIHTC points** once `HUD_USER_TOKEN` is in `.env` — rent ceilings and `lihtc_units_within_3mi`.
-3. **QCEW national pull + 2-digit HHI/LQ** and LODES streaming filter — labor concentration and workplace flows without loading whole state files.
+Copy `.env.example` to `.env` for HUD/BEA/optional Census API and BLS keys. ACS and PEP run without a Census key via www2 files. FMR runs without a HUD token via the public FY workbook. Missing any of the three production keys still marks the **run** `DEGRADED`.

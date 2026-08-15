@@ -15,10 +15,10 @@ from deal_engine.report import build_report
 @pytest.mark.replicate
 @pytest.mark.asyncio
 async def test_replicate_monroe_zero_code_changes(
-    db_engine: AsyncEngine, geocoder_mock: object
+    db_engine: AsyncEngine, ingest_http_mock: object
 ) -> None:
     """Monroe is config-only. If this needs Python edits, the abstraction failed."""
-    _ = geocoder_mock
+    _ = ingest_http_mock
     async with httpx.AsyncClient() as client:
         summary = await ingest_market(
             "monroe_la",

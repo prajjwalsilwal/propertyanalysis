@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -11,10 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from deal_engine.adapters import create_registry
 from deal_engine.adapters.protocol import Adapter
+from deal_engine.constants import DISCREPANCIES_FILENAME
 from deal_engine.db.engine import apply_schema, make_engine
 from deal_engine.db.writer import (
     finish_adapter_run,
     persist_geo_key_set,
+    persist_snapshot,
     register_catalog,
     start_adapter_run,
     write_observations,
@@ -25,10 +29,14 @@ from deal_engine.features.definitions import DERIVED_METRICS, DERIVED_SOURCE
 from deal_engine.geo.resolver import resolve_address
 from deal_engine.http_client import build_client
 from deal_engine.markets import load_market
-from deal_engine.settings import Settings, get_settings
+from deal_engine.settings import Settings, get_settings, missing_production_credentials
 from deal_engine.types import GeoKeySet, Observation
 
 log = structlog.get_logger(__name__)
+
+
+def _write_discrepancies(markdown: str) -> None:
+    Path(DISCREPANCIES_FILENAME).write_text(markdown, encoding="utf-8")
 
 
 @dataclass
@@ -46,11 +54,15 @@ class IngestSummary:
     runs: list[AdapterRunSummary] = field(default_factory=list)
     derived_rows: int = 0
     derived_gaps: list[str] = field(default_factory=list)
+    run_status: str = "FAILED"
+    missing_credentials: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "market_id": self.market_id,
             "geo": self.geo,
+            "run_status": self.run_status,
+            "missing_credentials": self.missing_credentials,
             "runs": [
                 {
                     "adapter": r.adapter,
@@ -63,6 +75,15 @@ class IngestSummary:
             "derived_rows": self.derived_rows,
             "derived_gaps": self.derived_gaps,
         }
+
+
+def overall_run_status(*, missing_credentials: Sequence[str], adapter_statuses: Sequence[str]) -> str:
+    """FAILED wins; otherwise missing production credentials degrade the run."""
+    if any(status == "FAILED" for status in adapter_statuses):
+        return "FAILED"
+    if missing_credentials:
+        return "DEGRADED"
+    return "SUCCESS"
 
 
 async def ingest_market(
@@ -91,10 +112,13 @@ async def ingest_market(
             selected = registry.all()
 
         geo = await resolve_address(http, market.seed_address)
+        if market.place_geoid:
+            geo = geo.model_copy(update={"market_place": market.place_geoid})
         summary = IngestSummary(market_id=market.id, geo=geo.model_dump())
 
         async with db.begin() as conn:
             await persist_geo_key_set(conn, geo)
+            await persist_snapshot(conn, market.id, geo)
             sources = [*registry.sources(), DERIVED_SOURCE]
             metrics = [*registry.metrics(), *DERIVED_METRICS]
             source_ids, metric_ids = await register_catalog(conn, sources, metrics)
@@ -106,7 +130,7 @@ async def ingest_market(
                 error: str | None = None
                 try:
                     smoke = await adapter.smoke_test()
-                    if smoke.status in {"BLOCKED", "BLOCKED_NEEDS_CREDENTIAL"}:
+                    if smoke.status in {"BLOCKED_EXTERNAL", "UNFINISHED"}:
                         status = smoke.status
                         error = smoke.detail
                     elif not smoke.ok:
@@ -120,7 +144,7 @@ async def ingest_market(
                             metric_ids=metric_ids,
                         )
                         if rows_written == 0:
-                            status = "BLOCKED"
+                            status = "FAILED"
                             error = "HTTP path succeeded but produced zero observations"
                         else:
                             status = "SUCCESS"
@@ -149,6 +173,26 @@ async def ingest_market(
                         error=error,
                     )
                 )
+                markdown = getattr(adapter, "discrepancy_markdown", None)
+                if isinstance(markdown, str) and markdown:
+                    _write_discrepancies(markdown)
+
+            missing = missing_production_credentials(cfg)
+            summary.missing_credentials = missing
+            cred_status = "DEGRADED" if missing else "SUCCESS"
+            cred_error = ",".join(missing) if missing else None
+            cred_run_id = await start_adapter_run(conn, "credentials", market.id)
+            await finish_adapter_run(
+                conn,
+                cred_run_id,
+                status=cred_status,
+                rows_written=0,
+                error=cred_error,
+            )
+            summary.run_status = overall_run_status(
+                missing_credentials=missing,
+                adapter_statuses=[run.status for run in summary.runs],
+            )
 
             stored = await _load_observations_for_derived(conn, geo)
             derived_count = await write_observations(
@@ -174,14 +218,16 @@ async def _load_observations_for_derived(
 
     Kept as a typed list of Observation so the feature layer never sees raw SQL.
     """
-    from sqlalchemy import select
+    from sqlalchemy import and_, or_, select
 
     from deal_engine.db.tables import geography, metric, observation, source
 
+    pair_codes = [p[1] for p in geo.pairs()]
     stmt = (
         select(
             geography.c.geo_type,
             geography.c.geo_code,
+            geography.c.name,
             metric.c.code,
             observation.c.period_start,
             observation.c.period_end,
@@ -191,13 +237,23 @@ async def _load_observations_for_derived(
             observation.c.retrieval_url,
             observation.c.quality_flag,
             observation.c.moe,
+            observation.c.subject_address,
         )
         .select_from(
             observation.join(geography, observation.c.geo_id == geography.c.geo_id)
             .join(metric, observation.c.metric_id == metric.c.metric_id)
             .join(source, observation.c.source_id == source.c.source_id)
         )
-        .where(geography.c.geo_code.in_([p[1] for p in geo.pairs()]))
+        .where(
+            or_(
+                geography.c.geo_code.in_(pair_codes),
+                geography.c.geo_type.in_(("ring", "nation")),
+                and_(
+                    geography.c.geo_type == "tract",
+                    geography.c.geo_code.startswith(geo.county),
+                ),
+            )
+        )
     )
     result = await conn.execute(stmt)
     rows: list[Observation] = []
@@ -206,6 +262,7 @@ async def _load_observations_for_derived(
             Observation(
                 geo_type=rec.geo_type,
                 geo_code=rec.geo_code,
+                geo_name=rec.name,
                 metric_code=rec.code,
                 period_start=rec.period_start,
                 period_end=rec.period_end,
@@ -215,6 +272,7 @@ async def _load_observations_for_derived(
                 retrieval_url=rec.retrieval_url,
                 quality_flag=rec.quality_flag,
                 moe=rec.moe,
+                subject_address=rec.subject_address or (geo.address if rec.geo_type == "ring" else None),
             )
         )
     return rows

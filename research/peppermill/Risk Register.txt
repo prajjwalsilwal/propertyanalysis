@@ -1,0 +1,13 @@
+R1: A1=RISK REGISTER
+R2: A2=Document the risk, evidence, mitigation, owner, and whether the risk is acceptable before advancing a gate.
+R4: A4=Risk | B4=Category | C4=Likelihood 1-5 | D4=Impact 1-5 | E4=Evidence / Description | F4=Mitigation | G4=Owner | H4=Status | I4=Risk Score
+R5: A5=Employer concentration | B5=Market | C5=3.0 | D5=4.0 | G5=Bric | H5=Open | I5=12
+R6: A6=Temporary versus permanent job demand | B6=Market | C6=3.0 | D6=4.0 | G6=Bric | H6=Open | I6=12
+R7: A7=Competing supply / concessions | B7=Supply | C7=3.0 | D7=4.0 | G7=Bric | H7=Open | I7=12
+R8: A8=Insurance cost / availability | B8=Physical | C8=3.0 | D8=5.0 | G8=Father | H8=Open | I8=15
+R9: A9=Deferred maintenance | B9=Physical | C9=3.0 | D9=4.0 | G9=Father | H9=Open | I9=12
+R10: A10=Manager execution | B10=Operations | C10=3.0 | D10=4.0 | G10=Bric | H10=Open | I10=12
+R11: A11=Rent assumptions | B11=Financial | C11=3.0 | D11=4.0 | G11=Bric | H11=Open | I11=12
+R12: A12=Interest rate / refinance | B12=Financial | C12=3.0 | D12=4.0 | G12=Bric | H12=Open | I12=12
+R13: A13=LP timing / reporting | B13=Capital | C13=2.0 | D13=4.0 | G13=Bric | H13=Open | I13=8
+R14: A14=Exit liquidity | B14=Market | C14=3.0 | D14=3.0 | G14=Bric | H14=Open | I14=9
