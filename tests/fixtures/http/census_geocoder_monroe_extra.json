@@ -1,0 +1,15 @@
+{
+  "result": {
+    "addressMatches": [
+      {
+        "matchedAddress": "400 LEA JOYNER MEMORIAL EXPRESSWAY, MONROE, LA, 71201",
+        "coordinates": {"x": -92.119, "y": 32.509},
+        "geographies": {
+          "Metropolitan Statistical Areas": [{"GEOID": "33740", "NAME": "Monroe, LA Metro Area"}],
+          "2020 Census ZIP Code Tabulation Areas": [{"GEOID": "71201", "NAME": "ZCTA5 71201"}],
+          "Unified School Districts": [{"GEOID": "2201170", "NAME": "Ouachita Parish School District"}]
+        }
+      }
+    ]
+  }
+}

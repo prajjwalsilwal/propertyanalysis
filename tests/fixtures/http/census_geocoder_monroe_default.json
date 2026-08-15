@@ -1,0 +1,17 @@
+{
+  "result": {
+    "addressMatches": [
+      {
+        "matchedAddress": "400 LEA JOYNER MEMORIAL EXPRESSWAY, MONROE, LA, 71201",
+        "coordinates": {"x": -92.119, "y": 32.509},
+        "geographies": {
+          "States": [{"GEOID": "22", "NAME": "Louisiana"}],
+          "Counties": [{"GEOID": "22073", "NAME": "Ouachita Parish"}],
+          "Incorporated Places": [{"GEOID": "2251410", "NAME": "Monroe city"}],
+          "Census Tracts": [{"GEOID": "22073010500", "NAME": "Census Tract 105"}],
+          "2020 Census Blocks": [{"GEOID": "220730105001000", "NAME": "Block 1000"}]
+        }
+      }
+    ]
+  }
+}

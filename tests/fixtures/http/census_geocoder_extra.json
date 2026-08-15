@@ -1,0 +1,15 @@
+{
+  "result": {
+    "addressMatches": [
+      {
+        "matchedAddress": "500 N HUNTINGTON ST, SULPHUR, LA, 70663",
+        "coordinates": {"x": -93.377406389076, "y": 30.24202268776},
+        "geographies": {
+          "Metropolitan Statistical Areas": [{"GEOID": "29340", "NAME": "Lake Charles, LA Metro Area"}],
+          "2020 Census ZIP Code Tabulation Areas": [{"GEOID": "70663", "NAME": "ZCTA5 70663"}],
+          "Unified School Districts": [{"GEOID": "2200330", "NAME": "Calcasieu Parish School District"}]
+        }
+      }
+    ]
+  }
+}

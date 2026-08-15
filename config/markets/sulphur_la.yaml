@@ -1,0 +1,9 @@
+id: sulphur_la
+name: Sulphur, Louisiana
+state_name: Louisiana
+state_fips: "22"
+county_name: Calcasieu Parish
+county_fips: "22019"
+cbsa: "29340"
+place_geoid: "2273640"
+seed_address: "500 N Huntington Ave, Sulphur, LA 70663"

@@ -1,0 +1,109 @@
+from __future__ import annotations
+
+import asyncio
+import sys
+
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
+
+from deal_engine.settings import Settings, get_settings
+
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+SCHEMA_SQL = """
+CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+CREATE SCHEMA IF NOT EXISTS market;
+CREATE SCHEMA IF NOT EXISTS deal;
+
+CREATE TABLE IF NOT EXISTS market.geography (
+  geo_id        BIGSERIAL PRIMARY KEY,
+  geo_type      TEXT NOT NULL,
+  geo_code      TEXT NOT NULL,
+  name          TEXT,
+  parent_geo_id BIGINT REFERENCES market.geography(geo_id),
+  geom          GEOMETRY(MULTIPOLYGON, 4326),
+  geom_wkt      TEXT,
+  UNIQUE (geo_type, geo_code)
+);
+
+CREATE TABLE IF NOT EXISTS market.source (
+  source_id SERIAL PRIMARY KEY,
+  code TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  tier CHAR(1) NOT NULL CHECK (tier IN ('A','B','C','D')),
+  base_url TEXT,
+  cadence TEXT,
+  typical_lag_days INT
+);
+
+CREATE TABLE IF NOT EXISTS market.metric (
+  metric_id SERIAL PRIMARY KEY,
+  code TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  unit TEXT NOT NULL,
+  description TEXT NOT NULL,
+  is_derived BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS market.observation (
+  obs_id        BIGSERIAL PRIMARY KEY,
+  geo_id        BIGINT NOT NULL REFERENCES market.geography(geo_id),
+  metric_id     INT    NOT NULL REFERENCES market.metric(metric_id),
+  source_id     INT    NOT NULL REFERENCES market.source(source_id),
+  period_start  DATE NOT NULL,
+  period_end    DATE NOT NULL,
+  value         NUMERIC,
+  value_text    TEXT,
+  vintage       TEXT,
+  retrieved_at  TIMESTAMPTZ NOT NULL,
+  retrieval_url TEXT NOT NULL,
+  quality_flag  TEXT,
+  moe           NUMERIC,
+  CONSTRAINT observation_natural_key UNIQUE (geo_id, metric_id, source_id, period_start, period_end, vintage)
+);
+CREATE INDEX IF NOT EXISTS ix_observation_metric_geo_period
+  ON market.observation (metric_id, geo_id, period_start DESC);
+
+CREATE TABLE IF NOT EXISTS market.adapter_run (
+  run_id BIGSERIAL PRIMARY KEY,
+  adapter TEXT NOT NULL,
+  market_id TEXT NOT NULL,
+  started_at TIMESTAMPTZ NOT NULL,
+  finished_at TIMESTAMPTZ,
+  status TEXT NOT NULL,
+  rows_written INT DEFAULT 0,
+  error TEXT
+);
+
+CREATE TABLE IF NOT EXISTS deal.property (
+  property_id BIGSERIAL PRIMARY KEY,
+  name TEXT,
+  address TEXT NOT NULL,
+  lat DOUBLE PRECISION,
+  lon DOUBLE PRECISION,
+  parcel_id TEXT,
+  geo_key_set JSONB NOT NULL,
+  units INT,
+  year_built INT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+"""
+
+
+def make_engine(url: str | None = None, *, settings: Settings | None = None) -> AsyncEngine:
+    resolved = url or (settings or get_settings()).database_url
+    return create_async_engine(resolved, pool_pre_ping=True)
+
+
+async def apply_schema(engine: AsyncEngine) -> None:
+    async with engine.begin() as conn:
+        await conn.exec_driver_sql(SCHEMA_SQL)
+
+
+async def reset_analytics_store(conn: AsyncConnection) -> None:
+    await conn.exec_driver_sql(
+        "TRUNCATE market.observation, market.adapter_run, deal.property, "
+        "market.geography, market.metric, market.source RESTART IDENTITY CASCADE"
+    )

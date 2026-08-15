@@ -1,0 +1,220 @@
+"""Market ingest orchestrator. Never marks SUCCESS without at least one written row."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+import httpx
+import structlog
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from deal_engine.adapters import create_registry
+from deal_engine.adapters.protocol import Adapter
+from deal_engine.db.engine import apply_schema, make_engine
+from deal_engine.db.writer import (
+    finish_adapter_run,
+    persist_geo_key_set,
+    register_catalog,
+    start_adapter_run,
+    write_observations,
+)
+from deal_engine.errors import AdapterBlockedError, CredentialRequiredError, DealEngineError
+from deal_engine.features.compute import compute_derived
+from deal_engine.features.definitions import DERIVED_METRICS, DERIVED_SOURCE
+from deal_engine.geo.resolver import resolve_address
+from deal_engine.http_client import build_client
+from deal_engine.markets import load_market
+from deal_engine.settings import Settings, get_settings
+from deal_engine.types import GeoKeySet, Observation
+
+log = structlog.get_logger(__name__)
+
+
+@dataclass
+class AdapterRunSummary:
+    adapter: str
+    status: str
+    rows_written: int
+    error: str | None = None
+
+
+@dataclass
+class IngestSummary:
+    market_id: str
+    geo: dict[str, Any]
+    runs: list[AdapterRunSummary] = field(default_factory=list)
+    derived_rows: int = 0
+    derived_gaps: list[str] = field(default_factory=list)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "market_id": self.market_id,
+            "geo": self.geo,
+            "runs": [
+                {
+                    "adapter": r.adapter,
+                    "status": r.status,
+                    "rows_written": r.rows_written,
+                    "error": r.error,
+                }
+                for r in self.runs
+            ],
+            "derived_rows": self.derived_rows,
+            "derived_gaps": self.derived_gaps,
+        }
+
+
+async def ingest_market(
+    market_id: str,
+    *,
+    adapter_codes: list[str] | None = None,
+    engine: AsyncEngine | None = None,
+    client: httpx.AsyncClient | None = None,
+    settings: Settings | None = None,
+    apply: bool = True,
+) -> IngestSummary:
+    cfg = settings or get_settings()
+    market = load_market(market_id)
+    owns_engine = engine is None
+    owns_client = client is None
+    db = engine or make_engine(settings=cfg)
+    http = client or build_client()
+    try:
+        if apply:
+            await apply_schema(db)
+        registry = create_registry(http, settings=cfg)
+        selected: list[Adapter]
+        if adapter_codes:
+            selected = [registry.get(code) for code in adapter_codes]
+        else:
+            selected = registry.all()
+
+        geo = await resolve_address(http, market.seed_address)
+        summary = IngestSummary(market_id=market.id, geo=geo.model_dump())
+
+        async with db.begin() as conn:
+            await persist_geo_key_set(conn, geo)
+            sources = [*registry.sources(), DERIVED_SOURCE]
+            metrics = [*registry.metrics(), *DERIVED_METRICS]
+            source_ids, metric_ids = await register_catalog(conn, sources, metrics)
+
+            for adapter in selected:
+                run_id = await start_adapter_run(conn, adapter.code, market.id)
+                rows_written = 0
+                status = "FAILED"
+                error: str | None = None
+                try:
+                    smoke = await adapter.smoke_test()
+                    if smoke.status in {"BLOCKED", "BLOCKED_NEEDS_CREDENTIAL"}:
+                        status = smoke.status
+                        error = smoke.detail
+                    elif not smoke.ok:
+                        status = "FAILED"
+                        error = smoke.detail
+                    else:
+                        rows_written = await write_observations(
+                            conn,
+                            adapter.fetch(geo, None),
+                            source_id=source_ids[adapter.code],
+                            metric_ids=metric_ids,
+                        )
+                        if rows_written == 0:
+                            status = "BLOCKED"
+                            error = "HTTP path succeeded but produced zero observations"
+                        else:
+                            status = "SUCCESS"
+                except CredentialRequiredError as exc:
+                    status = exc.status
+                    error = str(exc)
+                except AdapterBlockedError as exc:
+                    status = exc.status
+                    error = str(exc)
+                except (DealEngineError, httpx.HTTPError, ValueError) as exc:
+                    status = "FAILED"
+                    error = str(exc)
+                    log.exception("adapter_failed", adapter=adapter.code)
+                await finish_adapter_run(
+                    conn,
+                    run_id,
+                    status=status,
+                    rows_written=rows_written,
+                    error=error,
+                )
+                summary.runs.append(
+                    AdapterRunSummary(
+                        adapter=adapter.code,
+                        status=status,
+                        rows_written=rows_written,
+                        error=error,
+                    )
+                )
+
+            stored = await _load_observations_for_derived(conn, geo)
+            derived_count = await write_observations(
+                conn,
+                compute_derived(geo, stored),
+                source_id=source_ids[DERIVED_SOURCE.code],
+                metric_ids=metric_ids,
+            )
+            summary.derived_rows = derived_count
+        return summary
+    finally:
+        if owns_client:
+            await http.aclose()
+        if owns_engine:
+            await db.dispose()
+
+
+async def _load_observations_for_derived(
+    conn: Any,
+    geo: GeoKeySet,
+) -> list[Observation]:
+    """Load current-store rows needed by the derived-feature layer.
+
+    Kept as a typed list of Observation so the feature layer never sees raw SQL.
+    """
+    from sqlalchemy import select
+
+    from deal_engine.db.tables import geography, metric, observation, source
+
+    stmt = (
+        select(
+            geography.c.geo_type,
+            geography.c.geo_code,
+            metric.c.code,
+            observation.c.period_start,
+            observation.c.period_end,
+            observation.c.value,
+            observation.c.value_text,
+            observation.c.vintage,
+            observation.c.retrieval_url,
+            observation.c.quality_flag,
+            observation.c.moe,
+        )
+        .select_from(
+            observation.join(geography, observation.c.geo_id == geography.c.geo_id)
+            .join(metric, observation.c.metric_id == metric.c.metric_id)
+            .join(source, observation.c.source_id == source.c.source_id)
+        )
+        .where(geography.c.geo_code.in_([p[1] for p in geo.pairs()]))
+    )
+    result = await conn.execute(stmt)
+    rows: list[Observation] = []
+    for rec in result.all():
+        rows.append(
+            Observation(
+                geo_type=rec.geo_type,
+                geo_code=rec.geo_code,
+                metric_code=rec.code,
+                period_start=rec.period_start,
+                period_end=rec.period_end,
+                value=rec.value,
+                value_text=rec.value_text,
+                vintage=rec.vintage or "",
+                retrieval_url=rec.retrieval_url,
+                quality_flag=rec.quality_flag,
+                moe=rec.moe,
+            )
+        )
+    return rows
