@@ -290,4 +290,12 @@ Format: choice, rejected alternative, reason.
 
 **Why:** the unfiltered parse held ~5.8 GB and never finished `check-live`.
 
+## Tier 2 uses public extracts, not national dumps
+
+**Choice:** QWI is the LEHD `latest_release` county gzip (streamed); HMDA is Data Browser `actions_taken=1` aggregations; FDIC SOD is `STCNTYBR` + year; USDA 515 is the active-projects xlsx from the MFH index; AADT is the nearest LaDOTD vertex in the 3-mile ring; OEWS is the BLS public API series `OEUM` + 7-digit CBSA.
+
+**Rejected:** Census QWI API without a key (HTML Missing Key / 200); national HMDA LAR zip; FDIC filter by county name; scraping `bls.gov/oes/current` HTML (403); treating `RouteID LIKE '%BEGLIS%'` as the AADT join.
+
+**Why:** those paths 404, 403, return count=0, or are multi-gigabyte files.
+
 

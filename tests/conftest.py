@@ -259,6 +259,36 @@ def ingest_http_mock() -> Iterator[respx.MockRouter]:
         router.get(
             url__regex=r"https://www\.ncei\.noaa\.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details.*"
         ).mock(return_value=httpx.Response(200, content=_noaa_gzip()))
+        router.get(url__regex=r"https://lehd\.ces\.census\.gov/data/qwi/latest_release/.*").mock(
+            return_value=httpx.Response(200, content=_qwi_gzip())
+        )
+        router.get(url__regex=r"https://ffiec\.cfpb\.gov/v2/data-browser-api/view/aggregations.*").mock(
+            return_value=httpx.Response(
+                200,
+                json={"aggregations": [{"count": 10, "sum": 1000000, "actions_taken": "1"}]},
+            )
+        )
+        router.get(url__regex=r"https://api\.fdic\.gov/banks/sod.*").mock(
+            return_value=httpx.Response(
+                200,
+                json={
+                    "meta": {"total": 1},
+                    "data": [{"data": {"DEPSUMBR": 50000, "NAMEFULL": "Test Bank", "YEAR": 2025}}],
+                },
+            )
+        )
+        router.get("https://www.sc.egov.usda.gov/data/MFH_section_515.html").mock(
+            return_value=httpx.Response(
+                200,
+                text='<a href="files/MFH_Section_515/ActiveProjects/USDA_RD_MFH_Active_Projects-2026-07-17.xlsx">x</a>',
+            )
+        )
+        router.get(
+            url__regex=r"https://www\.sc\.egov\.usda\.gov/data/files/MFH_Section_515/ActiveProjects/.*"
+        ).mock(return_value=httpx.Response(200, content=_usda_515_xlsx()))
+        router.get(
+            url__regex=r"https://maps\.dotd\.la\.gov/road/rest/services/Roads_and_Highways_OpenData/FeatureServer/52.*"
+        ).mock(return_value=httpx.Response(200, json=_aadt_payload()))
         router.route().mock(return_value=httpx.Response(404, text="unmocked in test"))
         yield router
 
@@ -663,6 +693,14 @@ def _laus_side_effect(request: httpx.Request) -> httpx.Response:
     series_ids = body.get("seriesid") or []
     series = []
     for series_id in series_ids:
+        if str(series_id).startswith("OEUM"):
+            series.append(
+                {
+                    "seriesID": series_id,
+                    "data": [{"year": "2025", "period": "A01", "value": "101690", "periodName": "Annual"}],
+                }
+            )
+            continue
         series.append(
             {
                 "seriesID": series_id,
@@ -757,6 +795,50 @@ def _noaa_gzip() -> bytes:
         "TEXAS,201,9.00M\n"
     )
     return gzip.compress(csv_text.encode("utf-8"))
+
+
+def _qwi_gzip() -> bytes:
+    csv_text = (
+        "geography,sex,agegrp,industry,year,quarter,Emp,EarnS,TurnOvrS\n"
+        "22001,0,A00,00,2024,4,10,100,0.1\n"
+        "22019,0,A00,00,2023,4,80000,4000,0.08\n"
+        "22019,0,A00,00,2024,4,90000,4200,0.09\n"
+        "22019,1,A00,00,2024,4,40000,4100,0.09\n"
+    )
+    return gzip.compress(csv_text.encode("utf-8"))
+
+
+def _usda_515_xlsx() -> bytes:
+    return _xlsx_bytes(
+        [
+            "Latitude",
+            "Longitude",
+            "State_County_FIPS_Code",
+            "Project_Name",
+            "Project_Size",
+            "Labor_Housing_Type",
+        ],
+        [
+            ["30.20972774378", "-93.358472313245", "22019", "Near Subject", "40", "0"],
+            ["32.5", "-92.1", "22073", "Monroe", "20", "0"],
+            ["30.21", "-93.36", "22019", "Farm Labor", "8", "1"],
+        ],
+    )
+
+
+def _aadt_payload() -> dict[str, object]:
+    return {
+        "features": [
+            {
+                "attributes": {"AADT": 12000, "RouteID": "019_S BEGLIS PKWY_1", "DataYear": 2024},
+                "geometry": {"paths": [[[-93.3585, 30.2097]]]},
+            },
+            {
+                "attributes": {"AADT": 500, "RouteID": "019_FAR_1", "DataYear": 2024},
+                "geometry": {"paths": [[[-93.0, 30.0]]]},
+            },
+        ]
+    }
 
 
 def _lihtc_zip() -> bytes:

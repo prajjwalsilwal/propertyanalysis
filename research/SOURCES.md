@@ -154,4 +154,35 @@ Corrections to the prompt notes are flagged with **CORRECTION**.
 
 - **CORRECTION:** National Housing Preservation Database has **no public API**. Extracts require a preservationdatabase.org login. **Skipped** this pass. Do not scrape it. Expiration and program inventory come from HUD MF Section 8 Excel plus existing LIHTC/Picture.
 
+## lehd_qwi
+
+- **CORRECTION:** Census Data API `timeseries/qwi/sa` returns HTML "Missing Key" with HTTP 200 when `CENSUS_API_KEY` is absent (same as ACS). No-key path is the LEHD public CSV under `https://lehd.ces.census.gov/data/qwi/latest_release/{st}/`.
+- County file (sex-by-age × firm × county × all NAICS × private ownership, unadjusted): `qwi_{st}_sa_f_gc_ns_op_u.csv.gz` (~152 MB for Louisiana, 2026-05-15). Columns: `geography` (5-digit county), `sex`, `agegrp`, `industry`, `year`, `quarter`, `Emp`, `EarnS`, `TurnOvrS`. Totals: `sex=0`, `agegrp=A00`, `industry=00`.
+- Not LODES. Do not download every demographic cross-tab file.
+
+## hmda
+
+- **CORRECTION:** Do not download the national Snapshot LAR zip. County volume is the Data Browser aggregations API (no key): `GET https://ffiec.cfpb.gov/v2/data-browser-api/view/aggregations?years={year}&counties={fips}&actions_taken=1`.
+- Confirmed 2026-08-16: Calcasieu `22019` originated (`actions_taken=1`) **2025** count=2826 sum=5.8014E8; **2024** count=2624 sum=6.2991E8. Volume, not a denial rate.
+
+## fdic_sod
+
+- **CORRECTION:** Host is `api.fdic.gov` (not `banks.data.fdic.gov`). `GET https://api.fdic.gov/banks/sod` no key. Branch county filter is `STCNTYBR:{fips}` (integer), not the county name. `YEAR:2025` has Calcasieu rows; name filter `COUNTY:CALCASIEU` returned total=0.
+- Fields: `DEPSUMBR`, `NAMEFULL`, `CITYBR`, `SIMS_LATITUDE`, `SIMS_LONGITUDE`, `YEAR`. Paginate with `limit`/`offset` (max 10000).
+
+## usda_rd_515
+
+- Index: `https://www.sc.egov.usda.gov/data/MFH_section_515.html` (HTTP 200). Current active-projects workbook (2026-07-17): `files/MFH_Section_515/ActiveProjects/USDA_RD_MFH_Active_Projects-2026-07-17.xlsx` (~2.8 MB).
+- Columns: `Latitude`, `Longitude`, `State_County_FIPS_Code`, `Project_Name`, `Project_Size`, `Labor_Housing_Type` (0=515, 1/2=514). Dated filename will move; 404 on a hardcoded date is `BLOCKED_EXTERNAL` with the index URL.
+
+## ladotd_aadt
+
+- ArcGIS FeatureServer (no key): `https://maps.dotd.la.gov/road/rest/services/Roads_and_Highways_OpenData/FeatureServer/52`. Geometry is polyline. Fields `AADT`, `AADTStationNum`, `RouteID`, `DataYear`.
+- **CORRECTION:** `RouteID LIKE '%BEGLIS%'` returned zero features. `AADTStationNum IS NOT NULL` inside 3 miles also returned zero. Usable path: 3-mile point-distance query (`esriSRUnit_StatuteMile`), then nearest vertex to the subject. Live 3-mile count at Beglis was 14 segments.
+
+## bls_oes
+
+- **CORRECTION:** `https://www.bls.gov/oes/current/oes_29340.htm` returned HTTP 403 (Access Denied) to the engine UA. Public API works: `POST https://api.bls.gov/publicAPI/v2/timeseries/data/`.
+- Series: `OEUM` + 7-digit MSA (`0029340` for CBSA 29340) + industry `000000` + occupation `000000` (all) or `470000` (construction) + datatype `01` employment / `13` annual median wage. Lake Charles 2025: employment 101690, median annual wage 45700. FTP `download.bls.gov/pub/time.series/oe/oe.txt` documents the 25-character layout.
+
 

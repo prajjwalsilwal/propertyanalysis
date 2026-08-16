@@ -31,6 +31,12 @@ ADAPTER_LABELS: dict[str, str] = {
     "epa_echo": "Checking EPA facilities",
     "usgs_elevation": "Pulling elevation",
     "lehd_lodes": "Pulling job locations",
+    "lehd_qwi": "Pulling quarterly workforce indicators",
+    "hmda": "Pulling mortgage originations",
+    "fdic_sod": "Pulling branch deposits",
+    "usda_rd_515": "Pulling USDA 515 properties",
+    "ladotd_aadt": "Pulling traffic counts",
+    "bls_oes": "Pulling occupational wages",
     "irs_migration": "Pulling migration flows",
     "planetary_computer": "Checking satellite catalog",
 }

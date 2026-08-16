@@ -266,6 +266,42 @@ NOAA_DOWNLOAD_CONCURRENCY: int = 4
 # Cap HUD MF Census geocodes for county rows missing lat/lon. Prefer subject ZIP/city first.
 HUD_MF_MAX_GEOCODES: int = 40
 
+# LEHD QWI county extract (not LODES). latest_release/{st}/qwi_{st}_sa_f_gc_ns_op_u.csv.gz.
+QWI_LATEST_DIR: str = "https://lehd.ces.census.gov/data/qwi/latest_release"
+QWI_COUNTY_FILE_TEMPLATE: str = "qwi_{st}_sa_f_gc_ns_op_u.csv.gz"
+
+# HMDA Data Browser aggregations. actions_taken=1 is originated. Volume, not a rate.
+HMDA_AGGREGATIONS_URL: str = "https://ffiec.cfpb.gov/v2/data-browser-api/view/aggregations"
+HMDA_YEAR: int = 2025
+HMDA_ACTION_ORIGINATED: str = "1"
+
+# FDIC Summary of Deposits. Branch county is STCNTYBR. 2025 is populated for Calcasieu.
+FDIC_SOD_URL: str = "https://api.fdic.gov/banks/sod"
+FDIC_SOD_YEAR: int = 2025
+FDIC_SOD_PAGE_SIZE: int = 10_000
+
+# USDA RD Section 515/514 active projects. Dated xlsx is discovered from the index.
+USDA_515_INDEX_URL: str = "https://www.sc.egov.usda.gov/data/MFH_section_515.html"
+USDA_515_XLSX_FALLBACK_URL: str = (
+    "https://www.sc.egov.usda.gov/data/files/MFH_Section_515/ActiveProjects/"
+    "USDA_RD_MFH_Active_Projects-2026-07-17.xlsx"
+)
+
+# LaDOTD AADT polyline layer. 3-mile point query then nearest vertex.
+LADOTD_AADT_QUERY_URL: str = (
+    "https://maps.dotd.la.gov/road/rest/services/Roads_and_Highways_OpenData/FeatureServer/52/query"
+)
+
+# BLS OEWS (OES) public API. Area code is 7-digit CBSA (29340 → 0029340).
+OES_POST_URL: str = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+OES_START_YEAR: int = 2024
+OES_END_YEAR: int = 2026
+OES_INDUSTRY_ALL: str = "000000"
+OES_OCC_ALL: str = "000000"
+OES_OCC_CONSTRUCTION: str = "470000"
+OES_DATATYPE_EMPLOYMENT: str = "01"
+OES_DATATYPE_MEDIAN_ANNUAL_WAGE: str = "13"
+
 # Excel serial date window used when HUD .xls contract expirations are numeric.
 EXCEL_EPOCH_YEAR: int = 1899
 EXCEL_SERIAL_MIN: int = 20_000

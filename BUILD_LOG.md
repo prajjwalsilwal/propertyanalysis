@@ -137,7 +137,13 @@ INV-7 baseline 13 files / 207 asserts. Golden tolerances unchanged.
 
 **Change:** Picture 2025 xlsx; NFIP 5-digit `countyCode`; ACS vacancy / 5+ / 20+ / year-built shares (labeled ACS, never USPS). HUD MF Section 8 Excel (`.xls` contracts + property xlsx) for 3-mile/tract expirations; CHAS 2018-2022 tract corroboration; ZORI/ZHVI ZIP indexes with no county fallback; OpenFEMA declarations (PA 400 does not zero counts); NOAA Storm Events last 20 years. Manual `comp_surveys` with five-field provenance; occupancy gap > 8 points is HIGH. NHPD skipped.
 
-**Outcome:** `uv run pytest tests/live -m live` 9 passed in 10:06 after streaming the HUD MF xlsx (iterparse + keep only Louisiana/Calcasieu rows). Peak RAM stayed under 1 GB (was ~5.8 GB when `ElementTree.fromstring` loaded the national sheet). NOAA 2019 details file needed one retry after a disconnect. New adapters remain registered but not in `completeness.LAYERS`.
+## 2026-08-16 — Tier 2 workforce / lending / traffic
+
+**Cause:** Tier 1 check-live was green; remaining free files were QWI, HMDA volume, FDIC SOD, USDA 515, LaDOTD AADT, BLS OEWS.
+
+**Change:** Six adapters, registered, not in `completeness.LAYERS`. QWI streams the Louisiana county gzip (API is key-gated). HMDA uses Data Browser aggregations (not the national LAR zip). FDIC SOD filters `STCNTYBR`. USDA 515 xlsx is discovered from the MFH index. AADT is nearest vertex in the 3-mile ring. OEWS uses the BLS public API (HTML table 403s).
+
+**Outcome:** `uv run python scripts/check.py` green (169 unit/integration, live 9 passed in 9:28). New adapters remain registered but not in `completeness.LAYERS`.
 
 
 
