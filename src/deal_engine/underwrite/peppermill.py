@@ -194,10 +194,7 @@ def peppermill_deal(
         sponsor_equity=assumed(WORKBOOK["sponsor_equity"]),
         lp_equity=assumed(WORKBOOK["lp_equity"]),
         hard_gate_answers=gates,
-        scorecard=[
-            {"factor": "permanent_job_growth", "rating": 3.0, "weighted": 3.6, "evidence": ""},
-            {"factor": "pipeline", "rating": 3.0, "weighted": 2.4, "evidence": ""},
-        ],
+        scorecard=[],
         supply_pipeline_units=assumed(WORKBOOK["pipeline_units_claimed"]),
         supply_delivered_12m=assumed(WORKBOOK["delivered_12m_claimed"]),
         market_snapshot_address=BEGLIS,

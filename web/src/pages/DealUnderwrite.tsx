@@ -192,7 +192,7 @@ export default function DealUnderwrite() {
             </li>
           ))}
         </ul>
-        <p className="mt-2">{d.scorecard.display}</p>
+        <p className="mt-2">{d.scorecard.display ?? "Scorecard hidden until evidenced factors exist"}</p>
       </section>
     </main>
   );

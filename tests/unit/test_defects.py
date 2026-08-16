@@ -70,10 +70,30 @@ def test_d6_single_hold_years_field() -> None:
     assert not hasattr(deal, "hold_years_returns_sheet")
 
 
-def test_d7_unrated_factors_excluded_from_total() -> None:
+def test_d7_scorecard_hidden_until_evidence() -> None:
     result = underwrite(peppermill_deal(justified_opex=True, loan_type="BANK"))
-    assert result.scorecard["total"] is None
-    assert "0 of 2 rated" in result.scorecard["display"] or "of" in result.scorecard["display"]
+    assert result.scorecard.get("hidden") is True
+    assert result.scorecard["of"] == 0
+    assert result.scorecard["display"] is None
+    # With a fresh insurance quote, uninsurable NO rates into the rubric.
+    from datetime import date
+    from deal_engine.underwrite.model import InsuranceQuote, QuoteStatus
+
+    deal = peppermill_deal(justified_opex=True, loan_type="BANK").model_copy(
+        update={
+            "insurance_quote": InsuranceQuote(
+                carrier="Mutual",
+                premium=Decimal("1"),
+                quote_status=QuoteStatus.QUOTED,
+                effective_date=date(2026, 8, 1),
+            )
+        }
+    )
+    rated = underwrite(deal, solve_max_price=False)
+    assert rated.scorecard.get("hidden") is False
+    assert rated.scorecard["of"] >= 1
+    assert rated.scorecard["display"] and "rated" in rated.scorecard["display"]
+    assert rated.scorecard["total"] is not None
 
 
 def test_d8_supply_conflict_with_bps() -> None:

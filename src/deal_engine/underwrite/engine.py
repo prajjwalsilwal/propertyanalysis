@@ -314,15 +314,48 @@ def _confidence(deal: Deal, policy: dict[str, Any]) -> tuple[str, int, int, Deci
 
 
 def _scorecard(deal: Deal) -> dict[str, Any]:
-    rated = [row for row in deal.scorecard if row.get("evidence")]
-    unrated = [row for row in deal.scorecard if not row.get("evidence")]
-    total = sum(Decimal(str(row.get("weighted", 0))) for row in rated)
+    """Rubric from evidenced gates + sourced scorecard rows. Hidden until of > 0."""
+    from deal_engine.underwrite.gates import GATE_SPECS, derive_gate, evidence_present_and_fresh
+
+    rows: list[dict[str, Any]] = []
+    for key, answer in deal.hard_gate_answers.items():
+        gate = derive_gate(deal, key, answer.value)
+        if gate["answer"] == "UNKNOWN":
+            continue
+        spec = GATE_SPECS.get(key)
+        if spec is None or not evidence_present_and_fresh(deal, spec):
+            continue
+        rating = Decimal("4") if gate["answer"] == "NO" else Decimal("1")
+        rows.append(
+            {
+                "factor": f"gate:{key}",
+                "rating": float(rating),
+                "weighted": float(rating),
+                "evidence": f"answer={gate['answer']}; fresh required artifact",
+                "source": "HARD_GATE",
+            }
+        )
+    for row in deal.scorecard:
+        if row.get("evidence"):
+            rows.append(row)
+    if not rows:
+        return {
+            "rated": 0,
+            "of": 0,
+            "unrated": 0,
+            "total": None,
+            "display": None,
+            "hidden": True,
+        }
+    total = sum(Decimal(str(row.get("weighted", row.get("rating", 0)))) for row in rows)
     return {
-        "rated": len(rated),
-        "of": len(deal.scorecard),
-        "unrated": len(unrated),
-        "total": None if unrated or not rated else total,
-        "display": f"{len(rated)} of {len(deal.scorecard)} rated",
+        "rated": len(rows),
+        "of": len(rows),
+        "unrated": 0,
+        "total": total,
+        "display": f"{len(rows)} of {len(rows)} rated",
+        "hidden": False,
+        "rows": rows,
     }
 
 
