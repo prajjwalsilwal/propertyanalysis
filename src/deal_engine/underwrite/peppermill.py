@@ -78,8 +78,32 @@ _SRC = "seller OM / county records"
 
 
 def _lines(*, justified: bool) -> list[OpexLine]:
-    current_each = Decimal(str(WORKBOOK["current_opex_implied"])) / Decimal(10)
-    stab_each = Decimal(str(WORKBOOK["stabilized_opex_lump"])) / Decimal(10)
+    # Distinct per-line dollars (sum to workbook lumps) so reduction messages cannot
+    # fan one aggregate across every line item.
+    current_by = {
+        "taxes": Decimal("65000"),
+        "insurance": Decimal("80000"),
+        "payroll": Decimal("95000"),
+        "rm": Decimal("45000"),
+        "turnover": Decimal("40000"),
+        "utilities": Decimal("52000"),
+        "admin": Decimal("35000"),
+        "marketing": Decimal("25000"),
+        "management_fee": Decimal("55000"),
+        "replacement_reserves": Decimal("60000"),
+    }
+    stab_by = {
+        "taxes": Decimal("70000"),  # LA: taxes at/above current is normal
+        "insurance": Decimal("65000"),
+        "payroll": Decimal("75000"),
+        "rm": Decimal("38000"),
+        "turnover": Decimal("32000"),
+        "utilities": Decimal("45000"),
+        "admin": Decimal("28000"),
+        "marketing": Decimal("20000"),
+        "management_fee": Decimal("45000"),
+        "replacement_reserves": Decimal("32000"),
+    }
     codes = (
         ("taxes", "Taxes"),
         ("insurance", "Insurance"),
@@ -99,8 +123,8 @@ def _lines(*, justified: bool) -> list[OpexLine]:
             OpexLine(
                 code=code,
                 name=name,
-                current=assumed(current_each),
-                stabilized=assumed(stab_each),
+                current=assumed(current_by[code]),
+                stabilized=assumed(stab_by[code]),
                 reduction_justification=note,
                 quote_status=QuoteStatus.ABSENT if code == "insurance" else QuoteStatus.ESTIMATED,
                 named_storm_deductible_pct=Decimal("0.02") if code == "insurance" else None,

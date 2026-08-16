@@ -23,9 +23,13 @@ def test_d1_noi_is_derived_and_asserted_noi_reconciles() -> None:
 
 def test_d2_opex_reduction_fails_without_per_line_justification() -> None:
     result = underwrite(peppermill_deal(justified_opex=False, loan_type="BANK"))
-    assert any("without justification" in item for item in result.failures)
+    assert any("Trims below current require a justification note" in item for item in result.failures)
     ok = underwrite(peppermill_deal(justified_opex=True, loan_type="BANK"))
-    assert not any("without justification" in item for item in ok.failures)
+    assert not any(
+        "Trims below current require a justification note" in item
+        or "stabilized taxes below current is a hard failure" in item
+        for item in ok.failures
+    )
 
 
 def test_d3_default_exit_cap_is_entry_plus_50bps_and_compression_is_red() -> None:

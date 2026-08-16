@@ -90,15 +90,39 @@ def derive_noi(egi: Decimal, opex: Decimal, *, asserted: Decimal | None = None) 
     return derived
 
 
+def _deal_state(deal: Deal) -> str:
+    address = str(deal.address.value or "")
+    # "City, ST ZIP" — take the two-letter token before ZIP when present.
+    parts = [p.strip() for p in address.split(",")]
+    if len(parts) >= 2:
+        tail = parts[-1].split()
+        if tail and len(tail[0]) == 2 and tail[0].isalpha():
+            return tail[0].upper()
+    return ""
+
+
 def _check_opex_reduction(deal: Deal) -> list[str]:
     failures: list[str] = []
+    state = _deal_state(deal)
     for line in deal.opex_line_items:
         current = _d(line.current.value)
         stab = _d(line.stabilized.value)
-        if stab < current and not line.reduction_justification:
-            failures.append(
-                f"{line.code} stabilized OpEx {stab} is below current {current} without justification"
+        if stab >= current:
+            continue
+        if line.reduction_justification:
+            continue
+        pct = (stab - current) / current if current else Decimal("0")
+        msg = (
+            f"{line.code}: stabilized ${stab:,.0f} vs current ${current:,.0f} "
+            f"({pct:+.0%}). Trims below current require a justification note."
+        )
+        if line.code == "taxes" and state == "LA":
+            msg = (
+                f"{line.code}: stabilized ${stab:,.0f} vs current ${current:,.0f} "
+                f"({pct:+.0%}). Louisiana sale can trigger reassessment — "
+                f"stabilized taxes below current is a hard failure without justification."
             )
+        failures.append(msg)
     return failures
 
 
