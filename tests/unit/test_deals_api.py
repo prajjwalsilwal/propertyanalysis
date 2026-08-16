@@ -20,7 +20,7 @@ def test_list_deals_includes_peppermill() -> None:
     assert "Peppermill" in names
     pep = next(row for row in response.json()["deals"] if row["name"] == "Peppermill")
     assert pep["mode"] == "INDICATIVE_ONLY"
-    assert pep["max_supportable_price"] is None
+    assert pep["max_supportable_price"] is not None
     assert "WATCH" in pep["recommendation"]
     assert "2877 S Beglis Pkwy" in pep["address"]
 
@@ -29,7 +29,8 @@ def test_peppermill_json_names_blocking_inputs() -> None:
     client = TestClient(app)
     body = client.get("/v1/deals/peppermill").json()
     assert body["mode"] == "INDICATIVE_ONLY"
-    assert body["max_supportable_price"] is None
+    assert body["max_supportable_price"] is not None
+    assert body["conditional_on"] == ["current_egi", "opex_line_items", "current_occupancy"]
     assert "current_egi" in body["blocking_unverified"]
     assert "opex_line_items" in body["blocking_unverified"]
     assert body["inputs"]["purchase_price"]["status"] == "ASSUMED"
@@ -56,7 +57,7 @@ def test_patch_purchase_price_updates_price_per_unit_and_stays_indicative() -> N
     body = response.json()
     assert body["purchase_price"] == "4500000"
     assert body["mode"] == "INDICATIVE_ONLY"
-    assert body["max_supportable_price"] is None
+    assert body["max_supportable_price"] is not None
     assert body["price_per_unit"].startswith("37500")
     html = client.get("/deals/peppermill").text
     assert "37500" in html.replace(",", "")

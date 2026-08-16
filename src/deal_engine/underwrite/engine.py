@@ -71,6 +71,12 @@ class UnderwriteResult:
     binding_constraint: str | None
     delta_to_ask: Decimal | None
     scenarios: list[dict[str, Any]]
+    conditional_on: list[str] | None = None
+    conditional_price_low: Decimal | None = None
+    conditional_price_high: Decimal | None = None
+    binding_constraint_low: str | None = None
+    binding_constraint_high: str | None = None
+    call_sentence: str | None = None
 
 
 def _d(value: object) -> Decimal:

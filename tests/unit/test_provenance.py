@@ -19,8 +19,9 @@ def test_p1_peppermill_is_indicative_only_and_names_blockers() -> None:
     assert "opex_line_items" in result.blocking_unverified
     assert "current_occupancy" in result.blocking_unverified
     price, reason = max_supportable_price(peppermill_deal())
-    assert price is None
-    assert reason == "unverified_inputs"
+    assert price is not None
+    assert reason is not None
+    assert reason != "unverified_inputs"
 
 
 def test_p3_fresh_deal_recommendation_is_assumptions_only() -> None:

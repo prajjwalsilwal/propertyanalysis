@@ -51,6 +51,16 @@ def result_view(deal: Deal, result: UnderwriteResult) -> dict[str, Any]:
         if result.max_supportable_price is None
         else str(result.max_supportable_price),
         "binding_constraint": result.binding_constraint,
+        "conditional_on": result.conditional_on,
+        "conditional_price_low": None
+        if result.conditional_price_low is None
+        else str(result.conditional_price_low),
+        "conditional_price_high": None
+        if result.conditional_price_high is None
+        else str(result.conditional_price_high),
+        "binding_constraint_low": result.binding_constraint_low,
+        "binding_constraint_high": result.binding_constraint_high,
+        "call_sentence": result.call_sentence,
         "noi_stabilized": str(result.noi_stabilized),
         "entry_cap": str(result.entry_cap),
         "ltv_on_price": str(result.ltv_on_price),
@@ -116,8 +126,18 @@ def deal_html(deal: Deal, result: UnderwriteResult, *, deal_id: str) -> str:
     )
     derived = f"derived; confidence {view['recommendation']}"
     if result.mode == "INDICATIVE_ONLY":
+        low = result.conditional_price_low
+        high = result.conditional_price_high
+        span = (
+            f"Conditional ${low:,.0f}–${high:,.0f} "
+            f"(low:{result.binding_constraint_low}, high:{result.binding_constraint_high})"
+            if low is not None and high is not None
+            else "Conditional range unavailable"
+        )
         max_price = (
             f"<p class='indicative' title='{derived}'>INDICATIVE_ONLY — verify: {blockers}</p>"
+            f"<p class='conditional' data-testid='conditional-price'>{span}</p>"
+            f"<p class='call'>{result.call_sentence or ''}</p>"
         )
     else:
         max_price = f"<p class='max' title='{derived}'>{result.max_supportable_price}</p>"

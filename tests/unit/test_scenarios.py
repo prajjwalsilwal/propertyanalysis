@@ -17,4 +17,5 @@ def test_scenario_grid_has_five_named_rows_and_peppermill_is_indicative() -> Non
         "Stress",
     ]
     assert all(row["mode"] == "INDICATIVE_ONLY" for row in rows)
-    assert all(row.get("max_price") is None for row in rows)
+    assert all(row.get("max_price") is not None for row in rows)
+    assert all(row.get("conditional_on") == ["current_egi", "opex_line_items", "current_occupancy"] for row in rows)
