@@ -25,7 +25,7 @@ from deal_engine.readout.memo import SEVERITY_RANK, build_memo
 from deal_engine.report import require_subject_rings
 from deal_engine.underwrite.engine import underwrite
 from deal_engine.underwrite.peppermill import peppermill_deal
-from deal_engine.underwrite.provenance import assumed, verified
+from deal_engine.underwrite.provenance import asserted_unverified, assumed, verified
 from deal_engine.underwrite.serialize import result_view
 
 
@@ -181,17 +181,28 @@ def _deal_from_inputs(rec: AnalysisRecord) -> Any:
     deal = peppermill_deal()
     src = "user analysis input"
     as_of = date(2026, 8, 15)
+    entered_by = "analyst"
     updates: dict[str, Any] = {
-        "address": verified(rec.address, source=src, as_of=as_of, entered_by="analyst"),
+        "address": verified(rec.address, source=src, as_of=as_of, entered_by=entered_by),
         "market_snapshot_address": rec.address,
         "name": assumed(rec.address),
     }
     if rec.units is not None:
-        updates["units"] = verified(rec.units, source=src, as_of=as_of, entered_by="analyst")
+        updates["units"] = asserted_unverified(rec.units, entered_by=entered_by)
     if rec.year_built is not None:
-        updates["year_built"] = verified(rec.year_built, source=src, as_of=as_of, entered_by="analyst")
+        updates["year_built"] = asserted_unverified(rec.year_built, entered_by=entered_by)
     if rec.asking_price is not None:
-        updates["purchase_price"] = assumed(Decimal(rec.asking_price))
+        updates["purchase_price"] = asserted_unverified(Decimal(rec.asking_price), entered_by=entered_by)
+    if rec.current_occupancy is not None:
+        updates["current_occupancy"] = asserted_unverified(
+            Decimal(rec.current_occupancy), entered_by=entered_by
+        )
+    if rec.in_place_rent_2br is not None:
+        updates["in_place_rent_2br"] = asserted_unverified(
+            Decimal(rec.in_place_rent_2br), entered_by=entered_by
+        )
+    if rec.hold_years is not None:
+        updates["hold_years"] = asserted_unverified(rec.hold_years, entered_by=entered_by)
     return deal.model_copy(update=updates)
 
 

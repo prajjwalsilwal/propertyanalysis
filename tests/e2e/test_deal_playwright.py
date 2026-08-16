@@ -57,7 +57,10 @@ def test_playwright_deal_page_updates_price_and_keeps_confidence_prefix(live_ser
             assert "verified" in rec.lower()
             chips = page.locator(".chip").all_inner_texts()
             assert chips
-            assert all(text in {"ASSUMED", "ESTIMATED", "VERIFIED", "SUBJECTIVE"} for text in chips)
+            assert all(
+                text in {"ASSUMED", "ASSERTED_UNVERIFIED", "ESTIMATED", "VERIFIED", "SUBJECTIVE"}
+                for text in chips
+            )
             numbered = page.locator(".num")
             assert numbered.count() > 0
             for i in range(numbered.count()):

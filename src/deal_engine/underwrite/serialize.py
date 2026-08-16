@@ -22,6 +22,10 @@ def field_view(field: FieldValue) -> dict[str, Any]:
 
 def _chip(field: FieldValue) -> str:
     title = f"status={field.status.value} source={field.source or 'none'} as_of={field.as_of or 'none'}"
+    note = ""
+    if field.status.value == "ASSERTED_UNVERIFIED":
+        note = " — you told us this, we did not check it"
+        title = f"{title}{note}"
     return f'<span class="chip" title="{title}">{field.status.value}</span>'
 
 
@@ -79,6 +83,7 @@ def result_view(deal: Deal, result: UnderwriteResult) -> dict[str, Any]:
             "current_occupancy": field_view(deal.current_occupancy),
             "year_built": field_view(deal.year_built),
             "property_class": field_view(deal.property_class),
+            "in_place_rent_2br": field_view(deal.in_place_rent_2br),
             "insurance_quote": {
                 "carrier": deal.insurance_quote.carrier,
                 "premium": None if deal.insurance_quote.premium is None else str(deal.insurance_quote.premium),
@@ -162,6 +167,7 @@ h1 {{ font-size: 1.4rem; margin: 0 0 .25rem; }}
     <p title="broker opinion — not verified data">Class {deal.property_class.value}{_chip(deal.property_class)} broker opinion — not verified data</p>
     <p title="{deal.current_egi.status.value}">EGI {deal.current_egi.value}{_chip(deal.current_egi)}</p>
     <p title="{deal.current_occupancy.status.value}">Occupancy {deal.current_occupancy.value}{_chip(deal.current_occupancy)}</p>
+    <p title="{deal.in_place_rent_2br.status.value}">In-place 2BR {deal.in_place_rent_2br.value}{_chip(deal.in_place_rent_2br)}</p>
   </section>
   <section>
     <h2>Outputs</h2>

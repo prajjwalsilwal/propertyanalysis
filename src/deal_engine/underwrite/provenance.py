@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 class InputStatus(StrEnum):
     ASSUMED = "ASSUMED"
+    ASSERTED_UNVERIFIED = "ASSERTED_UNVERIFIED"
     ESTIMATED = "ESTIMATED"
     VERIFIED = "VERIFIED"
     SUBJECTIVE = "SUBJECTIVE"
@@ -35,6 +36,16 @@ class FieldValue(BaseModel):
 
 def assumed(value: Any) -> FieldValue:
     return FieldValue(value=value, status=InputStatus.ASSUMED)
+
+
+def asserted_unverified(value: Any, *, entered_by: str) -> FieldValue:
+    """Human typed a number; no supporting document was checked."""
+    return FieldValue(
+        value=value,
+        status=InputStatus.ASSERTED_UNVERIFIED,
+        source="user analysis input",
+        entered_by=entered_by,
+    )
 
 
 def subjective(value: Any) -> FieldValue:
@@ -77,7 +88,13 @@ def promote(
     if status is InputStatus.VERIFIED and (not source or as_of is None):
         msg = "VERIFIED requires source and as_of"
         raise ValueError(msg)
-    rank = {InputStatus.ASSUMED: 0, InputStatus.ESTIMATED: 1, InputStatus.SUBJECTIVE: 1, InputStatus.VERIFIED: 2}
+    rank = {
+        InputStatus.ASSUMED: 0,
+        InputStatus.ASSERTED_UNVERIFIED: 1,
+        InputStatus.ESTIMATED: 2,
+        InputStatus.SUBJECTIVE: 2,
+        InputStatus.VERIFIED: 3,
+    }
     if rank[status] > rank[field.status] and not source:
         msg = "cannot raise verification status without a source"
         raise ValueError(msg)

@@ -584,6 +584,9 @@ export default function AnalysisPage() {
               value={price}
               onChange={(e) => setPrice(e.target.value)}
             />
+            <span className="mt-1 block text-xs text-amber-700" data-testid="asserted-ask-note">
+              You told us this, we did not check it.
+            </span>
           </label>
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -595,6 +598,9 @@ export default function AnalysisPage() {
               value={occupancy}
               onChange={(e) => setOccupancy(e.target.value)}
             />
+            <span className="mt-1 block text-xs text-amber-700" data-testid="asserted-occupancy-note">
+              You told us this, we did not check it.
+            </span>
           </label>
           <label className="text-sm font-medium">
             In-place 2BR rent (optional)
@@ -604,6 +610,9 @@ export default function AnalysisPage() {
               value={inPlaceRent}
               onChange={(e) => setInPlaceRent(e.target.value)}
             />
+            <span className="mt-1 block text-xs text-amber-700" data-testid="asserted-rent-note">
+              You told us this, we did not check it.
+            </span>
           </label>
         </div>
         <button

@@ -11,7 +11,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 from deal_engine.analysis.parcel import (
@@ -70,6 +70,8 @@ class DealPatchBody(BaseModel):
 
 
 class AnalysisBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     address: str
     units: int | None = None
     year_built: int | None = None
@@ -80,6 +82,8 @@ class AnalysisBody(BaseModel):
 
 
 class AnalysisPatchBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     in_place_rent_2br: Decimal | None = None
     current_occupancy: Decimal | None = None
     hold_years: int | None = None

@@ -125,6 +125,7 @@ class Deal(BaseModel):
     systems_condition: FieldValue = Field(default_factory=lambda: assumed(None))
     amenity_parity_vs_comps: FieldValue = Field(default_factory=lambda: assumed(None))
     insurance_quote: InsuranceQuote = Field(default_factory=InsuranceQuote)
+    in_place_rent_2br: FieldValue = Field(default_factory=lambda: assumed(None))
 
     @model_validator(mode="after")
     def opex_must_be_line_items(self) -> Deal:
