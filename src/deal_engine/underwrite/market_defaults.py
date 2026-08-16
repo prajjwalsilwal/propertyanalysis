@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
 from deal_engine.underwrite.model import Deal
 from deal_engine.underwrite.policy import load_thresholds
-from deal_engine.underwrite.provenance import InputStatus
+from deal_engine.underwrite.provenance import InputStatus, estimated
 
 
 def _d(value: object) -> Decimal:
@@ -35,6 +36,59 @@ def apply_market_defaults(
     rows: list[dict[str, Any]] = [
         r for r in deal.scorecard if r.get("source") != "MARKET_DATA"
     ]
+    updates: dict[str, Any] = {}
+    freddie = metrics.get("fred_freddie_mf_rate")
+    dgs10 = metrics.get("fred_dgs10")
+    sofr = metrics.get("fred_sofr")
+    as_of = date.today()
+    if freddie is not None and deal.interest_rate.status is InputStatus.ASSUMED:
+        updates["interest_rate"] = estimated(
+            _d(freddie),
+            source="FRED:OBMMIC30YF",
+            as_of=as_of,
+            entered_by="fred",
+        )
+        rows.append(
+            _row(
+                "agency_debt_rate",
+                3.0,
+                "Freddie Mac multifamily rate from FRED",
+                "fred_freddie_mf_rate",
+                freddie,
+            )
+        )
+    dscr_floor = Decimal(str(policy["acquisition"]["min_dscr"]))
+    rows.append(
+        _row(
+            "dscr_min_policy",
+            3.0,
+            "policy min DSCR (sourced Raw cell; FRED debt rate when present)",
+            "dscr_min",
+            dscr_floor,
+        )
+    )
+    if dgs10 is not None:
+        rows.append(_row("treasury_10y", 3.0, "FRED DGS10", "fred_dgs10", dgs10))
+    if sofr is not None:
+        rows.append(_row("sofr", 3.0, "FRED SOFR", "fred_sofr", sofr))
+    cpi = metrics.get("fred_cpi_south")
+    if cpi is not None:
+        rows.append(
+            _row("regional_cpi", 3.0, "South CPI for insurance/utilities context", "fred_cpi_south", cpi)
+        )
+    # Entry / exit cap Raw cells: entry from NOI/price is derived elsewhere; exit default
+    # spread is recorded when FRED debt exists so EXIT_CAP_RED can cite the series.
+    if freddie is not None or dgs10 is not None:
+        spread_bps = policy["acquisition"]["default_exit_cap_spread_bps"]
+        rows.append(
+            _row(
+                "exit_cap_spread",
+                3.0,
+                f"+{spread_bps}bps over entry; debt context FRED",
+                "fred_freddie_mf_rate" if freddie is not None else "fred_dgs10",
+                freddie if freddie is not None else dgs10,
+            )
+        )
     rent = metrics.get("proforma_rent_2br")
     median = metrics.get("acs_median_gross_rent")
     lihtc = metrics.get("lihtc_max_rent_2br_60")
@@ -113,5 +167,6 @@ def apply_market_defaults(
                 pop,
             )
         )
-    updated = deal.model_copy(update={"scorecard": rows})
+    updates["scorecard"] = rows
+    updated = deal.model_copy(update=updates)
     return updated, warnings

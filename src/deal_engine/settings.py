@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     hud_user_token: str = Field(default="", alias="HUD_USER_TOKEN")
     bea_api_key: str = Field(default="", alias="BEA_API_KEY")
     bls_api_key: str = Field(default="", alias="BLS_API_KEY")
+    fred_api_key: str = Field(default="", alias="FRED_API_KEY")
 
 
 def get_settings() -> Settings:
@@ -35,6 +36,7 @@ CREDENTIAL_ENV_KEYS: tuple[str, ...] = (
     "HUD_USER_TOKEN",
     "BEA_API_KEY",
     "BLS_API_KEY",
+    "FRED_API_KEY",
 )
 
 # Completeness never certifies production-ready. These three must all be present

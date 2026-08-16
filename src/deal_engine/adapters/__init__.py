@@ -17,6 +17,7 @@ from deal_engine.adapters.fema_disasters import FemaDisastersAdapter
 from deal_engine.adapters.fema_nfhl import FemaNfhlAdapter
 from deal_engine.adapters.fema_nfip import FemaNfipAdapter
 from deal_engine.adapters.fema_nri import FemaNriAdapter
+from deal_engine.adapters.fred import FredAdapter
 from deal_engine.adapters.hmda import HmdaAdapter
 from deal_engine.adapters.hud import HudFmrAdapter, HudIlAdapter
 from deal_engine.adapters.hud_basis import (
@@ -88,6 +89,7 @@ def create_adapters(
         LadotdAadtAdapter(client),
         IrsMigrationAdapter(client),
         PlanetaryComputerAdapter(client),
+        FredAdapter(client, cfg.fred_api_key),
     ]
     return adapters
 

@@ -163,7 +163,11 @@ def _check_exit_cap(deal: Deal, entry_cap: Decimal, policy: dict[str, Any]) -> t
     entered = deal.exit_cap.value
     exit_cap = default_exit if entered is None else _d(entered)
     if exit_cap < entry_cap:
-        warnings.append("EXIT_CAP_RED: compression vs entry cap")
+        cite = ""
+        src = deal.interest_rate.source or ""
+        if src.startswith("FRED"):
+            cite = f" vs debt series {src}"
+        warnings.append(f"EXIT_CAP_RED: compression vs entry cap{cite}")
         if not deal.cap_compression_justification:
             failures.append("exit cap below entry cap requires cap_compression_justification")
     return exit_cap, warnings, failures
