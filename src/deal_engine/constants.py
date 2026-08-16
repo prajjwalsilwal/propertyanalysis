@@ -23,6 +23,8 @@ HTTP_TIMEOUT_SECONDS: float = 180.0
 RING_MILES: tuple[int, ...] = (1, 3, 5)
 RING_RADIUS_MILES: int = 3
 RING_RADIUS_METERS: float = 4828.032
+# Below this summed ACS population, ring metrics are null — never copy parish/tract.
+RING_MIN_POPULATION: int = 500
 METERS_PER_MILE: float = 1609.344
 # Mean Earth radius for haversine joins on rings.
 EARTH_RADIUS_METERS: float = 6371000.0

@@ -17,6 +17,7 @@ from deal_engine.constants import (
     API_SMOKE_COUNTY_FIPS,
     GAZETTEER_TRACT_ZIP_URL,
     RING_MILES,
+    RING_MIN_POPULATION,
 )
 from deal_engine.errors import AdapterBlockedError, UnexpectedPayloadError
 from deal_engine.geo.gazetteer import (
@@ -440,9 +441,22 @@ def _rate_observations(
     return out
 
 
+def _ring_population(members: list[dict[str, object]]) -> Decimal:
+    total = Decimal("0")
+    for member in members:
+        values = member["values"]
+        assert isinstance(values, dict)
+        pop, _moe = values.get("acs_total_pop", (None, None))
+        if pop is not None:
+            total += pop
+    return total
+
+
 def _aggregate_ring(
     members: list[dict[str, object]], metric_code: str
 ) -> tuple[Decimal | None, Decimal | None]:
+    if _ring_population(members) < Decimal(RING_MIN_POPULATION):
+        return None, None
     if metric_code in ACS_MEDIAN_METRICS:
         triples: list[tuple[Decimal, Decimal | None, Decimal]] = []
         for member in members:
