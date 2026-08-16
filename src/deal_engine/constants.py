@@ -164,8 +164,23 @@ HUD_IL_XLSX_URL: str = (
 # Official FY MTSP / LIHTC income-averaging workbook (50/60/80% by household size).
 # Confirmed HTTP 200 on 2026-08-15. 80% limits are only in the income-averaging file;
 # 50/60 match MTSP-Data-FY26.xlsx for Calcasieu / Lake Charles HMFA.
+# Official FY MTSP / LIHTC income-averaging workbook (50/60/80% by household size).
+# Confirmed HTTP 200 on 2026-08-15. 80% limits are only in the income-averaging file;
+# 50/60 match MTSP-Data-FY26.xlsx for Calcasieu / Lake Charles HMFA.
 HUD_MTSP_INCAVG_XLSX_URL: str = (
     "https://www.huduser.gov/portal/datasets/mtsp/mtsp26/MTSP-IncAvg-Data-FY26.xlsx"
+)
+# HUD Picture of Subsidized Households, Census 2020 tract/county extracts (no token).
+# Louisiana is in the AK-MN tract split. 404 => BLOCKED_EXTERNAL, never fabricate.
+HUD_PICTURE_YEAR: int = 2024
+HUD_PICTURE_TRACT_AKMN_URL: str = (
+    "https://www.huduser.gov/portal/datasets/pictures/files/TRACT_AKMN_2024.zip"
+)
+HUD_PICTURE_TRACT_MOWY_URL: str = (
+    "https://www.huduser.gov/portal/datasets/pictures/files/TRACT_MOWY_2024.zip"
+)
+HUD_PICTURE_COUNTY_URL: str = (
+    "https://www.huduser.gov/portal/datasets/pictures/files/COUNTY_2024.zip"
 )
 LIHTC_AMI_PERCENTS: tuple[int, ...] = (50, 60, 80)
 LIHTC_BEDROOMS: tuple[int, ...] = (0, 1, 2, 3, 4)

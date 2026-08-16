@@ -1,0 +1,69 @@
+"""Feature lookup for readout. Ring values never fall back to tract or county."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from decimal import Decimal
+from typing import Any
+
+
+@dataclass
+class FeatureBag:
+    rows: list[dict[str, Any]]
+    subject_address: str
+    tract: str
+    county: str
+    ring: str = "1mi"
+    state: str = "LA"
+    _index: dict[tuple[str, str, str], dict[str, Any]] = field(default_factory=dict)
+    _series: dict[tuple[str, str, str], list[dict[str, Any]]] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        self.reindex()
+
+    def reindex(self) -> None:
+        self._index = {}
+        self._series = {}
+        for row in self.rows:
+            key = (str(row["metric_code"]), str(row["geo_type"]), str(row["geo_code"]))
+            self._index[key] = row
+            self._series.setdefault(key, []).append(row)
+
+    def get(self, metric: str, geo_type: str, geo_code: str) -> Decimal | None:
+        row = self._index.get((metric, geo_type, geo_code))
+        if row is None or row.get("value") is None:
+            return None
+        try:
+            return Decimal(str(row["value"]))
+        except Exception:
+            return None
+
+    def moe(self, metric: str, geo_type: str, geo_code: str) -> Decimal | None:
+        row = self._index.get((metric, geo_type, geo_code))
+        if row is None or row.get("moe") in (None, ""):
+            return None
+        return Decimal(str(row["moe"]))
+
+    def row(self, metric: str, geo_type: str, geo_code: str) -> dict[str, Any] | None:
+        return self._index.get((metric, geo_type, geo_code))
+
+    def series(self, metric: str, geo_type: str, geo_code: str) -> list[dict[str, Any]]:
+        return list(self._series.get((metric, geo_type, geo_code), []))
+
+    def ring_get(self, metric: str) -> Decimal | None:
+        return self.get(metric, "ring", self.ring)
+
+    def tract_get(self, metric: str) -> Decimal | None:
+        return self.get(metric, "tract", self.tract)
+
+    def county_get(self, metric: str) -> Decimal | None:
+        return self.get(metric, "county", self.county)
+
+    def text(self, metric: str, geo_type: str, geo_code: str) -> str | None:
+        row = self._index.get((metric, geo_type, geo_code))
+        if row is None:
+            return None
+        raw = row.get("value_text") or row.get("value")
+        if raw is None:
+            return None
+        return str(raw)

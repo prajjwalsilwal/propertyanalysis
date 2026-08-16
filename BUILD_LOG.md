@@ -107,5 +107,15 @@ INV-7 baseline 13 files / 207 asserts. Golden tolerances unchanged.
 - FastAPI `/v1/deals` + print HTML `/deals/:id`. React SPA at `/ui`. Playwright against the print page.
 - Thresholds in `config/underwrite/thresholds.yaml`.
 
+## 2026-08-15 — Deal Engine v3 loop
+
+**Cause:** v2 could render a full report with zero rings for the subject address; class was treated as data; there was no one-button readout.
+
+**Change:** ring-binding fail-closed; live address 70665; SUBJECTIVE `property_class`; deterministic readout rules + MOE gates; HUD Picture adapter; `/v1/analyses` SSE + CLI `analyze`; `/` analysis page.
+
+**Outcome:** `uv run python scripts/check.py` green: ring binding, readout rules, MOE gates, HUD Picture (mocked; live 404 is BLOCKED_EXTERNAL), orchestration/SSE, Playwright analysis page, Monroe replicate, check-live at Beglis 70665.
+
+
+
 
 

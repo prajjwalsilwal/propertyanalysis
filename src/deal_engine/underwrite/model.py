@@ -8,7 +8,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from deal_engine.underwrite.provenance import FieldValue, assumed
+from deal_engine.underwrite.provenance import FieldValue, InputStatus, assumed
 
 
 class Strategy(StrEnum):
@@ -107,6 +107,12 @@ class Deal(BaseModel):
     asserted_noi: Decimal | None = None
     supply_pipeline_units: FieldValue = Field(default_factory=lambda: assumed(None))
     supply_delivered_12m: FieldValue = Field(default_factory=lambda: assumed(None))
+    effective_age: FieldValue = Field(default_factory=lambda: assumed(None))
+    roof_age: FieldValue = Field(default_factory=lambda: assumed(None))
+    hvac_age: FieldValue = Field(default_factory=lambda: assumed(None))
+    last_major_capex_year: FieldValue = Field(default_factory=lambda: assumed(None))
+    systems_condition: FieldValue = Field(default_factory=lambda: assumed(None))
+    amenity_parity_vs_comps: FieldValue = Field(default_factory=lambda: assumed(None))
 
     @model_validator(mode="after")
     def opex_must_be_line_items(self) -> Deal:
@@ -114,5 +120,8 @@ class Deal(BaseModel):
         missing = [code for code in REQUIRED_OPEX_CODES if code not in codes]
         if missing:
             msg = f"OpEx must be line items; missing {missing}"
+            raise ValueError(msg)
+        if self.property_class.status is InputStatus.VERIFIED:
+            msg = "property_class is SUBJECTIVE and cannot be VERIFIED"
             raise ValueError(msg)
         return self

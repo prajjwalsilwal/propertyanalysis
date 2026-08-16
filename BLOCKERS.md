@@ -20,6 +20,7 @@ Copy `.env.example` to `.env` and fill keys. LIHTC, BPS, NRI, LODES, IRS, LAUS, 
 |---|---|---|
 | `planetary_computer` / VIIRS | `BLOCKED_EXTERNAL` | Planetary Computer STAC has no nighttime-lights collection. Do not substitute. Later: NASA Black Marble via LAADS DAAC + Earthdata login. Lowest value; not built. |
 | `hud_usps_vacancy` | `BLOCKED_EXTERNAL` | Separate HUD USER product. Not estimated from ACS. |
+| `hud_picture_subsidized` | may be `BLOCKED_EXTERNAL` | Public tract zip URLs 404 until HUD USER publishes a stable 2024 AK-MN/MO-WY zip; adapter does not fabricate. |
 
 ## Docker
 

@@ -61,12 +61,12 @@ async def test_e2e_sulphur_ingest_and_report(
         )
     assert summary.market_id == "sulphur_la"
     assert summary.geo["county"] == "22019"
-    assert summary.geo["address"] == "2877 S Beglis Pkwy, Sulphur, LA 70663"
+    assert summary.geo["address"] == "2877 S Beglis Pkwy, Sulphur, LA 70665"
     report = await build_report("sulphur_la", engine=db_engine)
     payload = json.dumps(report)
     json.loads(payload)
     _assert_report_contract(report, "sulphur_la")
-    assert report["subject_address"] == "2877 S Beglis Pkwy, Sulphur, LA 70663"
+    assert report["subject_address"] == "2877 S Beglis Pkwy, Sulphur, LA 70665"
     assert report["observation_count"] > 0
     assert "run_status" in report
     from deal_engine.settings import missing_production_credentials
@@ -81,6 +81,7 @@ async def test_e2e_sulphur_ingest_and_report(
             for run in summary.runs
         ],
         observations=report["observations"],
+        subject_address=str(report.get("subject_address") or ""),
     )
     assert failures == [], failures
     ring_derived = {

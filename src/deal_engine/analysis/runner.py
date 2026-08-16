@@ -1,0 +1,317 @@
+"""Run one analysis: resolve, ingest (degrade per adapter), underwrite, readout."""
+
+from __future__ import annotations
+
+import os
+from decimal import Decimal
+from typing import Any
+
+from deal_engine.analysis.labels import adapter_label
+from deal_engine.analysis.store import emit, get_analysis, put_analysis
+from deal_engine.analysis.types import AnalysisRecord, AnalysisStatus
+from deal_engine.errors import RingDataMissingError
+from deal_engine.geo.address import normalize_address
+from deal_engine.markets import list_markets, load_market
+from deal_engine.readout.engine import render_readout
+from deal_engine.readout.features import FeatureBag
+from deal_engine.report import require_subject_rings
+from deal_engine.underwrite.engine import underwrite
+from deal_engine.underwrite.peppermill import peppermill_deal
+from deal_engine.underwrite.provenance import assumed, verified
+from deal_engine.underwrite.serialize import result_view
+
+
+def market_id_for_address(address: str) -> str:
+    wanted = normalize_address(address)
+    for market_id in list_markets():
+        market = load_market(market_id)
+        if normalize_address(market.seed_address) == wanted:
+            return market_id
+    return "ad_hoc"
+
+
+async def run_analysis(
+    analysis_id: str,
+    *,
+    engine: Any | None = None,
+    client: Any | None = None,
+) -> AnalysisRecord:
+    rec = get_analysis(analysis_id)
+    if rec is None:
+        msg = f"analysis not found: {analysis_id}"
+        raise KeyError(msg)
+    rec.status = AnalysisStatus.RUNNING
+    put_analysis(rec)
+    if os.environ.get("DEAL_ENGINE_FAKE_ANALYSIS", "").strip() in {"1", "true", "TRUE"}:
+        return _fake_complete(rec)
+    try:
+        return await _run_live(rec, engine=engine, client=client)
+    except RingDataMissingError as exc:
+        rec.status = AnalysisStatus.FAILED
+        rec.error = str(exc)
+        emit(rec, "FAILED", "Ring observations missing for this address", "FAILED", detail=str(exc))
+        put_analysis(rec)
+        return rec
+    except Exception as exc:
+        rec.status = AnalysisStatus.FAILED
+        rec.error = str(exc)
+        emit(rec, "FAILED", "Analysis failed", "FAILED", detail=str(exc))
+        put_analysis(rec)
+        return rec
+
+
+async def _run_live(rec: AnalysisRecord, *, engine: Any | None = None, client: Any | None = None) -> AnalysisRecord:
+    from deal_engine.ingest import ingest_market
+    from deal_engine.report import build_report
+
+    emit(rec, "RESOLVE", "Locating the property", "RUNNING")
+    market_id = market_id_for_address(rec.address)
+    emit(rec, "RESOLVE", "Locating the property", "SUCCESS")
+
+    def on_event(stage: str, adapter: str, status: str, error: str | None) -> None:
+        emit(rec, stage, adapter_label(adapter), status, detail=error)
+
+    summary = await ingest_market(
+        market_id, address=rec.address, on_event=on_event, engine=engine, client=client
+    )
+    emit(rec, "DERIVE", "Computing market indicators", "SUCCESS")
+    emit(rec, "SNAPSHOT", "Saving the market picture", "SUCCESS")
+
+    report = await build_report(market_id, engine=engine)
+    require_subject_rings(report["observations"], rec.address)
+
+    emit(rec, "UNDERWRITE", "Running the numbers", "RUNNING")
+    underwrite_view: dict[str, Any] | None = None
+    blocking: list[str] = []
+    if rec.units is not None and rec.year_built is not None and rec.asking_price is not None:
+        deal = _deal_from_inputs(rec)
+        result = underwrite(deal, market_snapshot_address=rec.address)
+        underwrite_view = result_view(deal, result)
+        blocking = list(result.blocking_unverified)
+        emit(rec, "UNDERWRITE", "Running the numbers", "SUCCESS")
+    else:
+        emit(
+            rec,
+            "UNDERWRITE",
+            "Running the numbers",
+            "SUCCESS",
+            detail="skipped — units, year built, and asking price unlock the property and financial halves",
+        )
+
+    emit(rec, "READOUT", "Writing the report", "RUNNING")
+    bag = _bag_from_report(report, rec.address)
+    asking = Decimal(rec.asking_price) if rec.asking_price else None
+    readout = render_readout(
+        bag,
+        deal_units=rec.units,
+        year_built=rec.year_built,
+        asking_price=asking,
+        blocking_unverified=blocking,
+        adapter_runs=[
+            {"adapter": run.adapter, "status": run.status, "error": run.error, "rows_written": run.rows_written}
+            for run in summary.runs
+        ],
+    )
+    rec.result = {
+        "analysis_id": rec.analysis_id,
+        "address": rec.address,
+        "units": rec.units,
+        "year_built": rec.year_built,
+        "asking_price": rec.asking_price,
+        "market_id": market_id,
+        "geo": summary.geo,
+        "adapter_runs": [
+            {"adapter": run.adapter, "status": run.status, "rows_written": run.rows_written, "error": run.error}
+            for run in summary.runs
+        ],
+        "underwrite": underwrite_view,
+        "readout": {
+            "text": readout.text,
+            "sections": readout.sections,
+            "sentences": [
+                {
+                    "rule_code": s.rule_code,
+                    "section": s.section,
+                    "sentence": s.sentence,
+                    "severity": s.severity,
+                    "metrics": list(s.metrics),
+                }
+                for s in readout.sentences
+            ],
+            "gaps": readout.gaps,
+        },
+        "observations": report["observations"],
+        "verdict": _verdict(underwrite_view, readout.sentences),
+    }
+    rec.status = AnalysisStatus.COMPLETE
+    emit(rec, "READOUT", "Writing the report", "SUCCESS")
+    emit(rec, "COMPLETE", "Analysis complete", "COMPLETE")
+    put_analysis(rec)
+    return rec
+
+
+def _deal_from_inputs(rec: AnalysisRecord) -> Any:
+    from datetime import date
+
+    deal = peppermill_deal()
+    src = "user analysis input"
+    as_of = date(2026, 8, 15)
+    updates: dict[str, Any] = {
+        "address": verified(rec.address, source=src, as_of=as_of, entered_by="analyst"),
+        "market_snapshot_address": rec.address,
+        "name": assumed(rec.address),
+    }
+    if rec.units is not None:
+        updates["units"] = verified(rec.units, source=src, as_of=as_of, entered_by="analyst")
+    if rec.year_built is not None:
+        updates["year_built"] = verified(rec.year_built, source=src, as_of=as_of, entered_by="analyst")
+    if rec.asking_price is not None:
+        updates["purchase_price"] = verified(
+            Decimal(rec.asking_price), source=src, as_of=as_of, entered_by="analyst"
+        )
+    return deal.model_copy(update=updates)
+
+
+def _bag_from_report(report: dict[str, Any], address: str) -> FeatureBag:
+    geo = report.get("geo") or {}
+    observations = [
+        obs
+        for obs in report["observations"]
+        if obs.get("geo_type") != "ring"
+        or normalize_address(str(obs.get("subject_address") or "")) == normalize_address(address)
+    ]
+    return FeatureBag(
+        observations,
+        subject_address=address,
+        tract=str(geo.get("tract") or _first(observations, "tract") or "unknown"),
+        county=str(geo.get("county") or _first(observations, "county") or "unknown"),
+        ring="1mi",
+        state="LA" if str(geo.get("state") or "22") == "22" else "XX",
+    )
+
+
+def _first(observations: list[dict[str, Any]], geo_type: str) -> str | None:
+    for obs in observations:
+        if obs.get("geo_type") == geo_type:
+            return str(obs.get("geo_code"))
+    return None
+
+
+def _verdict(underwrite_view: dict[str, Any] | None, sentences: list[Any]) -> dict[str, Any]:
+    findings = sorted(
+        [{"severity": s.severity, "sentence": s.sentence, "rule_code": s.rule_code} for s in sentences],
+        key=lambda row: 0 if row["severity"] == "HIGH" else 1,
+    )[:3]
+    if underwrite_view is None:
+        return {
+            "recommendation": "MARKET HALF ONLY — enter units, year built, and asking price for the property half",
+            "mode": "MARKET_ONLY",
+            "max_supportable_price": None,
+            "blocking_unverified": ["units", "year_built", "asking_price"],
+            "findings": findings,
+        }
+    return {
+        "recommendation": underwrite_view["recommendation"],
+        "mode": underwrite_view["mode"],
+        "max_supportable_price": underwrite_view["max_supportable_price"],
+        "blocking_unverified": underwrite_view["blocking_unverified"],
+        "findings": findings,
+    }
+
+
+def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
+    emit(rec, "RESOLVE", "Locating the property", "SUCCESS")
+    emit(rec, "INGEST_CENSUS_ACS", "Pulling census data", "SUCCESS")
+    emit(rec, "INGEST_FEMA_NFHL", "Checking flood maps", "SUCCESS")
+    emit(rec, "INGEST_BEA_REGIONAL", "Pulling income data", "BLOCKED_EXTERNAL", detail="BEA_API_KEY missing")
+    emit(rec, "DERIVE", "Computing market indicators", "SUCCESS")
+    emit(rec, "SNAPSHOT", "Saving the market picture", "SUCCESS")
+    emit(rec, "UNDERWRITE", "Running the numbers", "SUCCESS")
+    blocking = ["current_egi", "opex_line_items", "current_occupancy"]
+    from deal_engine.readout.engine import FeatureBag as Bag
+
+    bag = Bag(
+        [
+            {
+                "metric_code": "acs_renter_occupied",
+                "geo_type": "tract",
+                "geo_code": "22019003300",
+                "value": "782",
+                "moe": "120",
+                "vintage": "acs5_2023",
+                "retrieved_at": "2026-08-15T00:00:00+00:00",
+                "retrieval_url": "https://www2.census.gov/programs-surveys/acs/",
+                "source_code": "census_acs",
+                "subject_address": rec.address,
+            },
+            {
+                "metric_code": "flood_sfha",
+                "geo_type": "block",
+                "geo_code": "x",
+                "value": "F",
+                "moe": None,
+                "vintage": "nfhl",
+                "retrieved_at": "2026-08-15T00:00:00+00:00",
+                "retrieval_url": "https://hazards.fema.gov/",
+                "source_code": "fema_nfhl",
+                "subject_address": rec.address,
+            },
+        ],
+        subject_address=rec.address,
+        tract="22019003300",
+        county="22019",
+    )
+    asking = Decimal(rec.asking_price) if rec.asking_price else None
+    readout = render_readout(
+        bag,
+        deal_units=rec.units,
+        year_built=rec.year_built,
+        asking_price=asking,
+        blocking_unverified=blocking if rec.units else ["units", "year_built", "asking_price"],
+        adapter_runs=[
+            {"adapter": "bea_regional", "status": "BLOCKED_EXTERNAL", "error": "BEA_API_KEY missing"},
+        ],
+    )
+    rec.result = {
+        "analysis_id": rec.analysis_id,
+        "address": rec.address,
+        "units": rec.units,
+        "year_built": rec.year_built,
+        "asking_price": rec.asking_price,
+        "adapter_runs": [
+            {"adapter": "census_acs", "status": "SUCCESS", "rows_written": 1, "error": None},
+            {"adapter": "bea_regional", "status": "BLOCKED_EXTERNAL", "rows_written": 0, "error": "BEA_API_KEY missing"},
+        ],
+        "underwrite": {
+            "mode": "INDICATIVE_ONLY",
+            "max_supportable_price": None,
+            "blocking_unverified": blocking,
+            "recommendation": "WATCH (MIXED — 4 of 14 inputs verified)",
+            "inputs": {
+                "purchase_price": {
+                    "value": rec.asking_price,
+                    "status": "VERIFIED",
+                    "source": "user",
+                    "as_of": "2026-08-15",
+                }
+            },
+        }
+        if rec.units
+        else None,
+        "readout": {"text": readout.text, "sections": readout.sections, "sentences": [], "gaps": readout.gaps},
+        "observations": bag.rows,
+        "verdict": {
+            "recommendation": "WATCH (MIXED — 4 of 14 inputs verified)",
+            "mode": "INDICATIVE_ONLY" if rec.units else "MARKET_ONLY",
+            "max_supportable_price": None,
+            "blocking_unverified": blocking if rec.units else ["units", "year_built", "asking_price"],
+            "findings": [
+                {"severity": "HIGH", "sentence": readout.sections.get("7", ""), "rule_code": "sample"}
+            ],
+        },
+    }
+    rec.status = AnalysisStatus.COMPLETE
+    emit(rec, "READOUT", "Writing the report", "SUCCESS")
+    emit(rec, "COMPLETE", "Analysis complete", "COMPLETE")
+    put_analysis(rec)
+    return rec

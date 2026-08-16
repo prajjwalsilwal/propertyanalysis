@@ -140,6 +140,17 @@ property_table = Table(
     schema="deal",
 )
 
+analysis_table = Table(
+    "analysis",
+    metadata,
+    Column("analysis_id", Text, primary_key=True),
+    Column("address", Text, nullable=False),
+    Column("status", Text, nullable=False),
+    Column("payload", JSONB, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default="now()"),
+    schema="deal",
+)
+
 screen_table = Table(
     "screen",
     metadata,

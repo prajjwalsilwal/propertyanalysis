@@ -12,7 +12,7 @@ from deal_engine.geo.address import require_same_address
 from deal_engine.markets import load_market
 from deal_engine.types import Observation
 
-BEGLIS = "2877 S Beglis Pkwy, Sulphur, LA 70663"
+BEGLIS = "2877 S Beglis Pkwy, Sulphur, LA 70665"
 HUNTINGTON = "500 N Huntington Ave, Sulphur, LA 70663"
 
 
@@ -57,4 +57,4 @@ def test_deal_fails_when_snapshot_address_differs() -> None:
 
 
 def test_deal_accepts_matching_snapshot_address() -> None:
-    require_same_address(BEGLIS, "2877 s beglis pkwy,  sulphur, la 70663")
+    require_same_address(BEGLIS, "2877 s beglis pkwy,  sulphur, la 70665")

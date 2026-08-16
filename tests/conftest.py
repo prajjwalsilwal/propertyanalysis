@@ -33,7 +33,7 @@ def load_fixture(name: str) -> object:
 @pytest.fixture
 def sulphur_geo() -> GeoKeySet:
     return GeoKeySet(
-        address="2877 S Beglis Pkwy, Sulphur, LA 70663",
+        address="2877 S Beglis Pkwy, Sulphur, LA 70665",
         matched_address="2877 S BEGLIS PKWY, SULPHUR, LA, 70665",
         lat=30.20972774378,
         lon=-93.358472313245,
@@ -116,6 +116,9 @@ def ingest_http_mock() -> Iterator[respx.MockRouter]:
         )
         router.get("https://www.huduser.gov/portal/datasets/lihtc/LIHTCPUB.zip").mock(
             return_value=httpx.Response(200, content=_lihtc_zip())
+        )
+        router.get(url__regex=r"https://www\.huduser\.gov/portal/datasets/pictures/files/.*").mock(
+            return_value=httpx.Response(200, content=_picture_zip())
         )
         router.get(url__regex=r"https://hazards\.fema\.gov/arcgis/rest/services/public/NFHL/MapServer/28/query.*").mock(
             return_value=httpx.Response(
@@ -524,6 +527,20 @@ def _laus_side_effect(request: httpx.Request) -> httpx.Response:
             }
         )
     return httpx.Response(200, json={"status": "REQUEST_SUCCEEDED", "Results": {"series": series}})
+
+
+def _picture_zip() -> bytes:
+    csv_text = (
+        "code,program,total_units,spending_per_month,spending_per_month_2,hh_income\n"
+        "22019003300,1,140,210,890,18500\n"
+        "22019003300,3,95,180,920,16200\n"
+        "22019,1,4100,240,800,22000\n"
+        "22019,3,2100,200,850,19000\n"
+    )
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as archive:
+        archive.writestr("TRACT.csv", csv_text)
+    return buf.getvalue()
 
 
 def _lihtc_zip() -> bytes:

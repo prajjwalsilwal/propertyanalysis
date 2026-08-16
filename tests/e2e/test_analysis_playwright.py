@@ -1,0 +1,72 @@
+"""Playwright: one-button analysis page at /."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Iterator
+
+import pytest
+import uvicorn
+
+from deal_engine.analysis.store import reset_analyses
+from deal_engine.api.app import app
+from deal_engine.api.store import reset_store
+
+
+@pytest.fixture
+def live_server() -> Iterator[str]:
+    os.environ["DEAL_ENGINE_FAKE_ANALYSIS"] = "1"
+    reset_store()
+    reset_analyses()
+    config = uvicorn.Config(app, host="127.0.0.1", port=8766, log_level="warning")
+    server = uvicorn.Server(config)
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    deadline = time.time() + 15
+    while time.time() < deadline:
+        try:
+            urllib.request.urlopen("http://127.0.0.1:8766/v1/deals", timeout=0.5)
+            break
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
+            time.sleep(0.1)
+    else:
+        server.should_exit = True
+        pytest.fail("uvicorn did not start")
+    yield "http://127.0.0.1:8766"
+    server.should_exit = True
+    os.environ.pop("DEAL_ENGINE_FAKE_ANALYSIS", None)
+    thread.join(timeout=2)
+
+
+def test_playwright_run_analysis_renders_verdict(live_server: str) -> None:
+    playwright = pytest.importorskip("playwright.sync_api")
+    previous_policy = asyncio.get_event_loop_policy()
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+    try:
+        with playwright.sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page()
+            page.goto(f"{live_server}/", wait_until="networkidle")
+            page.fill("[data-testid='address']", "2877 S Beglis Pkwy, Sulphur, LA 70665")
+            page.fill("[data-testid='units']", "120")
+            page.fill("[data-testid='year-built']", "2006")
+            page.fill("[data-testid='asking-price']", "5000000")
+            page.click("[data-testid='run-analysis']")
+            page.wait_for_selector("[data-testid='verdict']", timeout=30000)
+            assert "INDICATIVE_ONLY" in page.inner_text("[data-testid='mode']")
+            assert "current_egi" in page.content()
+            numbered = page.locator(".num")
+            assert numbered.count() > 0
+            for i in range(numbered.count()):
+                title = numbered.nth(i).get_attribute("title")
+                assert title
+            browser.close()
+    finally:
+        asyncio.set_event_loop_policy(previous_policy)

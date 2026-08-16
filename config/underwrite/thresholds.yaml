@@ -59,3 +59,10 @@ max_price_verified_fields:
   - opex_line_items
   - current_occupancy
   - units
+
+property_condition:
+  typical_roof_life_years: 22
+  typical_hvac_life_years: 18
+  # Gulf South garden/walk-up replacement, ESTIMATED — never treat as a bid.
+  regional_replacement_cost_per_unit: 180000
+  emp_hhi_peer_75th: 2500

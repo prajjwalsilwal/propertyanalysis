@@ -46,7 +46,7 @@ async def test_load_sulphur_and_monroe_from_yaml() -> None:
 async def test_geo_resolver_merges_default_and_extra_layers(geocoder_mock: respx.MockRouter) -> None:
     _ = geocoder_mock
     async with httpx.AsyncClient() as client:
-        geo = await resolve_address(client, "2877 S Beglis Pkwy, Sulphur, LA 70663")
+        geo = await resolve_address(client, "2877 S Beglis Pkwy, Sulphur, LA 70665")
     assert geo.county == "22019"
     assert geo.place == "2212840"
     assert geo.cbsa == "29340"

@@ -24,7 +24,7 @@ LAYERS: dict[str, tuple[str, ...]] = {
     "geo": ("census_geocoder",),
     "census": ("census_acs", "census_pep", "census_bps"),
     "labor": ("bls_qcew", "bls_laus", "bea_regional"),
-    "hud": ("hud_fmr", "hud_il", "hud_usps_vacancy", "hud_lihtc"),
+    "hud": ("hud_fmr", "hud_il", "hud_usps_vacancy", "hud_lihtc", "hud_picture_subsidized"),
     "risk": ("fema_nfhl", "fema_nri", "epa_echo", "usgs_elevation"),
     "flows": ("lehd_lodes", "irs_migration"),
     "satellite": ("planetary_computer",),
@@ -101,6 +101,8 @@ def live_gate_failures(
     completeness_report: dict[str, Any],
     runs: list[dict[str, Any]],
     observations: list[dict[str, Any]] | None = None,
+    *,
+    subject_address: str | None = None,
 ) -> list[str]:
     """Return human-readable failures for check-live. Empty list means the live bar is met."""
     failures: list[str] = []
@@ -127,21 +129,34 @@ def live_gate_failures(
         if status == "UNFINISHED":
             failures.append(f"{adapter} is UNFINISHED (not a valid stopping state)")
     if observations is not None:
-        failures.extend(acs_county_only_failures(observations))
+        failures.extend(acs_county_only_failures(observations, subject_address=subject_address))
         failures.extend(derived_geo_coverage_failures(observations))
+        if subject_address:
+            failures.extend(subject_ring_failures(observations, subject_address))
     return failures
 
 
-def acs_county_only_failures(observations: list[dict[str, Any]]) -> list[str]:
+def acs_county_only_failures(
+    observations: list[dict[str, Any]],
+    *,
+    subject_address: str | None = None,
+) -> list[str]:
     """FAIL when any ACS metric exists only at county level (no tract or ring rows)."""
+    from deal_engine.geo.address import normalize_address
+
     required_rings = {f"{miles}mi" for miles in RING_MILES}
     by_metric: dict[str, set[str]] = defaultdict(set)
     rings_by_metric: dict[str, set[str]] = defaultdict(set)
+    wanted = normalize_address(subject_address) if subject_address else None
     for obs in observations:
         code = str(obs.get("metric_code", ""))
         if not code.startswith("acs_"):
             continue
         geo_type = str(obs.get("geo_type", ""))
+        if geo_type == "ring":
+            tagged = obs.get("subject_address")
+            if wanted and (not tagged or normalize_address(str(tagged)) != wanted):
+                continue
         by_metric[code].add(geo_type)
         if geo_type == "ring":
             rings_by_metric[code].add(str(obs.get("geo_code", "")))
@@ -218,6 +233,29 @@ def derived_geo_coverage_failures(observations: list[dict[str, Any]]) -> list[st
                 f"{derived} missing at {geo_type}:{geo_code} where inputs {list(inputs)} exist"
             )
     return failures
+
+
+def subject_ring_failures(observations: list[dict[str, Any]], subject_address: str) -> list[str]:
+    """FAIL when a deal/report has no 1/3/5-mile rings tagged with its own address."""
+    from deal_engine.geo.address import normalize_address
+
+    wanted = normalize_address(subject_address)
+    required = {f"{miles}mi" for miles in RING_MILES}
+    have: set[str] = set()
+    for obs in observations:
+        if str(obs.get("geo_type", "")) != "ring":
+            continue
+        tagged = obs.get("subject_address")
+        if not tagged or normalize_address(str(tagged)) != wanted:
+            continue
+        have.add(str(obs.get("geo_code", "")))
+    missing = sorted(required - have)
+    if missing:
+        return [
+            f"no ring observations for subject_address {subject_address!r} "
+            f"(missing {missing}); county/tract cannot substitute"
+        ]
+    return []
 
 
 def layer_status_from_runs(runs: list[dict[str, Any]]) -> dict[str, list[str]]:

@@ -13,6 +13,7 @@ class InputStatus(StrEnum):
     ASSUMED = "ASSUMED"
     ESTIMATED = "ESTIMATED"
     VERIFIED = "VERIFIED"
+    SUBJECTIVE = "SUBJECTIVE"
 
 
 class FieldValue(BaseModel):
@@ -34,6 +35,11 @@ class FieldValue(BaseModel):
 
 def assumed(value: Any) -> FieldValue:
     return FieldValue(value=value, status=InputStatus.ASSUMED)
+
+
+def subjective(value: Any) -> FieldValue:
+    """Broker opinion. Cannot be promoted to VERIFIED."""
+    return FieldValue(value=value, status=InputStatus.SUBJECTIVE)
 
 
 def estimated(value: Any, *, source: str, as_of: date, entered_by: str | None = None) -> FieldValue:
@@ -65,10 +71,13 @@ def promote(
     entered_by: str,
 ) -> FieldValue:
     """Status never increases without an explicit source. Downgrades are allowed."""
+    if field.status is InputStatus.SUBJECTIVE and status is InputStatus.VERIFIED:
+        msg = "SUBJECTIVE fields cannot be VERIFIED"
+        raise ValueError(msg)
     if status is InputStatus.VERIFIED and (not source or as_of is None):
         msg = "VERIFIED requires source and as_of"
         raise ValueError(msg)
-    rank = {InputStatus.ASSUMED: 0, InputStatus.ESTIMATED: 1, InputStatus.VERIFIED: 2}
+    rank = {InputStatus.ASSUMED: 0, InputStatus.ESTIMATED: 1, InputStatus.SUBJECTIVE: 1, InputStatus.VERIFIED: 2}
     if rank[status] > rank[field.status] and not source:
         msg = "cannot raise verification status without a source"
         raise ValueError(msg)

@@ -1,6 +1,6 @@
 export type Provenance = {
   value: string | number | null;
-  status: "ASSUMED" | "ESTIMATED" | "VERIFIED";
+  status: "ASSUMED" | "ESTIMATED" | "VERIFIED" | "SUBJECTIVE";
   source: string | null;
   as_of: string | null;
 };
@@ -95,4 +95,65 @@ export const api = {
   },
   market: (id: string) => getJson<MarketReportPayload>(`/v1/markets/${id}/profile`),
   simulation: (id: string) => getJson<Record<string, unknown>>(`/v1/deals/${id}/simulation`),
+  createAnalysis: async (body: {
+    address: string;
+    units?: number;
+    year_built?: number;
+    asking_price?: string;
+  }) => {
+    const res = await fetch("/v1/analyses", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`create analysis ${res.status}`);
+    return res.json() as Promise<{ analysis_id: string; status: string }>;
+  },
+  analysis: (id: string) =>
+    getJson<{
+      analysis_id: string;
+      status: string;
+      address: string;
+      error: string | null;
+      result: AnalysisResult | null;
+      events: AnalysisEvent[];
+    }>(`/v1/analyses/${id}`),
+  analyses: () =>
+    getJson<{
+      analyses: { analysis_id: string; address: string; status: string; created_at: string }[];
+    }>("/v1/analyses"),
+  analysisDiff: (a: string, b: string) =>
+    getJson<{ readout_changed: boolean; text_a: string; text_b: string }>(`/v1/analyses/${a}/diff/${b}`),
+};
+
+export type AnalysisEvent = {
+  stage: string;
+  label: string;
+  status: string;
+  elapsed_ms: number;
+  detail: string | null;
+};
+
+export type AnalysisResult = {
+  verdict: {
+    recommendation: string;
+    mode: string;
+    max_supportable_price: string | null;
+    blocking_unverified: string[];
+    findings: { severity: string; sentence: string; rule_code: string }[];
+  };
+  readout: { text: string; sections: Record<string, string> };
+  adapter_runs: { adapter: string; status: string; error: string | null; rows_written: number }[];
+  observations: {
+    metric_code: string;
+    geo_type: string;
+    geo_code: string;
+    value: string | null;
+    moe: string | null;
+    source_code: string;
+    retrieved_at: string;
+    retrieval_url: string;
+    vintage: string;
+  }[];
+  underwrite: { mode: string; blocking_unverified: string[]; inputs?: Record<string, Provenance> } | null;
 };

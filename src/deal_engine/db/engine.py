@@ -101,6 +101,14 @@ CREATE TABLE IF NOT EXISTS deal.property (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS deal.analysis (
+  analysis_id TEXT PRIMARY KEY,
+  address TEXT NOT NULL,
+  status TEXT NOT NULL,
+  payload JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS deal.screen (
   deal_id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -125,6 +133,6 @@ async def apply_schema(engine: AsyncEngine) -> None:
 
 async def reset_analytics_store(conn: AsyncConnection) -> None:
     await conn.exec_driver_sql(
-        "TRUNCATE market.observation, market.adapter_run, market.snapshot, deal.screen, deal.property, "
+        "TRUNCATE market.observation, market.adapter_run, market.snapshot, deal.screen, deal.property, deal.analysis, "
         "market.geography, market.metric, market.source RESTART IDENTITY CASCADE"
     )

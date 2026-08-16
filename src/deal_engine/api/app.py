@@ -1,16 +1,20 @@
 from __future__ import annotations
 
+import asyncio
+import json
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from deal_engine.analysis.store import create_analysis, get_analysis, list_analyses
+from deal_engine.analysis.types import AnalysisStatus
 from deal_engine.api.store import get_deal, list_deal_ids, patch_purchase_price
 from deal_engine.db.engine import apply_schema, make_engine
 from deal_engine.db.tables import property_table
@@ -54,6 +58,101 @@ class IngestBody(BaseModel):
 
 class DealPatchBody(BaseModel):
     purchase_price: Decimal
+
+
+class AnalysisBody(BaseModel):
+    address: str
+    units: int | None = None
+    year_built: int | None = None
+    asking_price: Decimal | None = None
+
+
+def _analysis_summary(rec: Any) -> dict[str, Any]:
+    return {
+        "analysis_id": rec.analysis_id,
+        "status": rec.status.value,
+        "address": rec.address,
+        "units": rec.units,
+        "year_built": rec.year_built,
+        "asking_price": rec.asking_price,
+        "created_at": rec.created_at,
+        "error": rec.error,
+        "result": rec.result,
+        "events": rec.events,
+    }
+
+
+@app.post("/v1/analyses")
+async def analysis_create(body: AnalysisBody, background_tasks: BackgroundTasks) -> dict[str, Any]:
+    rec = create_analysis(
+        address=body.address,
+        units=body.units,
+        year_built=body.year_built,
+        asking_price=None if body.asking_price is None else str(body.asking_price),
+    )
+    from deal_engine.analysis.runner import run_analysis
+
+    background_tasks.add_task(run_analysis, rec.analysis_id)
+    return {"analysis_id": rec.analysis_id, "status": rec.status.value}
+
+
+@app.get("/v1/analyses")
+def analysis_list() -> dict[str, Any]:
+    return {"analyses": [_analysis_summary(rec) for rec in list_analyses()]}
+
+
+@app.get("/v1/analyses/{analysis_id}")
+def analysis_get(analysis_id: str) -> dict[str, Any]:
+    rec = get_analysis(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    return _analysis_summary(rec)
+
+
+@app.get("/v1/analyses/{analysis_id}/events")
+async def analysis_events(analysis_id: str) -> StreamingResponse:
+    rec = get_analysis(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+
+    async def stream() -> Any:
+        last = 0
+        while True:
+            current = get_analysis(analysis_id)
+            if current is None:
+                yield "event: FAILED\ndata: {\"status\":\"FAILED\"}\n\n"
+                return
+            for event in current.events[last:]:
+                payload = json.dumps(event)
+                yield f"event: {event['stage']}\ndata: {payload}\n\n"
+                last += 1
+            if current.status in {AnalysisStatus.COMPLETE, AnalysisStatus.FAILED}:
+                yield f"event: {current.status.value}\ndata: {json.dumps({'status': current.status.value})}\n\n"
+                return
+            await asyncio.sleep(0.1)
+
+    return StreamingResponse(stream(), media_type="text/event-stream")
+
+
+@app.get("/v1/analyses/{left}/diff/{right}")
+def analysis_diff(left: str, right: str) -> dict[str, Any]:
+    a = get_analysis(left)
+    b = get_analysis(right)
+    if a is None or b is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    text_a = ((a.result or {}).get("readout") or {}).get("text") or ""
+    text_b = ((b.result or {}).get("readout") or {}).get("text") or ""
+    return {
+        "a": left,
+        "b": right,
+        "address_a": a.address,
+        "address_b": b.address,
+        "status_a": a.status.value,
+        "status_b": b.status.value,
+        "readout_changed": text_a != text_b,
+        "text_a": text_a,
+        "text_b": text_b,
+    }
 
 
 @app.post("/v1/geo/resolve")
@@ -233,5 +332,88 @@ def deal_simulation(deal_id: str) -> dict[str, Any]:
     }
 
 
+ANALYSIS_SHELL = """<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"/><title>Deal analysis</title>
+<style>
+body{font-family:ui-sans-serif,system-ui;margin:1rem;font-variant-numeric:tabular-nums}
+.num{text-align:right}
+.print-stamp{border:2px solid #111;padding:.5rem}
+@media print { nav,form,button { display:none } }
+</style>
+</head>
+<body>
+<h1>Deal analysis</h1>
+<form id="f">
+<label>Address <input data-testid="address" id="address" value="2877 S Beglis Pkwy, Sulphur, LA 70665"/></label>
+<label>Units <input data-testid="units" id="units" value="120"/></label>
+<label>Year <input data-testid="year-built" id="year" value="2006"/></label>
+<label>Price <input data-testid="asking-price" id="price" value="5000000"/></label>
+<p>Address alone produces the market half. Units, year built, and asking price unlock the property and financial halves.</p>
+<button data-testid="run-analysis" type="submit">Run Analysis</button>
+</form>
+<ol data-testid="stage-list" id="stages"></ol>
+<article id="out"></article>
+<script>
+document.getElementById('f').onsubmit = async (e) => {
+  e.preventDefault();
+  const body = {
+    address: document.getElementById('address').value,
+    units: Number(document.getElementById('units').value)||null,
+    year_built: Number(document.getElementById('year').value)||null,
+    asking_price: document.getElementById('price').value||null
+  };
+  const created = await (await fetch('/v1/analyses',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
+  const es = new EventSource('/v1/analyses/'+created.analysis_id+'/events');
+  es.onmessage = (ev) => {
+    const li = document.createElement('li');
+    li.textContent = ev.data;
+    document.getElementById('stages').appendChild(li);
+  };
+  const poll = async () => {
+    const row = await (await fetch('/v1/analyses/'+created.analysis_id)).json();
+    if (row.status !== 'COMPLETE' && row.status !== 'FAILED') { setTimeout(poll, 300); return; }
+    es.close();
+    const v = row.result.verdict;
+    const blockers = (v.blocking_unverified||[]).join(', ');
+    const obs = (row.result.observations||[]).map(o => {
+      const title = o.metric_code+' '+o.source_code+' '+o.retrieved_at+' '+o.retrieval_url;
+      const val = o.value==null ? ('not available — adapter did not emit this cell') : o.value;
+      return '<p class="num" title="'+title+'">'+o.metric_code+' '+val+'</p>';
+    }).join('');
+    document.getElementById('out').innerHTML =
+      '<section class="print-stamp" data-testid="verdict"><p data-testid="confidence">'+v.recommendation+
+      '</p><p data-testid="mode">'+(v.mode==='INDICATIVE_ONLY' ? ('INDICATIVE_ONLY — verify: '+blockers) : v.mode)+
+      '</p></section>'+obs;
+  };
+  poll();
+};
+</script>
+</body></html>
+"""
+
+
+@app.get("/", response_model=None)
+def spa_root() -> Response:
+    index = WEB_DIST / "index.html"
+    if index.is_file():
+        return FileResponse(index)
+    return HTMLResponse(ANALYSIS_SHELL)
+
+
 if WEB_DIST.is_dir():
-    app.mount("/ui", StaticFiles(directory=WEB_DIST, html=True), name="ui")
+    assets = WEB_DIST / "assets"
+    if assets.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets), name="assets")
+
+    @app.get("/ui/{path:path}")
+    def spa_ui_alias(path: str) -> FileResponse:
+        _ = path
+        return FileResponse(WEB_DIST / "index.html")
+
+    @app.get("/saved")
+    @app.get("/analyses")
+    @app.get("/analyses/{path:path}")
+    def spa_pages(path: str = "") -> FileResponse:
+        _ = path
+        return FileResponse(WEB_DIST / "index.html")

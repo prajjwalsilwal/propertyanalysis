@@ -78,6 +78,7 @@ def result_view(deal: Deal, result: UnderwriteResult) -> dict[str, Any]:
             "current_egi": field_view(deal.current_egi),
             "current_occupancy": field_view(deal.current_occupancy),
             "year_built": field_view(deal.year_built),
+            "property_class": field_view(deal.property_class),
         },
     }
 
@@ -141,7 +142,7 @@ h1 {{ font-size: 1.4rem; margin: 0 0 .25rem; }}
   <section>
     <h2>Inputs</h2>
     <p title="{deal.purchase_price.status.value}">Purchase {field_view(deal.purchase_price)['value']}{_chip(deal.purchase_price)}</p>
-    <p title="{deal.units.status.value}">Units {deal.units.value}{_chip(deal.units)}</p>
+    <p title="broker opinion — not verified data">Class {deal.property_class.value}{_chip(deal.property_class)} broker opinion — not verified data</p>
     <p title="{deal.current_egi.status.value}">EGI {deal.current_egi.value}{_chip(deal.current_egi)}</p>
     <p title="{deal.current_occupancy.status.value}">Occupancy {deal.current_occupancy.value}{_chip(deal.current_occupancy)}</p>
   </section>

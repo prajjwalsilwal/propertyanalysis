@@ -21,6 +21,8 @@ from deal_engine.constants import (
 from deal_engine.db.engine import make_engine
 from deal_engine.db.tables import adapter_run, geography, metric, observation, source
 from deal_engine.db.writer import latest_snapshot_address
+from deal_engine.errors import RingDataMissingError
+from deal_engine.geo.address import normalize_address
 from deal_engine.http_client import build_client
 from deal_engine.ingest import overall_run_status
 from deal_engine.settings import Settings, get_settings, missing_production_credentials
@@ -117,6 +119,8 @@ async def build_report(
         missing = missing_production_credentials(cfg)
         statuses = [row["status"] for code, row in latest.items() if code != "credentials"]
         run_status = overall_run_status(missing_credentials=missing, adapter_statuses=statuses)
+        if subject_address:
+            require_subject_rings(observations, subject_address)
         return {
             "market_id": market_id,
             "subject_address": subject_address,
@@ -131,6 +135,47 @@ async def build_report(
         await http.aclose()
         if owns:
             await db.dispose()
+
+
+def require_subject_rings(observations: list[dict[str, Any]], subject_address: str) -> None:
+    """Refuse to render when this address has no 1/3/5-mile ring rows of its own."""
+    required = {f"{miles}mi" for miles in RING_MILES}
+    have: set[str] = set()
+    wanted = normalize_address(subject_address)
+    for obs in observations:
+        if str(obs.get("geo_type", "")) != "ring":
+            continue
+        tagged = obs.get("subject_address")
+        if not tagged or normalize_address(str(tagged)) != wanted:
+            continue
+        have.add(str(obs.get("geo_code", "")))
+    if required - have:
+        raise RingDataMissingError(subject_address)
+
+
+def ring_value(
+    observations: list[dict[str, Any]],
+    metric_code: str,
+    ring_code: str,
+    subject_address: str,
+) -> Decimal:
+    """Resolve a ring cell only from observations tagged with this subject_address."""
+    require_subject_rings(observations, subject_address)
+    wanted = normalize_address(subject_address)
+    for obs in observations:
+        if str(obs.get("metric_code")) != metric_code:
+            continue
+        if str(obs.get("geo_type")) != "ring":
+            continue
+        if str(obs.get("geo_code")) != ring_code:
+            continue
+        tagged = obs.get("subject_address")
+        if not tagged or normalize_address(str(tagged)) != wanted:
+            continue
+        if obs.get("value") is None:
+            continue
+        return Decimal(str(obs["value"]))
+    raise RingDataMissingError(subject_address)
 
 
 def write_report(report: dict[str, Any], path: Path) -> None:
@@ -163,7 +208,10 @@ def render_report_text(report: dict[str, Any], *, discrepancies: str | None = No
     if lodes_lines:
         lines.extend(lodes_lines)
         lines.append("")
-    sections = _observation_sections(report["observations"])
+    subject = str(report.get("subject_address") or "")
+    if subject:
+        require_subject_rings(report["observations"], subject)
+    sections = _observation_sections(report["observations"], subject_address=subject or None)
     for title, rows in sections:
         lines.append(title)
         lines.append(f"{'metric':<36} {'geo':<22} {'value':<16} {'source':<18} retrieved_at")
@@ -270,6 +318,8 @@ def _share(part: Decimal, whole: Decimal) -> str:
 
 def _observation_sections(
     observations: list[dict[str, Any]],
+    *,
+    subject_address: str | None = None,
 ) -> list[tuple[str, list[dict[str, Any]]]]:
     """Rings are the answer; tract is local; county is context."""
     ring_order = [f"{miles}mi" for miles in RING_MILES]
@@ -277,10 +327,14 @@ def _observation_sections(
     tracts: list[dict[str, Any]] = []
     county: list[dict[str, Any]] = []
     other: list[dict[str, Any]] = []
+    wanted = normalize_address(subject_address) if subject_address else None
     for obs in observations:
         geo_type = str(obs.get("geo_type", ""))
         geo_code = str(obs.get("geo_code", ""))
         if geo_type == "ring":
+            tagged = obs.get("subject_address")
+            if wanted and (not tagged or normalize_address(str(tagged)) != wanted):
+                continue
             by_ring.setdefault(geo_code, []).append(obs)
         elif geo_type == "tract":
             tracts.append(obs)

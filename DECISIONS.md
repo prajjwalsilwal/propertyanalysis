@@ -170,3 +170,20 @@ Format: choice, rejected alternative, reason.
 
 **Why:** `db.engine` selects Selector for Postgres; Playwright subprocess needs Proactor.
 
+## v3: rings bind to subject_address or the report does not render
+
+**Choice:** `require_subject_rings` raises `RingDataMissingError` before a report is returned. Ring cells resolve only from rows whose `subject_address` matches. `check-live` fails if 1/3/5-mile rings for the deal address are absent.
+
+**Rejected:** degrading to county/tract; mixing Huntington rings into a Beglis report.
+
+**Why:** a green suite on the wrong parcel is how the last report lied.
+
+## v3: zip 70665, property_class is SUBJECTIVE, narrative is rules
+
+**Choice:** canonical Beglis address is `2877 S Beglis Pkwy, Sulphur, LA 70665` (Census matched ZIP). `property_class` is SUBJECTIVE and cannot be VERIFIED or enter the scorecard. Readout is `readout/rules.py` only. HUD Picture is a free zip adapter; 404 is BLOCKED_EXTERNAL. One adapter failure degrades section 9; missing subject rings fail the analysis.
+
+**Rejected:** LLM narrative; filling rings from tract; treating broker class as data; killing the run on BEA.
+
+**Why:** the product is a report a stranger can act on, not a confident-looking spreadsheet.
+
+

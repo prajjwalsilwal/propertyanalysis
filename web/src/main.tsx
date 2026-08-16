@@ -10,7 +10,7 @@ const client = new QueryClient();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={client}>
-      <BrowserRouter basename="/ui">
+      <BrowserRouter basename="/">
         <App />
       </BrowserRouter>
     </QueryClientProvider>

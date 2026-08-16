@@ -4,6 +4,7 @@ from deal_engine.underwrite.provenance import (
     assumed,
     estimated,
     promote,
+    subjective,
     verified,
 )
 
@@ -13,5 +14,6 @@ __all__ = [
     "assumed",
     "estimated",
     "promote",
+    "subjective",
     "verified",
 ]

@@ -15,6 +15,7 @@ from deal_engine.adapters.fema_nfhl import FemaNfhlAdapter
 from deal_engine.adapters.fema_nri import FemaNriAdapter
 from deal_engine.adapters.hud import HudFmrAdapter, HudIlAdapter
 from deal_engine.adapters.hud_lihtc import HudLihtcAdapter
+from deal_engine.adapters.hud_picture import HudPictureSubsidizedAdapter
 from deal_engine.adapters.irs_migration import IrsMigrationAdapter
 from deal_engine.adapters.lehd_lodes import LehdLodesAdapter
 from deal_engine.adapters.pending import BeaRegionalAdapter, HudUspsVacancyAdapter
@@ -43,6 +44,7 @@ def create_adapters(
         HudIlAdapter(client, cfg.hud_user_token),
         HudUspsVacancyAdapter(client, cfg.hud_user_token),
         HudLihtcAdapter(client),
+        HudPictureSubsidizedAdapter(client, cfg.hud_user_token),
         FemaNfhlAdapter(client),
         FemaNriAdapter(client),
         EpaEchoAdapter(client),

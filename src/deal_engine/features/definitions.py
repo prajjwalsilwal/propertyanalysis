@@ -186,6 +186,7 @@ DERIVED_SAME_GEO_INPUTS: dict[str, tuple[str, ...]] = {
     "renter_income_as_pct_ami": ("acs_median_hh_income_renter",),
     "supply_pct_renter_stock_t36m": ("bps_mf_units_t36m", "acs_renter_occupied"),
     "lihtc_units_per_100_renter_units": ("lihtc_units", "acs_renter_occupied"),
+    "pct_renter_stock_subsidized": ("subsidized_units", "acs_renter_occupied"),
     "emp_sector_hhi_rac": ("lodes_residents_by_naics", "lodes_jobs_at_home"),
     "inflow_outflow_job_ratio": ("lodes_jobs_at_work", "lodes_jobs_at_home"),
 }
@@ -203,6 +204,7 @@ DERIVED_POSITIVE_INPUTS: dict[str, tuple[str, ...]] = {
     "renter_share": ("acs_occupied_units",),
     "supply_pct_renter_stock_t36m": ("acs_renter_occupied",),
     "lihtc_units_per_100_renter_units": ("acs_renter_occupied",),
+    "pct_renter_stock_subsidized": ("acs_renter_occupied",),
     "emp_sector_hhi_rac": ("lodes_jobs_at_home",),
     "inflow_outflow_job_ratio": ("lodes_jobs_at_home",),
 }
@@ -288,6 +290,12 @@ DERIVED_METRICS: list[MetricDef] = [
         "LIHTC units per 100 renter-occupied units",
         "ratio",
         "Ring LIHTC units divided by ring ACS renter-occupied units, times 100.",
+    ),
+    _m(
+        "pct_renter_stock_subsidized",
+        "HUD-assisted units as share of renter stock",
+        "ratio",
+        "HUD Picture subsidized units divided by ACS renter-occupied units at the same geography.",
     ),
 ]
 

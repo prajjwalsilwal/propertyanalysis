@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -30,7 +30,7 @@ from deal_engine.geo.resolver import resolve_address
 from deal_engine.http_client import build_client
 from deal_engine.markets import load_market
 from deal_engine.settings import Settings, get_settings, missing_production_credentials
-from deal_engine.types import GeoKeySet, Observation
+from deal_engine.types import GeoKeySet, MarketConfig, Observation
 
 log = structlog.get_logger(__name__)
 
@@ -94,9 +94,23 @@ async def ingest_market(
     client: httpx.AsyncClient | None = None,
     settings: Settings | None = None,
     apply: bool = True,
+    address: str | None = None,
+    on_event: Callable[[str, str, str, str | None], None] | None = None,
 ) -> IngestSummary:
     cfg = settings or get_settings()
-    market = load_market(market_id)
+    try:
+        market = load_market(market_id)
+    except FileNotFoundError:
+        market = MarketConfig(
+            id=market_id,
+            name=address or market_id,
+            state_name="Unknown",
+            state_fips="00",
+            county_name="Unknown",
+            county_fips="00000",
+            cbsa="00000",
+            seed_address=address or "",
+        )
     owns_engine = engine is None
     owns_client = client is None
     db = engine or make_engine(settings=cfg)
@@ -111,7 +125,7 @@ async def ingest_market(
         else:
             selected = registry.all()
 
-        geo = await resolve_address(http, market.seed_address)
+        geo = await resolve_address(http, address or market.seed_address)
         if market.place_geoid:
             geo = geo.model_copy(update={"market_place": market.place_geoid})
         summary = IngestSummary(market_id=market.id, geo=geo.model_dump())
@@ -173,6 +187,8 @@ async def ingest_market(
                         error=error,
                     )
                 )
+                if on_event is not None:
+                    on_event(f"INGEST_{adapter.code.upper()}", adapter.code, status, error)
                 markdown = getattr(adapter, "discrepancy_markdown", None)
                 if isinstance(markdown, str) and markdown:
                     _write_discrepancies(markdown)

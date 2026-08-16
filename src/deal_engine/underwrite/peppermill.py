@@ -6,9 +6,9 @@ from datetime import date
 from decimal import Decimal
 
 from deal_engine.underwrite.model import Deal, OpexLine, QuoteStatus
-from deal_engine.underwrite.provenance import assumed, verified
+from deal_engine.underwrite.provenance import assumed, subjective, verified
 
-BEGLIS = "2877 S Beglis Pkwy, Sulphur, LA 70663"
+BEGLIS = "2877 S Beglis Pkwy, Sulphur, LA 70665"
 
 VERIFIED = {
     "address": BEGLIS,
@@ -140,7 +140,7 @@ def peppermill_deal(
         year_built=assumed(VERIFIED["year_built"])
         if fresh
         else verified(VERIFIED["year_built"], source=_SRC, as_of=_AS_OF, entered_by="fixture"),
-        property_class=assumed(WORKBOOK["property_class"]),
+        property_class=subjective(WORKBOOK["property_class"]),
         current_occupancy=assumed(WORKBOOK["current_occupancy"]),
         target_stabilized_occupancy=assumed(WORKBOOK["target_stabilized_occupancy"]),
         driving_miles_from_base=assumed(WORKBOOK["driving_miles_from_base"]),

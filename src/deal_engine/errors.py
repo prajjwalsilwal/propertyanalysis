@@ -50,3 +50,14 @@ class AddressMismatchError(DealEngineError):
         )
         self.deal_address = deal_address
         self.snapshot_address = snapshot_address
+
+
+class RingDataMissingError(DealEngineError):
+    """Report cannot render: no ring observations tagged with the subject address."""
+
+    def __init__(self, subject_address: str) -> None:
+        super().__init__(
+            f"no ring observations tagged with subject_address {subject_address!r}; "
+            "refusing to render a report from county/tract or another parcel's rings"
+        )
+        self.subject_address = subject_address

@@ -543,3 +543,34 @@ async def compute_derived(
             metric="emp_sector_hhi_rac",
             reason="missing LODES RAC sector distribution",
         )
+
+    wrote_sub = False
+    for geo_type, geo_code, geo_name in geos:
+        sub = _latest_at(by_code.get("subsidized_units", []), geo_type, geo_code)
+        renter_stock = _latest_at(by_code.get("acs_renter_occupied", []), geo_type, geo_code)
+        if (
+            sub is None
+            or sub.value is None
+            or renter_stock is None
+            or renter_stock.value is None
+            or renter_stock.value <= 0
+        ):
+            continue
+        yield _obs(
+            geo,
+            "pct_renter_stock_subsidized",
+            sub.value / renter_stock.value,
+            renter_stock.period_start,
+            renter_stock.period_end,
+            f"derived:{sub.vintage}",
+            geo_type=geo_type,
+            geo_code=geo_code,
+            geo_name=geo_name,
+        )
+        wrote_sub = True
+    if not wrote_sub:
+        log.info(
+            "derived_gap",
+            metric="pct_renter_stock_subsidized",
+            reason="missing same-geo subsidized_units and acs_renter_occupied",
+        )

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from pathlib import Path
 
 import typer
@@ -37,6 +38,23 @@ def report_cmd(
     write_report(payload, out)
     typer.echo(render_report_text(payload))
     typer.echo(str(out))
+
+
+@app.command("analyze")
+def analyze_cmd(
+    address: str = typer.Argument(..., help="Subject street address"),
+    units: int | None = typer.Option(None, "--units"),
+    year: int | None = typer.Option(None, "--year"),
+    price: str | None = typer.Option(None, "--price"),
+) -> None:
+    from deal_engine.analysis.runner import run_analysis
+    from deal_engine.analysis.store import create_analysis
+
+    rec = create_analysis(address=address, units=units, year_built=year, asking_price=price)
+    rec = asyncio.run(run_analysis(rec.analysis_id))
+    if rec.result and rec.result.get("readout"):
+        typer.echo(rec.result["readout"]["text"])
+    typer.echo(json.dumps({"analysis_id": rec.analysis_id, "status": rec.status.value}))
 
 
 @app.command("doctor")

@@ -27,5 +27,6 @@ async def test_check_live_sulphur(
             for run in summary.runs
         ],
         observations=report["observations"],
+        subject_address=str(report.get("subject_address") or ""),
     )
     assert failures == [], failures
