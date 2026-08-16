@@ -1,4 +1,4 @@
 # ACS dual-path discrepancies
 
-Dual-path comparison did not run: `CENSUS_API_KEY` is absent.
-Stored observations come from the www2 ACS summary files (no-key fallback).
+Census API and www2 summary files agree within 1% for all compared ACS variables.
+www2 remains the stored path (no-key fallback).

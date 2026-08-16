@@ -79,6 +79,23 @@ def result_view(deal: Deal, result: UnderwriteResult) -> dict[str, Any]:
             "current_occupancy": field_view(deal.current_occupancy),
             "year_built": field_view(deal.year_built),
             "property_class": field_view(deal.property_class),
+            "insurance_quote": {
+                "carrier": deal.insurance_quote.carrier,
+                "premium": None if deal.insurance_quote.premium is None else str(deal.insurance_quote.premium),
+                "per_unit": None if deal.insurance_quote.per_unit is None else str(deal.insurance_quote.per_unit),
+                "named_storm_deductible_pct": (
+                    None
+                    if deal.insurance_quote.named_storm_deductible_pct is None
+                    else str(deal.insurance_quote.named_storm_deductible_pct)
+                ),
+                "rcv": None if deal.insurance_quote.rcv is None else str(deal.insurance_quote.rcv),
+                "effective_date": (
+                    None
+                    if deal.insurance_quote.effective_date is None
+                    else deal.insurance_quote.effective_date.isoformat()
+                ),
+                "quote_status": deal.insurance_quote.quote_status.value,
+            },
         },
     }
 

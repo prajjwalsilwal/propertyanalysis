@@ -58,6 +58,54 @@ class FemaNriAdapter:
             unit="index",
             description="National Risk Index expected annual loss score for the county.",
         ),
+        MetricDef(
+            code="nri_hurricane_risk_index",
+            name="NRI hurricane risk index",
+            unit="index",
+            description="National Risk Index hurricane risk index.",
+        ),
+        MetricDef(
+            code="nri_hurricane_eal",
+            name="NRI hurricane expected annual loss",
+            unit="usd",
+            description="National Risk Index hurricane expected annual loss dollars.",
+        ),
+        MetricDef(
+            code="nri_strong_wind_risk_index",
+            name="NRI strong wind risk index",
+            unit="index",
+            description="National Risk Index strong wind risk index.",
+        ),
+        MetricDef(
+            code="nri_strong_wind_eal",
+            name="NRI strong wind expected annual loss",
+            unit="usd",
+            description="National Risk Index strong wind expected annual loss dollars.",
+        ),
+        MetricDef(
+            code="nri_coastal_flood_risk_index",
+            name="NRI coastal flood risk index",
+            unit="index",
+            description="National Risk Index coastal flooding risk index.",
+        ),
+        MetricDef(
+            code="nri_coastal_flood_eal",
+            name="NRI coastal flood expected annual loss",
+            unit="usd",
+            description="National Risk Index coastal flooding expected annual loss dollars.",
+        ),
+        MetricDef(
+            code="nri_riverine_flood_risk_index",
+            name="NRI riverine flood risk index",
+            unit="index",
+            description="National Risk Index riverine flooding risk index.",
+        ),
+        MetricDef(
+            code="nri_riverine_flood_eal",
+            name="NRI riverine flood expected annual loss",
+            unit="usd",
+            description="National Risk Index riverine flooding expected annual loss dollars.",
+        ),
     )
 
     def __init__(self, client: httpx.AsyncClient) -> None:
@@ -67,7 +115,11 @@ class FemaNriAdapter:
         query = urlencode(
             {
                 "where": f"STCOFIPS='{county_fips}'",
-                "outFields": "STCOFIPS,RISK_SCORE,RISK_RATNG,EAL_SCORE",
+                "outFields": (
+                    "STCOFIPS,RISK_SCORE,RISK_RATNG,EAL_SCORE,"
+                    "HRCN_RISKS,HRCN_EALT,SWND_RISKS,SWND_EALT,"
+                    "CFLD_RISKS,CFLD_EALT,IFLD_RISKS,IFLD_EALT"
+                ),
                 "returnGeometry": "false",
                 "f": "json",
             }
@@ -86,10 +138,15 @@ class FemaNriAdapter:
         _ = since
         url = self._url(geo.county)
         response = await request_with_retry(self._client, "GET", url)
-        if response.status_code != 200:
-            raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {url}")
         try:
-            payload = _NriPayload.model_validate(response.json())
+            body = response.json()
+        except ValueError as exc:
+            raise AdapterBlockedError(self.code, f"non-JSON NRI response HTTP {response.status_code} {url}") from exc
+        arcgis_error = body.get("error") if isinstance(body, dict) else None
+        if response.status_code != 200 or arcgis_error:
+            raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {url} {arcgis_error}")
+        try:
+            payload = _NriPayload.model_validate(body)
         except ValidationError as exc:
             raise UnexpectedPayloadError(str(exc)) from exc
         if not payload.features:
@@ -137,6 +194,41 @@ class FemaNriAdapter:
             vintage="nri",
             retrieval_url=url,
         )
+        perils = (
+            ("HRCN_RISKS", "HRCN_EALT", "nri_hurricane_risk_index", "nri_hurricane_eal"),
+            ("SWND_RISKS", "SWND_EALT", "nri_strong_wind_risk_index", "nri_strong_wind_eal"),
+            ("CFLD_RISKS", "CFLD_EALT", "nri_coastal_flood_risk_index", "nri_coastal_flood_eal"),
+            ("IFLD_RISKS", "IFLD_EALT", "nri_riverine_flood_risk_index", "nri_riverine_flood_eal"),
+        )
+        for index_field, eal_field, index_metric, eal_metric in perils:
+            index_val = _decimal_or_none(attrs.get(index_field))
+            eal_val = _decimal_or_none(attrs.get(eal_field))
+            if index_val is None and eal_val is None:
+                continue
+            if index_val is not None:
+                yield Observation(
+                    geo_type="county",
+                    geo_code=geo.county,
+                    geo_name=geo.names.get("county"),
+                    metric_code=index_metric,
+                    period_start=today,
+                    period_end=today,
+                    value=index_val,
+                    vintage="nri",
+                    retrieval_url=url,
+                )
+            if eal_val is not None:
+                yield Observation(
+                    geo_type="county",
+                    geo_code=geo.county,
+                    geo_name=geo.names.get("county"),
+                    metric_code=eal_metric,
+                    period_start=today,
+                    period_end=today,
+                    value=eal_val,
+                    vintage="nri",
+                    retrieval_url=url,
+                )
 
 
 def _decimal_or_none(raw: object) -> Decimal | None:

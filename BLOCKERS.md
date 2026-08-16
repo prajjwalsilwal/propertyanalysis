@@ -19,7 +19,8 @@ Copy `.env.example` to `.env` and fill keys. LIHTC, BPS, NRI, LODES, IRS, LAUS, 
 | Item | Status | Why |
 |---|---|---|
 | `planetary_computer` / VIIRS | `BLOCKED_EXTERNAL` | Planetary Computer STAC has no nighttime-lights collection. Do not substitute. Later: NASA Black Marble via LAADS DAAC + Earthdata login. Lowest value; not built. |
-| `hud_usps_vacancy` | `BLOCKED_EXTERNAL` | Separate HUD USER product. Not estimated from ACS. |
+| `hud_usps_vacancy` | `BLOCKED_EXTERNAL` when `HUD_USER_TOKEN` is missing or the USPS dataset returns non-200. Not estimated from ACS. Signup: https://www.huduser.gov/hudapi/public/register |
+| `bea_regional` | `BLOCKED_EXTERNAL` when `BEA_API_KEY` is missing. Real CAINC1 fetch when the key is set. Signup: https://apps.bea.gov/api/signup/ |
 | `hud_picture_subsidized` | may be `BLOCKED_EXTERNAL` | Public tract zip URLs 404 until HUD USER publishes a stable 2024 AK-MN/MO-WY zip; adapter does not fabricate. |
 
 ## Docker

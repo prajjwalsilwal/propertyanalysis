@@ -35,6 +35,9 @@ def _verified_deal(opex_scale: Decimal = Decimal("1"), exit_cap: Decimal | None 
     cap = deal.exit_cap if exit_cap is None else verified(exit_cap, source=_SRC, as_of=_AS_OF, entered_by="t")
     return deal.model_copy(
         update={
+            "purchase_price": verified(
+                deal.purchase_price.value, source="PSA executed 2026-08-01", as_of=_AS_OF, entered_by="t"
+            ),
             "current_egi": verified(deal.current_egi.value, source=_SRC, as_of=_AS_OF, entered_by="t"),
             "current_occupancy": verified(
                 deal.current_occupancy.value, source=_SRC, as_of=_AS_OF, entered_by="t"

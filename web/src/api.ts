@@ -124,6 +124,48 @@ export const api = {
     }>("/v1/analyses"),
   analysisDiff: (a: string, b: string) =>
     getJson<{ readout_changed: boolean; text_a: string; text_b: string }>(`/v1/analyses/${a}/diff/${b}`),
+  putParcelFacts: async (
+    id: string,
+    facts: {
+      field_code: string;
+      value: string;
+      source_url: string;
+      source_name: string;
+      retrieved_date: string;
+      entered_by: string;
+    }[],
+  ) => {
+    const res = await fetch(`/v1/analyses/${id}/parcel-facts`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ facts }),
+    });
+    if (!res.ok) throw new Error(`parcel-facts ${res.status}`);
+    return res.json() as Promise<{ facts: typeof facts; memo: MemoView; result: AnalysisResult }>;
+  },
+  postComp: async (
+    id: string,
+    body: {
+      address: string;
+      sale_date: string;
+      sale_price: string;
+      units: number;
+      year_built?: number;
+      noi?: string;
+      source_url: string;
+      source_name: string;
+      retrieved_date: string;
+      entered_by: string;
+    },
+  ) => {
+    const res = await fetch(`/v1/analyses/${id}/comps`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`comps ${res.status}`);
+    return res.json() as Promise<{ comps: unknown[]; memo: MemoView; result: AnalysisResult }>;
+  },
 };
 
 export type AnalysisEvent = {

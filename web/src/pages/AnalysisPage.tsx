@@ -2,10 +2,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
-  Bar,
-  BarChart,
   CartesianGrid,
   Legend,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -80,6 +80,112 @@ function FindingCard({
   );
 }
 
+function ParcelPanel({
+  analysisId,
+  onSaved,
+}: {
+  analysisId: string;
+  onSaved: () => void;
+}) {
+  const [assessed, setAssessed] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [sourceName, setSourceName] = useState("");
+  const [retrievedDate, setRetrievedDate] = useState("2026-08-15");
+  const [enteredBy, setEnteredBy] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: () =>
+      api.putParcelFacts(analysisId, [
+        {
+          field_code: "assessed_value_total",
+          value: assessed,
+          source_url: sourceUrl,
+          source_name: sourceName,
+          retrieved_date: retrievedDate,
+          entered_by: enteredBy,
+        },
+      ]),
+    onSuccess: () => {
+      setError(null);
+      onSaved();
+    },
+    onError: (err: Error) => setError(err.message),
+  });
+  return (
+    <section className="rounded-xl border border-zinc-200 bg-white p-5" data-testid="parcel-panel">
+      <h2 className="text-lg font-semibold tracking-tight">Verified from public record</h2>
+      <p className="mt-1 text-sm text-zinc-600">
+        An asking price is not a verified purchase price. Assessed value and comps save only with a URL, source name,
+        date, and who entered them.
+      </p>
+      <form
+        className="mt-4 grid gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+      >
+        <label className="text-sm font-medium">
+          Assessed value (total)
+          <input
+            data-testid="parcel-assessed"
+            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+            value={assessed}
+            onChange={(e) => setAssessed(e.target.value)}
+          />
+        </label>
+        <label className="text-sm font-medium">
+          Source URL
+          <input
+            data-testid="parcel-source-url"
+            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+            value={sourceUrl}
+            onChange={(e) => setSourceUrl(e.target.value)}
+          />
+        </label>
+        <label className="text-sm font-medium">
+          Source name
+          <input
+            data-testid="parcel-source-name"
+            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+            value={sourceName}
+            onChange={(e) => setSourceName(e.target.value)}
+          />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="text-sm font-medium">
+            Retrieved date
+            <input
+              data-testid="parcel-retrieved-date"
+              type="date"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+              value={retrievedDate}
+              onChange={(e) => setRetrievedDate(e.target.value)}
+            />
+          </label>
+          <label className="text-sm font-medium">
+            Entered by
+            <input
+              data-testid="parcel-entered-by"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+              value={enteredBy}
+              onChange={(e) => setEnteredBy(e.target.value)}
+            />
+          </label>
+        </div>
+        {error ? <p className="text-sm text-red-700">{error}</p> : null}
+        <button
+          data-testid="parcel-save"
+          type="submit"
+          className="w-fit rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white"
+        >
+          {save.isPending ? "Saving…" : "Save parcel fact"}
+        </button>
+      </form>
+    </section>
+  );
+}
+
 function formatCell(metric: string, raw: string): string {
   const n = Number(raw);
   if (Number.isNaN(n)) return raw;
@@ -91,6 +197,43 @@ function formatCell(metric: string, raw: string): string {
     return `${pct.toFixed(0)}%`;
   }
   return n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+function Sparkline({ values, label }: { values: number[]; label: string }) {
+  if (values.length < 2) return null;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const width = 80;
+  const height = 24;
+  const points = values
+    .map((value, index) => {
+      const x = (index / (values.length - 1)) * width;
+      const y = height - ((value - min) / (max - min || 1)) * height;
+      return `${x},${y}`;
+    })
+    .join(" ");
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <span>{label}</span>
+      <svg width={width} height={height} data-testid="sparkline" className="text-zinc-800">
+        <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    </div>
+  );
+}
+
+function pickObs(
+  observations: AnalysisResult["observations"],
+  metric: string,
+  geo: (typeof SNAPSHOT_GEOS)[number],
+) {
+  if (geo === "1mi" || geo === "3mi" || geo === "5mi") {
+    return observations.find((o) => o.metric_code === metric && o.geo_type === "ring" && o.geo_code === geo);
+  }
+  if (geo === "tract") {
+    return observations.find((o) => o.metric_code === metric && o.geo_type === "tract");
+  }
+  return observations.find((o) => o.metric_code === metric && o.geo_type === "county");
 }
 
 function snapshotHasValue(row: MemoView["snapshot"][number]): boolean {
@@ -180,20 +323,37 @@ export default function AnalysisPage() {
   const visibleRows = memo?.snapshot.filter(snapshotHasValue) ?? [];
 
   const series = useMemo(() => {
-    const rent = observations.find((o) => o.metric_code === "acs_median_gross_rent" && o.geo_type === "ring");
-    const afford = observations.find(
-      (o) => o.metric_code === "affordable_rent_30pct_renter_median" && o.geo_type === "ring",
-    );
-    const fmr = observations.find((o) => o.metric_code === "hud_fmr_2br" || o.metric_code === "fmr_2br");
-    const lihtc = observations.find((o) => o.metric_code === "lihtc_max_rent_2br_60");
-    const chart = [
-      { name: "Typical rent", v: rent ? Number(rent.value) : null },
-      { name: "What renters can pay", v: afford ? Number(afford.value) : null },
-      { name: "HUD fair-market rent", v: fmr ? Number(fmr.value) : null },
-      { name: "Tax-credit cap", v: lihtc ? Number(lihtc.value) : null },
-    ].filter((row) => row.v != null && !Number.isNaN(row.v));
-    return chart;
+    return SNAPSHOT_GEOS.map((geo) => {
+      const rent = pickObs(observations, "acs_median_gross_rent", geo);
+      const income = pickObs(observations, "acs_median_hh_income_renter", geo);
+      const affordObs = pickObs(observations, "affordable_rent_30pct_renter_median", geo);
+      const fmr = pickObs(observations, "hud_fmr_2br", geo) ?? pickObs(observations, "fmr_2br", geo);
+      const lihtc = pickObs(observations, "lihtc_max_rent_2br_60", geo);
+      const incomeN = income?.value != null ? Number(income.value) : null;
+      const afford =
+        affordObs?.value != null
+          ? Number(affordObs.value)
+          : incomeN != null && !Number.isNaN(incomeN)
+            ? (incomeN / 12) * 0.3
+            : null;
+      return {
+        name: GEO_LABELS[geo],
+        typical: rent?.value != null ? Number(rent.value) : null,
+        afford,
+        fmr: fmr?.value != null ? Number(fmr.value) : null,
+        lihtc: lihtc?.value != null ? Number(lihtc.value) : null,
+      };
+    }).filter((row) => [row.typical, row.afford, row.fmr, row.lihtc].some((v) => v != null && !Number.isNaN(v)));
   }, [observations]);
+
+  const pepSpark = observations
+    .filter((o) => o.metric_code === "pep_population" && o.geo_type === "county")
+    .map((o) => Number(o.value))
+    .filter((n) => !Number.isNaN(n));
+  const bpsSpark = observations
+    .filter((o) => o.metric_code === "bps_mf_units" && o.geo_type === "county")
+    .map((o) => Number(o.value))
+    .filter((n) => !Number.isNaN(n));
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
@@ -308,6 +468,21 @@ export default function AnalysisPage() {
             </ol>
           </section>
 
+          {analysisId ? (
+            <ParcelPanel analysisId={analysisId} onSaved={() => void analysis.refetch()} />
+          ) : null}
+
+          {(() => {
+            const ratio = observations.find((o) => o.metric_code === "price_to_assessed_ratio");
+            if (!ratio?.value) return null;
+            const title = `${ratio.source_code} ${ratio.retrieved_at} ${ratio.retrieval_url}`;
+            return (
+              <p className="text-sm" data-testid="price-to-assessed-ratio" title={title}>
+                Ask / assessed = {ratio.value}
+              </p>
+            );
+          })()}
+
           {memo.worth_checking.length ? (
             <section className="print-findings">
               <h2 className="text-lg font-semibold tracking-tight">Worth checking — not a no</h2>
@@ -340,16 +515,25 @@ export default function AnalysisPage() {
               <h2 className="text-lg font-semibold tracking-tight">Rent nearby</h2>
               <div className="mt-3 h-56 rounded-xl border border-zinc-200 bg-white p-3">
                 <ResponsiveContainer>
-                  <BarChart data={series}>
+                  <LineChart data={series}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} />
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="v" name="Dollars per month" fill="#18181b" />
-                  </BarChart>
+                    <Line type="monotone" dataKey="typical" name="Typical rent" stroke="#18181b" dot connectNulls />
+                    <Line type="monotone" dataKey="afford" name="30% of income" stroke="#71717a" dot connectNulls />
+                    <Line type="monotone" dataKey="fmr" name="HUD fair-market rent" stroke="#3f3f46" dot connectNulls />
+                    <Line type="monotone" dataKey="lihtc" name="Tax-credit cap" stroke="#a1a1aa" dot connectNulls />
+                  </LineChart>
                 </ResponsiveContainer>
               </div>
+              {pepSpark.length > 1 || bpsSpark.length > 1 ? (
+                <div className="mt-3 flex flex-wrap gap-4">
+                  <Sparkline values={pepSpark} label="Parish population" />
+                  <Sparkline values={bpsSpark} label="Multifamily permits" />
+                </div>
+              ) : null}
             </section>
           ) : null}
 

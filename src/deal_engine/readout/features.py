@@ -59,6 +59,12 @@ class FeatureBag:
     def county_get(self, metric: str) -> Decimal | None:
         return self.get(metric, "county", self.county)
 
+    def parcel_get(self, metric: str) -> Decimal | None:
+        return self.get(metric, "parcel", "subject")
+
+    def parcel_text(self, metric: str) -> str | None:
+        return self.text(metric, "parcel", "subject")
+
     def text(self, metric: str, geo_type: str, geo_code: str) -> str | None:
         row = self._index.get((metric, geo_type, geo_code))
         if row is None:

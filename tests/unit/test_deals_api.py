@@ -32,7 +32,7 @@ def test_peppermill_json_names_blocking_inputs() -> None:
     assert body["max_supportable_price"] is None
     assert "current_egi" in body["blocking_unverified"]
     assert "opex_line_items" in body["blocking_unverified"]
-    assert body["inputs"]["purchase_price"]["status"] == "VERIFIED"
+    assert body["inputs"]["purchase_price"]["status"] == "ASSUMED"
     assert body["inputs"]["current_egi"]["status"] == "ASSUMED"
 
 

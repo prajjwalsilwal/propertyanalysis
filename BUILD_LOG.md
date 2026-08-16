@@ -123,6 +123,15 @@ INV-7 baseline 13 files / 207 asserts. Golden tolerances unchanged.
 
 **Outcome:** unit severity tests pass; Playwright asserts distinct `finding-CRITICAL/HIGH/MEDIUM/INFO` treatments and snapshot `.num` has no `text-red`/`text-amber`.
 
+## 2026-08-15 — Parts 1–7: parcel facts, credentials, risk, basis, pipeline, research, charts
+
+**Cause:** the ask was treated as a verified price; parcel and insurance were “no API”; BEA/USPS stayed stubbed with keys present; NRI was composite-only; QCT/DDA/OZ/SAFMR/LHC were missing; the rent chart was a single series.
+
+**Change:** five-field manual `parcel_facts`/`comp_sales` with 422 on missing provenance; ask is ASSUMED. Real BEA CAINC1 and HUD USPS fetch when keys exist. NRI per-peril from live fields (`HRCN_*`, `SWND_*`, `CFLD_*`, inland `IFLD_*`). OpenFEMA NFIP, `InsuranceQuote`, QCT/DDA/OZ, ZIP-only SAFMR, LHC pipeline. Parcel research doc only — no adapter. Four-line affordability chart, PEP/BPS sparklines, print CSS. HUD FMR/IL fall back to the public workbook when the USER API returns non-200.
+
+**Outcome:** `uv run python scripts/check.py` green, including Playwright parcel provenance, Monroe replicate, and check-live at Beglis 70665.
+
+
 
 
 

@@ -14,7 +14,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from deal_engine.analysis.store import create_analysis, get_analysis, list_analyses
+from deal_engine.analysis.parcel import CompSaleIn, ParcelFactsBody, comp_as_dict, fact_as_dict
+from deal_engine.analysis.store import create_analysis, get_analysis, list_analyses, put_analysis
 from deal_engine.analysis.types import AnalysisStatus
 from deal_engine.api.store import get_deal, list_deal_ids, patch_purchase_price
 from deal_engine.db.engine import apply_schema, make_engine
@@ -80,6 +81,8 @@ def _analysis_summary(rec: Any) -> dict[str, Any]:
         "error": rec.error,
         "result": rec.result,
         "events": rec.events,
+        "parcel_facts": rec.parcel_facts,
+        "comps": rec.comps,
     }
 
 
@@ -119,6 +122,40 @@ def analysis_get(analysis_id: str) -> dict[str, Any]:
     if rec is None:
         raise HTTPException(status_code=404, detail="analysis not found")
     return _analysis_summary(rec)
+
+
+@app.put("/v1/analyses/{analysis_id}/parcel-facts")
+def analysis_put_parcel_facts(analysis_id: str, body: ParcelFactsBody) -> dict[str, Any]:
+    rec = get_analysis(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    rec.parcel_facts = [fact_as_dict(item) for item in body.facts]
+    from deal_engine.analysis.runner import refresh_readout
+
+    rec = refresh_readout(put_analysis(rec))
+    return {
+        "analysis_id": rec.analysis_id,
+        "facts": rec.parcel_facts,
+        "memo": None if rec.result is None else rec.result.get("memo"),
+        "result": rec.result,
+    }
+
+
+@app.post("/v1/analyses/{analysis_id}/comps")
+def analysis_post_comp(analysis_id: str, body: CompSaleIn) -> dict[str, Any]:
+    rec = get_analysis(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    rec.comps = [*rec.comps, comp_as_dict(body)]
+    from deal_engine.analysis.runner import refresh_readout
+
+    rec = refresh_readout(put_analysis(rec))
+    return {
+        "analysis_id": rec.analysis_id,
+        "comps": rec.comps,
+        "memo": None if rec.result is None else rec.result.get("memo"),
+        "result": rec.result,
+    }
 
 
 @app.get("/v1/analyses/{analysis_id}/events")

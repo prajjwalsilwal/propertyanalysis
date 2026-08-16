@@ -220,10 +220,26 @@ Format: choice, rejected alternative, reason.
 
 ## NRI missing peril is BLOCKED_EXTERNAL, not zero
 
-**Choice:** hurricane / strong wind / coastal flood / riverine flood index + EAL are mapped from NRI fields (`HRCN_*`, `SWND_*`, `CFLD_*`, `RFLD_*`). An absent field is `BLOCKED_EXTERNAL` for that peril.
+**Choice:** hurricane / strong wind / coastal flood / riverine flood index + EAL are mapped from the live NRI county FeatureServer: `HRCN_*`, `SWND_*`, `CFLD_*`, and inland flood `IFLD_*` (there is no `RFLD_*` field). An absent field is skipped for that peril (not emitted as 0). An ArcGIS `error` object in a 200 body is `BLOCKED_EXTERNAL`, not FAILED.
 
 **Rejected:** emitting 0 when the FeatureServer omits a column.
 
 **Why:** zero would look like no hazard.
+
+## BEA and HUD USPS fetch when keys exist
+
+**Choice:** `bea_regional` fetches CAINC1 county personal income when `BEA_API_KEY` is set. `hud_usps_vacancy` fetches the HUD USER USPS dataset when `HUD_USER_TOKEN` is set. Missing keys or a non-200 stay `BLOCKED_EXTERNAL`. USPS is never filled from ACS.
+
+**Rejected:** documenting the signup URL and leaving `fetch` as a stub once the key is present.
+
+**Why:** Part 2 is an unblock, not a documentation pass.
+
+## HUD FMR/IL workbook fallback when the USER API returns non-200
+
+**Choice:** a present `HUD_USER_TOKEN` does not disable the public FY workbooks. API 400/401 on the smoke probe or county fetch falls through to the xlsx path. Golden FMR and MTSP values come from those workbooks.
+
+**Rejected:** treating a USER API 400 as a hard block while the FY workbook is reachable.
+
+**Why:** the token is for USPS and other USER datasets; FMR/IL already have a no-token publication.
 
 

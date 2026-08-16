@@ -12,12 +12,20 @@ from deal_engine.adapters.census_geocoder import CensusGeocoderAdapter
 from deal_engine.adapters.census_pep import CensusPEPAdapter
 from deal_engine.adapters.epa_echo import EpaEchoAdapter
 from deal_engine.adapters.fema_nfhl import FemaNfhlAdapter
+from deal_engine.adapters.fema_nfip import FemaNfipAdapter
 from deal_engine.adapters.fema_nri import FemaNriAdapter
 from deal_engine.adapters.hud import HudFmrAdapter, HudIlAdapter
+from deal_engine.adapters.hud_basis import (
+    HudDdaAdapter,
+    HudQctAdapter,
+    HudSafmrAdapter,
+    TreasuryOzAdapter,
+)
 from deal_engine.adapters.hud_lihtc import HudLihtcAdapter
 from deal_engine.adapters.hud_picture import HudPictureSubsidizedAdapter
 from deal_engine.adapters.irs_migration import IrsMigrationAdapter
 from deal_engine.adapters.lehd_lodes import LehdLodesAdapter
+from deal_engine.adapters.lhc_pipeline import LhcPipelineAdapter
 from deal_engine.adapters.pending import BeaRegionalAdapter, HudUspsVacancyAdapter
 from deal_engine.adapters.planetary_computer import PlanetaryComputerAdapter
 from deal_engine.adapters.protocol import Adapter
@@ -47,6 +55,12 @@ def create_adapters(
         HudPictureSubsidizedAdapter(client, cfg.hud_user_token),
         FemaNfhlAdapter(client),
         FemaNriAdapter(client),
+        FemaNfipAdapter(client),
+        HudQctAdapter(client),
+        HudDdaAdapter(client),
+        TreasuryOzAdapter(client),
+        HudSafmrAdapter(client),
+        LhcPipelineAdapter(client),
         EpaEchoAdapter(client),
         UsgsElevationAdapter(client),
         LehdLodesAdapter(client),

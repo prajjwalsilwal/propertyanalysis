@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: deal
       POSTGRES_DB: deal_engine
     ports:
-      - "5432:5432"
+      - "55432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U deal -d deal_engine"]
       interval: 5s

@@ -29,6 +29,8 @@ class AnalysisRecord(BaseModel):
     events: list[dict[str, Any]] = Field(default_factory=list)
     result: dict[str, Any] | None = None
     error: str | None = None
+    parcel_facts: list[dict[str, Any]] = Field(default_factory=list)
+    comps: list[dict[str, Any]] = Field(default_factory=list)
 
 
 def now_iso() -> str:

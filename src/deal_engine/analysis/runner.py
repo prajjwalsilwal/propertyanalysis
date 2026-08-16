@@ -7,6 +7,11 @@ from decimal import Decimal
 from typing import Any
 
 from deal_engine.analysis.labels import adapter_label
+from deal_engine.analysis.parcel import (
+    derived_parcel_observations,
+    lura_recorded_value,
+    parcel_observations,
+)
 from deal_engine.analysis.store import emit, get_analysis, put_analysis
 from deal_engine.analysis.types import AnalysisRecord, AnalysisStatus
 from deal_engine.errors import RingDataMissingError
@@ -101,6 +106,7 @@ async def _run_live(rec: AnalysisRecord, *, engine: Any | None = None, client: A
 
     emit(rec, "READOUT", "Writing the report", "RUNNING")
     bag = _bag_from_report(report, rec.address)
+    bag = _merge_parcel(bag, rec)
     asking = Decimal(rec.asking_price) if rec.asking_price else None
     readout = render_readout(
         bag,
@@ -154,7 +160,7 @@ async def _run_live(rec: AnalysisRecord, *, engine: Any | None = None, client: A
             ],
             mode=None if underwrite_view is None else str(underwrite_view.get("mode")),
             insurance_absent=_insurance_absent(underwrite_view),
-            lura_recorded=None,
+            lura_recorded=lura_recorded_value(rec.parcel_facts),
             purchase_verified=False,
         ),
     }
@@ -182,9 +188,7 @@ def _deal_from_inputs(rec: AnalysisRecord) -> Any:
     if rec.year_built is not None:
         updates["year_built"] = verified(rec.year_built, source=src, as_of=as_of, entered_by="analyst")
     if rec.asking_price is not None:
-        updates["purchase_price"] = verified(
-            Decimal(rec.asking_price), source=src, as_of=as_of, entered_by="analyst"
-        )
+        updates["purchase_price"] = assumed(Decimal(rec.asking_price))
     return deal.model_copy(update=updates)
 
 
@@ -338,11 +342,84 @@ def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
                 "source_code": "fema_nfhl",
                 "subject_address": rec.address,
             },
+            {
+                "metric_code": "hud_fmr_2br",
+                "geo_type": "county",
+                "geo_code": "22019",
+                "value": "1096",
+                "moe": None,
+                "vintage": "fy2026",
+                "retrieved_at": "2026-08-15T00:00:00+00:00",
+                "retrieval_url": "https://www.huduser.gov/portal/datasets/fmr.html",
+                "source_code": "hud_fmr",
+                "subject_address": rec.address,
+            },
+            {
+                "metric_code": "lihtc_max_rent_2br_60",
+                "geo_type": "county",
+                "geo_code": "22019",
+                "value": "980",
+                "moe": None,
+                "vintage": "fy2026",
+                "retrieved_at": "2026-08-15T00:00:00+00:00",
+                "retrieval_url": "https://www.huduser.gov/portal/datasets/il.html",
+                "source_code": "hud_il",
+                "subject_address": rec.address,
+            },
+            {
+                "metric_code": "pep_population",
+                "geo_type": "county",
+                "geo_code": "22019",
+                "value": "210000",
+                "moe": None,
+                "vintage": "2022",
+                "retrieved_at": "2026-08-15T00:00:00+00:00",
+                "retrieval_url": "https://api.census.gov/data/2022/pep/population",
+                "source_code": "census_pep",
+                "subject_address": rec.address,
+            },
+            {
+                "metric_code": "pep_population",
+                "geo_type": "county",
+                "geo_code": "22019",
+                "value": "211500",
+                "moe": None,
+                "vintage": "2023",
+                "retrieved_at": "2026-08-15T00:00:00+00:00",
+                "retrieval_url": "https://api.census.gov/data/2023/pep/population",
+                "source_code": "census_pep",
+                "subject_address": rec.address,
+            },
+            {
+                "metric_code": "bps_mf_units",
+                "geo_type": "county",
+                "geo_code": "22019",
+                "value": "120",
+                "moe": None,
+                "vintage": "2022",
+                "retrieved_at": "2026-08-15T00:00:00+00:00",
+                "retrieval_url": "https://www2.census.gov/econ/bps/",
+                "source_code": "census_bps",
+                "subject_address": rec.address,
+            },
+            {
+                "metric_code": "bps_mf_units",
+                "geo_type": "county",
+                "geo_code": "22019",
+                "value": "90",
+                "moe": None,
+                "vintage": "2023",
+                "retrieved_at": "2026-08-15T00:00:00+00:00",
+                "retrieval_url": "https://www2.census.gov/econ/bps/",
+                "source_code": "census_bps",
+                "subject_address": rec.address,
+            },
         ],
         subject_address=rec.address,
         tract="22019003300",
         county="22019",
     )
+    bag = _merge_parcel(bag, rec)
     asking = Decimal(rec.asking_price) if rec.asking_price else None
     readout = render_readout(
         bag,
@@ -368,13 +445,13 @@ def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
             "mode": "INDICATIVE_ONLY",
             "max_supportable_price": None,
             "blocking_unverified": blocking,
-            "recommendation": "WATCH (MIXED — 4 of 14 inputs verified)",
+            "recommendation": "WATCH (MIXED — 3 of 14 inputs verified)",
             "inputs": {
                 "purchase_price": {
                     "value": rec.asking_price,
-                    "status": "VERIFIED",
-                    "source": "user",
-                    "as_of": "2026-08-15",
+                    "status": "ASSUMED",
+                    "source": None,
+                    "as_of": None,
                 }
             },
         }
@@ -397,7 +474,7 @@ def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
         },
         "observations": bag.rows,
         "verdict": {
-            "recommendation": "WATCH (MIXED — 4 of 14 inputs verified)",
+            "recommendation": "WATCH (MIXED — 3 of 14 inputs verified)",
             "mode": "INDICATIVE_ONLY" if rec.units else "MARKET_ONLY",
             "max_supportable_price": None,
             "blocking_unverified": blocking if rec.units else ["units", "year_built", "asking_price"],
@@ -414,7 +491,7 @@ def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
             adapter_runs=[{"adapter": "bea_regional", "status": "BLOCKED_EXTERNAL", "error": "BEA_API_KEY missing"}],
             mode="INDICATIVE_ONLY" if rec.units else "MARKET_ONLY",
             insurance_absent=True,
-            lura_recorded=None,
+            lura_recorded=lura_recorded_value(rec.parcel_facts),
             purchase_verified=False,
         ),
     }
@@ -424,3 +501,77 @@ def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
     emit(rec, "COMPLETE", "Analysis complete", "COMPLETE")
     put_analysis(rec)
     return rec
+
+
+def refresh_readout(rec: AnalysisRecord) -> AnalysisRecord:
+    if rec.result is None:
+        put_analysis(rec)
+        return rec
+    asking = Decimal(rec.asking_price) if rec.asking_price else None
+    base = [row for row in rec.result.get("observations") or [] if row.get("source_code") != "parcel_manual"]
+    tract = next((str(row["geo_code"]) for row in base if row.get("geo_type") == "tract"), "unknown")
+    county = next((str(row["geo_code"]) for row in base if row.get("geo_type") == "county"), "22019")
+    bag = FeatureBag(base, subject_address=rec.address, tract=tract, county=county)
+    bag = _merge_parcel(bag, rec)
+    blocking = list((rec.result.get("verdict") or {}).get("blocking_unverified") or [])
+    adapter_runs = list(rec.result.get("adapter_runs") or [])
+    readout = render_readout(
+        bag,
+        deal_units=rec.units,
+        year_built=rec.year_built,
+        asking_price=asking,
+        blocking_unverified=blocking,
+        adapter_runs=adapter_runs,
+    )
+    rec.result["observations"] = bag.rows
+    rec.result["parcel_facts"] = rec.parcel_facts
+    rec.result["comps"] = rec.comps
+    rec.result["readout"] = {
+        "text": readout.text,
+        "sections": readout.sections,
+        "sentences": [
+            {
+                "rule_code": s.rule_code,
+                "section": s.section,
+                "sentence": s.sentence,
+                "severity": s.severity,
+                "metrics": list(s.metrics),
+            }
+            for s in readout.sentences
+        ],
+        "gaps": readout.gaps,
+    }
+    rec.result["memo"] = _memo_payload(
+        bag,
+        readout,
+        asking=asking,
+        blocking=blocking,
+        adapter_runs=adapter_runs,
+        mode=str((rec.result.get("verdict") or {}).get("mode") or ""),
+        insurance_absent=_insurance_absent(rec.result.get("underwrite")),
+        lura_recorded=lura_recorded_value(rec.parcel_facts),
+        purchase_verified=False,
+    )
+    _sync_verdict_findings(rec.result)
+    put_analysis(rec)
+    return rec
+
+
+def _merge_parcel(bag: FeatureBag, rec: AnalysisRecord) -> FeatureBag:
+    asking = Decimal(rec.asking_price) if rec.asking_price else None
+    extra = parcel_observations(rec.parcel_facts, subject_address=rec.address)
+    extra.extend(
+        derived_parcel_observations(
+            rec.parcel_facts,
+            rec.comps,
+            asking_price=asking,
+            units=rec.units,
+            subject_address=rec.address,
+        )
+    )
+    if not extra:
+        return bag
+    bag.rows = [row for row in bag.rows if row.get("source_code") != "parcel_manual"]
+    bag.rows.extend(extra)
+    bag.reindex()
+    return bag

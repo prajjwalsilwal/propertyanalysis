@@ -69,34 +69,36 @@ class HudFmrAdapter:
         return f"{HUD_FMR}/{county_fips}"
 
     async def smoke_test(self) -> SmokeResult:
-        if not self._token:
+        if self._token:
+            url = self._url("11001")
             try:
-                response = await request_with_retry(self._client, "GET", HUD_FMR_XLSX_URL)
+                response = await request_with_retry(self._client, "GET", url, headers=self._headers())
             except httpx.HTTPError as exc:
                 return SmokeResult(ok=False, status="FAILED", detail=str(exc))
-            if response.status_code != 200:
-                return SmokeResult(
-                    ok=False,
-                    status="BLOCKED_EXTERNAL",
-                    detail=f"HTTP {response.status_code} {HUD_FMR_XLSX_URL}",
-                    http_status=response.status_code,
-                )
-            return SmokeResult(ok=True, status="SUCCESS", detail="HUD FMR public workbook reachable", http_status=200)
-        url = self._url("11001")
+            if response.status_code == 200:
+                return SmokeResult(ok=True, status="SUCCESS", detail="HUD FMR reachable", http_status=200)
         try:
-            response = await request_with_retry(self._client, "GET", url, headers=self._headers())
+            response = await request_with_retry(self._client, "GET", HUD_FMR_XLSX_URL)
         except httpx.HTTPError as exc:
             return SmokeResult(ok=False, status="FAILED", detail=str(exc))
         if response.status_code != 200:
-            return SmokeResult(ok=False, status="BLOCKED_EXTERNAL", detail=f"HTTP {response.status_code} {url}", http_status=response.status_code)
-        return SmokeResult(ok=True, status="SUCCESS", detail="HUD FMR reachable", http_status=200)
+            return SmokeResult(
+                ok=False,
+                status="BLOCKED_EXTERNAL",
+                detail=f"HTTP {response.status_code} {HUD_FMR_XLSX_URL}",
+                http_status=response.status_code,
+            )
+        return SmokeResult(ok=True, status="SUCCESS", detail="HUD FMR public workbook reachable", http_status=200)
 
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:
         _ = since
         if self._token:
-            async for obs in self._fetch_api(geo):
-                yield obs
-            return
+            try:
+                async for obs in self._fetch_api(geo):
+                    yield obs
+                return
+            except AdapterBlockedError:
+                pass
         async for obs in self._fetch_xlsx(geo):
             yield obs
 
@@ -240,21 +242,15 @@ class HudIlAdapter:
         mtsp = await self._smoke_url(HUD_MTSP_INCAVG_XLSX_URL, "HUD MTSP workbook reachable")
         if not mtsp.ok:
             return mtsp
-        if not self._token:
-            return await self._smoke_url(HUD_IL_XLSX_URL, "HUD IL public workbook reachable")
-        url = self._url("11001")
-        try:
-            response = await request_with_retry(self._client, "GET", url, headers=self._headers())
-        except httpx.HTTPError as exc:
-            return SmokeResult(ok=False, status="FAILED", detail=str(exc))
-        if response.status_code != 200:
-            return SmokeResult(
-                ok=False,
-                status="BLOCKED_EXTERNAL",
-                detail=f"HTTP {response.status_code} {url}",
-                http_status=response.status_code,
-            )
-        return SmokeResult(ok=True, status="SUCCESS", detail="HUD IL reachable", http_status=200)
+        if self._token:
+            url = self._url("11001")
+            try:
+                response = await request_with_retry(self._client, "GET", url, headers=self._headers())
+            except httpx.HTTPError as exc:
+                return SmokeResult(ok=False, status="FAILED", detail=str(exc))
+            if response.status_code == 200:
+                return SmokeResult(ok=True, status="SUCCESS", detail="HUD IL reachable", http_status=200)
+        return await self._smoke_url(HUD_IL_XLSX_URL, "HUD IL public workbook reachable")
 
     async def _smoke_url(self, url: str, ok_detail: str) -> SmokeResult:
         try:
@@ -273,8 +269,12 @@ class HudIlAdapter:
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:
         _ = since
         if self._token:
-            async for obs in self._fetch_api(geo):
-                yield obs
+            try:
+                async for obs in self._fetch_api(geo):
+                    yield obs
+            except AdapterBlockedError:
+                async for obs in self._fetch_xlsx(geo):
+                    yield obs
         else:
             async for obs in self._fetch_xlsx(geo):
                 yield obs

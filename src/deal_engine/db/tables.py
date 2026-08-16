@@ -164,6 +164,50 @@ screen_table = Table(
     schema="deal",
 )
 
+parcel_facts = Table(
+    "parcel_facts",
+    metadata,
+    Column("fact_id", BigInteger, primary_key=True, autoincrement=True),
+    Column("analysis_id", Text, nullable=False),
+    Column("field_code", Text, nullable=False),
+    Column("value", Text, nullable=False),
+    Column("source_url", Text, nullable=False),
+    Column("source_name", Text, nullable=False),
+    Column("retrieved_date", Date, nullable=False),
+    Column("entered_by", Text, nullable=False),
+    UniqueConstraint("analysis_id", "field_code", name="parcel_facts_analysis_field"),
+    CheckConstraint(
+        "value IS NOT NULL AND source_url IS NOT NULL AND source_name IS NOT NULL "
+        "AND retrieved_date IS NOT NULL AND entered_by IS NOT NULL",
+        name="parcel_facts_five_field_provenance",
+    ),
+    schema="deal",
+)
+
+comp_sales = Table(
+    "comp_sales",
+    metadata,
+    Column("comp_id", BigInteger, primary_key=True, autoincrement=True),
+    Column("analysis_id", Text, nullable=False),
+    Column("address", Text, nullable=False),
+    Column("sale_date", Date, nullable=False),
+    Column("sale_price", Numeric, nullable=False),
+    Column("units", Integer, nullable=False),
+    Column("year_built", Integer),
+    Column("price_per_unit", Numeric),
+    Column("noi", Numeric),
+    Column("source_url", Text, nullable=False),
+    Column("source_name", Text, nullable=False),
+    Column("retrieved_date", Date, nullable=False),
+    Column("entered_by", Text, nullable=False),
+    CheckConstraint(
+        "source_url IS NOT NULL AND source_name IS NOT NULL "
+        "AND retrieved_date IS NOT NULL AND entered_by IS NOT NULL",
+        name="comp_sales_five_field_provenance",
+    ),
+    schema="deal",
+)
+
 
 def utcnow() -> datetime:
     return datetime.now(UTC)

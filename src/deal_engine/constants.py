@@ -210,6 +210,15 @@ IRS_OUTFLOW_CSV_URL: str = "https://www.irs.gov/pub/irs-soi/countyoutflow2223.cs
 # store is a false pass.
 CHECK_LIVE_MIN_COMPLETENESS: float = 0.60
 
+# HUD QCT/DDA publication years and Treasury OZ designation window.
+HUD_QCT_FY_YEAR: int = 2025
+HUD_DDA_FY_YEAR: int = 2025
+TREASURY_OZ_START_YEAR: int = 2018
+TREASURY_OZ_END_YEAR: int = 2047
+# OpenFEMA $top cap for a county pull. 10k is below typical claim counts for a parish
+# but keeps the adapter from downloading the national table.
+OPENFEMA_PAGE_SIZE: int = 10_000
+
 # FIPS -> lowercase USPS abbreviation. LODES paths are /{st}/wac/{st}_wac_...
 STATE_FIPS_TO_STUSAB: dict[str, str] = {
     "01": "al",

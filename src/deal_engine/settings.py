@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str = Field(
-        default="postgresql+psycopg://deal:deal@localhost:5432/deal_engine",
+        default="postgresql+psycopg://deal:deal@localhost:55432/deal_engine",
         alias="DATABASE_URL",
     )
     census_api_key: str = Field(default="", alias="CENSUS_API_KEY")

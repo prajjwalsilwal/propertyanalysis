@@ -149,6 +149,14 @@ def ingest_http_mock() -> Iterator[respx.MockRouter]:
                                 "RISK_SCORE": 95.7,
                                 "RISK_RATNG": "Relatively High",
                                 "EAL_SCORE": 80.1,
+                                "HRCN_RISKS": 88.2,
+                                "HRCN_EALT": 12000000,
+                                "SWND_RISKS": 70.4,
+                                "SWND_EALT": 2100000,
+                                "CFLD_RISKS": 40.1,
+                                "CFLD_EALT": 800000,
+                                "IFLD_RISKS": 55.0,
+                                "IFLD_EALT": 1500000,
                             }
                         }
                     ]
@@ -347,6 +355,29 @@ def _tract_gazetteer_zip() -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as archive:
         archive.writestr("2020_Gaz_tracts_national.txt", header + sulphur_tract + monroe_tract)
+    return buf.getvalue()
+
+
+def _xlsx_bytes(headers: list[str], rows: list[list[str]]) -> bytes:
+    ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+
+    def col_letter(index: int) -> str:
+        return chr(65 + index)
+
+    def cell(ref: str, text: str) -> str:
+        if text.isdigit():
+            return f'<c r="{ref}"><v>{text}</v></c>'
+        return f'<c r="{ref}" t="inlineStr"><is><t>{text}</t></is></c>'
+
+    header_cells = "".join(cell(f"{col_letter(i)}1", name) for i, name in enumerate(headers))
+    body = [f'<row r="1">{header_cells}</row>']
+    for ridx, values in enumerate(rows, start=2):
+        cells = "".join(cell(f"{col_letter(i)}{ridx}", value) for i, value in enumerate(values))
+        body.append(f'<row r="{ridx}">{cells}</row>')
+    sheet = f'<?xml version="1.0"?><worksheet xmlns="{ns}"><sheetData>{"".join(body)}</sheetData></worksheet>'
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as archive:
+        archive.writestr("xl/worksheets/sheet1.xml", sheet)
     return buf.getvalue()
 
 

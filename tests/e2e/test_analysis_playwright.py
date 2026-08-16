@@ -85,6 +85,17 @@ def test_playwright_run_analysis_renders_verdict(live_server: str) -> None:
             assert critical_class != high_class
             assert high_class != medium_class
             assert medium_class != info_class
+            page.fill("[data-testid='parcel-assessed']", "3000000")
+            page.fill("[data-testid='parcel-source-url']", "https://example.test/assessor/parcel-1")
+            page.fill("[data-testid='parcel-source-name']", "Calcasieu Parish Assessor")
+            page.fill("[data-testid='parcel-retrieved-date']", "2026-08-15")
+            page.fill("[data-testid='parcel-entered-by']", "analyst")
+            page.click("[data-testid='parcel-save']")
+            page.wait_for_selector("[data-testid='price-to-assessed-ratio']", timeout=15000)
+            ratio = page.locator("[data-testid='price-to-assessed-ratio']")
+            title = ratio.get_attribute("title")
+            assert title
+            assert "https://example.test/assessor/parcel-1" in title
             browser.close()
     finally:
         asyncio.set_event_loop_policy(previous_policy)

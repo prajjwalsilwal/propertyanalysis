@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
@@ -27,6 +28,16 @@ class QuoteStatus(StrEnum):
     QUOTED = "QUOTED"
     ESTIMATED = "ESTIMATED"
     ABSENT = "ABSENT"
+
+
+class InsuranceQuote(BaseModel):
+    carrier: str | None = None
+    premium: Decimal | None = None
+    per_unit: Decimal | None = None
+    named_storm_deductible_pct: Decimal | None = None
+    rcv: Decimal | None = None
+    effective_date: date | None = None
+    quote_status: QuoteStatus = QuoteStatus.ABSENT
 
 
 class OpexLine(BaseModel):
@@ -113,6 +124,7 @@ class Deal(BaseModel):
     last_major_capex_year: FieldValue = Field(default_factory=lambda: assumed(None))
     systems_condition: FieldValue = Field(default_factory=lambda: assumed(None))
     amenity_parity_vs_comps: FieldValue = Field(default_factory=lambda: assumed(None))
+    insurance_quote: InsuranceQuote = Field(default_factory=InsuranceQuote)
 
     @model_validator(mode="after")
     def opex_must_be_line_items(self) -> Deal:

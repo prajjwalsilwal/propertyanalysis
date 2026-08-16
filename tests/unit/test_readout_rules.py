@@ -291,6 +291,27 @@ def test_fact_renter_income_names_tract_and_does_not_pretend_1mi() -> None:
     assert "35000" in result.sections["3"] or "35,000" in result.sections["3"]
 
 
+def test_qct_and_dda_are_high() -> None:
+    bag = _bag(**{"hud_qct|tract|22019003300": "1", "hud_dda|tract|22019003300": "1"})
+    fired = {item.rule_code: item for item in fire_rules(bag)}
+    assert fired["hud_qct"].severity == "HIGH"
+    assert fired["hud_dda"].severity == "HIGH"
+
+
+def test_hurricane_eal_code_era_is_critical() -> None:
+    bag = _bag(**{"nri_hurricane_eal|county|22019": "12000000"})
+    fired = fire_rules(bag, year_built=2006)
+    item = next(row for row in fired if row.rule_code == "hurricane_eal_code_era")
+    assert item.severity == "CRITICAL"
+
+
+def test_pipeline_3mi_is_high() -> None:
+    bag = _bag(**{"lihtc_pipeline_units_3mi|ring|3mi": "80"})
+    fired = fire_rules(bag)
+    item = next(row for row in fired if row.rule_code == "lihtc_pipeline_3mi")
+    assert item.severity == "HIGH"
+
+
 def test_fact_rent_vs_affordability_only_when_gap_missing() -> None:
     same_geo = _bag(
         **{

@@ -1,4 +1,4 @@
-"""Peppermill fixture: four verified facts; every other cell is an ASSUMED placeholder."""
+"""Peppermill fixture: three verified facts; ask is ASSUMED; every other cell is a placeholder."""
 
 from __future__ import annotations
 
@@ -152,9 +152,7 @@ def peppermill_deal(
         hold_years=assumed(WORKBOOK["hold_years_inputs_sheet"]),
         sponsor_visits_month=assumed(WORKBOOK["sponsor_visits_month"]),
         lp_capital=assumed(WORKBOOK["lp_capital"]),
-        purchase_price=assumed(VERIFIED["purchase_price"])
-        if fresh
-        else verified(VERIFIED["purchase_price"], source=_SRC, as_of=_AS_OF, entered_by="fixture"),
+        purchase_price=assumed(VERIFIED["purchase_price"]),
         closing_costs=assumed(WORKBOOK["closing_costs"]),
         reno_budget=assumed(WORKBOOK["reno_budget"]),
         reserves=assumed(WORKBOOK["reserves"]),

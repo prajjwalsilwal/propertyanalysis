@@ -376,6 +376,154 @@ def _roof_text(bag: FeatureBag, *, year_built: int | None = None, **_: Any) -> s
     )
 
 
+def _nfip_outside_sfha(bag: FeatureBag, **_: Any) -> bool:
+    flood = bag.text("flood_sfha", "block", bag.block if hasattr(bag, "block") else "x")
+    if flood is None:
+        flood = next(
+            (str(row.get("value")) for row in bag.rows if row.get("metric_code") == "flood_sfha"),
+            None,
+        )
+    if flood in {"T", "true", "1"}:
+        return False
+    county = bag.county_get("nfip_claims_per_100_policies")
+    state = bag.get("nfip_claims_per_100_policies", "state", bag.state)
+    if county is None or state is None:
+        return False
+    return county > state
+
+
+def _nfip_outside_sfha_text(bag: FeatureBag, **_: Any) -> str:
+    county = bag.county_get("nfip_claims_per_100_policies") or Decimal("0")
+    state = bag.get("nfip_claims_per_100_policies", "state", bag.state) or Decimal("0")
+    return (
+        f"NFIP claims per 100 policies are {county} here versus {state} statewide, "
+        "and the building is outside the SFHA. Flood history is still material."
+    )
+
+
+def _hurricane_eal_era(bag: FeatureBag, *, year_built: int | None = None, **_: Any) -> bool:
+    eal = bag.county_get("nri_hurricane_eal")
+    if eal is None or year_built is None:
+        return False
+    return eal > 0 and 2004 <= year_built <= 2008 and bag.state == "LA"
+
+
+def _hurricane_eal_era_text(bag: FeatureBag, *, year_built: int | None = None, **_: Any) -> str:
+    eal = bag.county_get("nri_hurricane_eal") or Decimal("0")
+    return (
+        f"Built {year_built} in Louisiana during the 2004-2008 code-cycle window, "
+        f"with FEMA hurricane expected annual loss ${eal.quantize(Decimal('1')):,.0f}. "
+        "That combination is a deal-stopper until a bindable named-storm quote exists."
+    )
+
+
+def _qct(bag: FeatureBag, **_: Any) -> bool:
+    flag = bag.tract_get("hud_qct")
+    return flag is not None and flag == Decimal("1")
+
+
+def _qct_text(bag: FeatureBag, **_: Any) -> str:
+    return "This census tract is a HUD Qualified Census Tract. Basis boost and tax-credit competition apply."
+
+
+def _dda(bag: FeatureBag, **_: Any) -> bool:
+    flag = bag.tract_get("hud_dda") or bag.county_get("hud_dda")
+    return flag is not None and flag == Decimal("1")
+
+
+def _dda_text(bag: FeatureBag, **_: Any) -> str:
+    return "This location is a HUD Difficult Development Area. Basis boost and tax-credit competition apply."
+
+
+def _pipeline_3mi(bag: FeatureBag, **_: Any) -> bool:
+    units = bag.get("lihtc_pipeline_units_3mi", "ring", "3mi")
+    return units is not None and units > 0
+
+
+def _pipeline_3mi_text(bag: FeatureBag, **_: Any) -> str:
+    units = bag.get("lihtc_pipeline_units_3mi", "ring", "3mi") or Decimal("0")
+    return f"{units.quantize(Decimal('1'))} tax-credit pipeline units are listed within 3 miles."
+
+
+def _price_to_assessed(bag: FeatureBag, *, asking_price: Decimal | None = None, **_: Any) -> bool:
+    assessed = bag.parcel_get("assessed_value_total")
+    if asking_price is None or assessed is None or assessed <= 0:
+        return False
+    return asking_price > assessed * Decimal("1.40")
+
+
+def _price_to_assessed_text(bag: FeatureBag, *, asking_price: Decimal | None = None, **_: Any) -> str:
+    assessed = bag.parcel_get("assessed_value_total") or Decimal("0")
+    ask = asking_price or Decimal("0")
+    ratio = (ask / assessed).quantize(Decimal("0.01")) if assessed else Decimal("0")
+    return (
+        f"The asking price is {ratio} times the assessed value. "
+        "That gap is large enough to matter for transfer reassessment and for what the parish thinks the land is worth."
+    )
+
+
+def _price_vs_comps(bag: FeatureBag, *, asking_price: Decimal | None = None, **_: Any) -> bool:
+    ask_ppu = bag.parcel_get("ask_ppu")
+    p75 = bag.parcel_get("comp_ppu_p75")
+    if ask_ppu is None or p75 is None:
+        return False
+    return ask_ppu > p75
+
+
+def _price_vs_comps_text(bag: FeatureBag, **_: Any) -> str:
+    ask_ppu = bag.parcel_get("ask_ppu") or Decimal("0")
+    p75 = bag.parcel_get("comp_ppu_p75") or Decimal("0")
+    return (
+        f"Ask is ${ask_ppu.quantize(Decimal('1'))}/unit versus a 75th-percentile comp of "
+        f"${p75.quantize(Decimal('1'))}/unit. The ask is above entered comps."
+    )
+
+
+def _tax_reassessment(bag: FeatureBag, **_: Any) -> bool:
+    delta = bag.parcel_get("tax_bill_delta_at_ask")
+    current = bag.parcel_get("current_tax_bill")
+    if delta is None or current is None or current <= 0:
+        return False
+    return delta > max(Decimal("5000"), current * Decimal("0.20"))
+
+
+def _tax_reassessment_text(bag: FeatureBag, **_: Any) -> str:
+    current = bag.parcel_get("current_tax_bill") or Decimal("0")
+    estimated = bag.parcel_get("estimated_tax_bill_at_ask") or Decimal("0")
+    delta = bag.parcel_get("tax_bill_delta_at_ask") or Decimal("0")
+    return (
+        f"Louisiana transfer reassessment: current tax bill ${current.quantize(Decimal('1'))}, "
+        f"estimated at the ask ${estimated.quantize(Decimal('1'))} "
+        f"(delta ${delta.quantize(Decimal('1'))}). Millage is the current bill divided by assessed value; "
+        "no unpublished parish millage was invented."
+    )
+
+
+def _lura_true(bag: FeatureBag, **_: Any) -> bool:
+    raw = bag.parcel_text("lura_recorded")
+    if raw is None:
+        return False
+    return raw.strip().lower() in {"true", "t", "1", "yes", "y"}
+
+
+def _lura_true_text(bag: FeatureBag, **_: Any) -> str:
+    ref = bag.parcel_text("lura_document_ref") or "no document reference entered"
+    return (
+        f"A land-use restriction is recorded ({ref}). Rents are already restricted; "
+        "this is not the offering-memo asset."
+    )
+
+
+def _implied_cap(bag: FeatureBag, **_: Any) -> bool:
+    return bag.parcel_get("implied_cap_from_comps") is not None
+
+
+def _implied_cap_text(bag: FeatureBag, **_: Any) -> str:
+    cap = bag.parcel_get("implied_cap_from_comps") or Decimal("0")
+    pct = (cap * Decimal("100")).quantize(Decimal("0.1"))
+    return f"An entered comp with NOI implies a {pct}% cap rate. That is not a going-in cap on this deal."
+
+
 def _named_ring_or_tract(bag: FeatureBag, metric: str) -> tuple[str, str, str, Decimal] | None:
     """Prefer the 1-mile ring; else the subject tract. Never silently use county."""
     ring_val = bag.ring_get(metric)
@@ -493,6 +641,65 @@ RULES: tuple[Rule, ...] = (
         _fact_rent_vs_affordability,
         _fact_rent_vs_affordability_text,
         "INFO",
+    ),
+    Rule(
+        "price_to_assessed_ratio",
+        "1",
+        ("assessed_value_total",),
+        _price_to_assessed,
+        _price_to_assessed_text,
+        "HIGH",
+    ),
+    Rule(
+        "price_per_unit_vs_comps",
+        "1",
+        ("ask_ppu", "comp_ppu_p75"),
+        _price_vs_comps,
+        _price_vs_comps_text,
+        "HIGH",
+    ),
+    Rule(
+        "tax_reassessment_exposure",
+        "1",
+        ("current_tax_bill", "tax_bill_delta_at_ask"),
+        _tax_reassessment,
+        _tax_reassessment_text,
+        "HIGH",
+    ),
+    Rule(
+        "implied_cap_from_comps",
+        "1",
+        ("implied_cap_from_comps",),
+        _implied_cap,
+        _implied_cap_text,
+        "INFO",
+    ),
+    Rule("lura_recorded", "1", ("lura_recorded",), _lura_true, _lura_true_text, "CRITICAL"),
+    Rule(
+        "nfip_high_outside_sfha",
+        "2",
+        ("nfip_claims_per_100_policies",),
+        _nfip_outside_sfha,
+        _nfip_outside_sfha_text,
+        "HIGH",
+    ),
+    Rule(
+        "hurricane_eal_code_era",
+        "2",
+        ("nri_hurricane_eal",),
+        _hurricane_eal_era,
+        _hurricane_eal_era_text,
+        "CRITICAL",
+    ),
+    Rule("hud_qct", "5", ("hud_qct",), _qct, _qct_text, "HIGH"),
+    Rule("hud_dda", "5", ("hud_dda",), _dda, _dda_text, "HIGH"),
+    Rule(
+        "lihtc_pipeline_3mi",
+        "5",
+        ("lihtc_pipeline_units_3mi",),
+        _pipeline_3mi,
+        _pipeline_3mi_text,
+        "HIGH",
     ),
 )
 

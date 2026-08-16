@@ -82,6 +82,16 @@ WORTH_CHECKING: dict[str, str] = {
     "emp_hhi_concentrated": "Local jobs are concentrated in one sector.",
     "basis_below_replacement": "The asking price per unit is well below replacement cost.",
     "nri_rating": "FEMA publishes a parish hazard rating for this location.",
+    "price_to_assessed_ratio": "The asking price sits well above assessed value. That is a parish record, not a market cap rate.",
+    "price_per_unit_vs_comps": "The ask per unit is above the 75th percentile of entered comps.",
+    "tax_reassessment_exposure": "A Louisiana transfer can reassess taxes off the sale price. Confirm the millage on the parish roll.",
+    "implied_cap_from_comps": "A comp with NOI implies a cap rate. It is not this deal's going-in cap.",
+    "lura_recorded": "A land-use restriction is recorded. Rents are already restricted.",
+    "nfip_high_outside_sfha": "NFIP claims run hot versus the state even outside the flood zone.",
+    "hurricane_eal_code_era": "Hurricane expected loss plus the 2004-2008 Louisiana code window is a deal-stopper until insurance is quoted.",
+    "hud_qct": "This tract is a Qualified Census Tract.",
+    "hud_dda": "This location is a Difficult Development Area.",
+    "lihtc_pipeline_3mi": "Tax-credit pipeline units are listed within three miles.",
 }
 
 
@@ -148,6 +158,14 @@ def build_memo(
         for item in fired
     )
     combined.sort(key=lambda row: (SEVERITY_RANK.get(row["severity"], 9), row["rule_code"]))
+    deduped: list[dict[str, str]] = []
+    seen_codes: set[str] = set()
+    for row in combined:
+        if row["rule_code"] in seen_codes:
+            continue
+        seen_codes.add(row["rule_code"])
+        deduped.append(row)
+    combined = deduped
     findings = combined[:3]
     remaining = combined[3:]
     risks: list[str] = []
