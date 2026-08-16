@@ -97,6 +97,8 @@ def test_d10_insurance_gate_blocked_when_quote_absent() -> None:
     result = underwrite(peppermill_deal(justified_opex=True, loan_type="BANK"))
     ins = next(g for g in result.gates if g["gate"] == "uninsurable")
     assert ins["blocked"] is True
+    assert ins["answer"] == "UNKNOWN"
+    assert not any("cannot be" in w for w in result.warnings)
 
 
 def test_d11_lease_up_is_monthly_not_haircut_factors() -> None:

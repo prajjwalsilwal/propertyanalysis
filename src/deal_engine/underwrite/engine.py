@@ -9,7 +9,8 @@ from typing import Any
 from deal_engine.errors import AddressMismatchError, DealEngineError
 from deal_engine.geo.address import require_same_address
 from deal_engine.underwrite.excel_parity import annual_debt_service
-from deal_engine.underwrite.model import Deal, LoanType, QuoteStatus
+from deal_engine.underwrite.gates import derive_gate
+from deal_engine.underwrite.model import Deal, LoanType
 from deal_engine.underwrite.policy import load_thresholds
 from deal_engine.underwrite.provenance import InputStatus
 from deal_engine.underwrite.returns import hold_returns
@@ -365,14 +366,9 @@ def underwrite(
     if be_margin < Decimal(str(policy["acquisition"]["breakeven_margin_red_points"])):
         warnings.append("BREAKEVEN_MARGIN_RED")
     stab_value = noi_stab / exit_cap if exit_cap else Decimal("0")
-    insurance = next(line for line in deal.opex_line_items if line.code == "insurance")
     gates: list[dict[str, Any]] = []
     for key, answer in deal.hard_gate_answers.items():
-        blocked = False
-        if key == "uninsurable" and str(answer.value).lower() == "no" and insurance.quote_status is QuoteStatus.ABSENT:
-            blocked = True
-            warnings.append("insurance gate cannot be No while quote_status is ABSENT")
-        gates.append({"gate": key, "answer": answer.value, "blocked": blocked})
+        gates.append(derive_gate(deal, key, answer.value))
     claimed = deal.supply_pipeline_units.value
     delivered = deal.supply_delivered_12m.value
     if market_bps_t12 is not None and market_bps_t12 > 0:
