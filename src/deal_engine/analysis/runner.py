@@ -18,6 +18,7 @@ from deal_engine.analysis.types import AnalysisRecord, AnalysisStatus
 from deal_engine.constants import DEFAULT_HOLD_YEARS, DEFAULT_SUBJECT_OCCUPANCY
 from deal_engine.errors import RingDataMissingError
 from deal_engine.geo.address import normalize_address
+from deal_engine.geo.state_fips import state_abbr_from_fips
 from deal_engine.markets import list_markets, load_market
 from deal_engine.readout.engine import render_readout
 from deal_engine.readout.features import FeatureBag
@@ -214,13 +215,18 @@ def _bag_from_report(report: dict[str, Any], address: str) -> FeatureBag:
         if obs.get("geo_type") != "ring"
         or normalize_address(str(obs.get("subject_address") or "")) == normalize_address(address)
     ]
+    state_fips = str(geo.get("state") or "")
+    if not state_fips:
+        # Derive from county GEOID when state key is missing.
+        county = str(geo.get("county") or _first(observations, "county") or "")
+        state_fips = county[:2] if len(county) >= 2 else ""
     return FeatureBag(
         observations,
         subject_address=address,
         tract=str(geo.get("tract") or _first(observations, "tract") or "unknown"),
         county=str(geo.get("county") or _first(observations, "county") or "unknown"),
         ring="1mi",
-        state="LA" if str(geo.get("state") or "22") == "22" else "XX",
+        state=state_abbr_from_fips(state_fips),
     )
 
 
@@ -525,8 +531,18 @@ def refresh_readout(rec: AnalysisRecord) -> AnalysisRecord:
     asking = Decimal(rec.asking_price) if rec.asking_price else None
     base = [row for row in rec.result.get("observations") or [] if row.get("source_code") != "parcel_manual"]
     tract = next((str(row["geo_code"]) for row in base if row.get("geo_type") == "tract"), "unknown")
-    county = next((str(row["geo_code"]) for row in base if row.get("geo_type") == "county"), "22019")
-    bag = FeatureBag(base, subject_address=rec.address, tract=tract, county=county)
+    county = next((str(row["geo_code"]) for row in base if row.get("geo_type") == "county"), "unknown")
+    state_fips = next(
+        (str(row["geo_code"]) for row in base if row.get("geo_type") == "state"),
+        county[:2] if len(county) >= 2 else "",
+    )
+    bag = FeatureBag(
+        base,
+        subject_address=rec.address,
+        tract=tract,
+        county=county,
+        state=state_abbr_from_fips(state_fips),
+    )
     bag = _merge_parcel(bag, rec)
     blocking = list((rec.result.get("verdict") or {}).get("blocking_unverified") or [])
     adapter_runs = list(rec.result.get("adapter_runs") or [])

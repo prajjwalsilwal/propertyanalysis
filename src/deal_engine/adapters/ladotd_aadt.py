@@ -81,6 +81,11 @@ class LadotdAadtAdapter:
 
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:
         _ = since
+        if str(geo.state).zfill(2) != "22":
+            raise AdapterBlockedError(
+                self.code,
+                f"LaDOTD AADT is Louisiana-only; subject state FIPS {geo.state} is outside LA",
+            )
         url = self._url(geo.lat, geo.lon)
         try:
             response = await request_with_retry(self._client, "GET", url)

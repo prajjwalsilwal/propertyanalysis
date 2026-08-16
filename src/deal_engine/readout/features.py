@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
+from deal_engine.geo.state_fips import state_abbr_from_fips
+
 
 @dataclass
 class FeatureBag:
@@ -14,11 +16,13 @@ class FeatureBag:
     tract: str
     county: str
     ring: str = "1mi"
-    state: str = "LA"
+    state: str = "XX"
     _index: dict[tuple[str, str, str], dict[str, Any]] = field(default_factory=dict)
     _series: dict[tuple[str, str, str], list[dict[str, Any]]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        if self.state in {"", "XX"} and len(self.county) >= 2 and self.county[:2].isdigit():
+            self.state = state_abbr_from_fips(self.county[:2])
         self.reindex()
 
     def reindex(self) -> None:
