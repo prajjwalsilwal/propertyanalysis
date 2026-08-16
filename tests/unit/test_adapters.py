@@ -75,10 +75,11 @@ async def test_acs_www2_maps_estimates_and_moe(sulphur_geo: GeoKeySet) -> None:
     renter_inc = next(
         obs for obs in rows if obs.metric_code == "acs_median_hh_income_renter" and obs.geo_type == "county"
     )
-    assert pop.value == Decimal("100")
+    assert pop.value == Decimal("2000")
     assert pop.moe == Decimal("100")
     assert tract_pop.geo_code == "22019003300"
     assert ring_pop.geo_code == "1mi"
+    assert ring_pop.value == Decimal("2000")
     assert renter_inc.value == Decimal("100")
     assert pop.retrieval_url.startswith("https://www2.census.gov/")
     assert pop.period_start == date(2019, 1, 1)
@@ -114,7 +115,7 @@ async def test_acs_dual_path_agree_keeps_www2(sulphur_geo: GeoKeySet) -> None:
             adapter = CensusACSAdapter(client, api_key="test-key")
             rows = [obs async for obs in adapter.fetch(sulphur_geo, None)]
     pop = next(obs for obs in rows if obs.metric_code == "acs_total_pop" and obs.geo_type == "county")
-    assert pop.value == Decimal("100")
+    assert pop.value == Decimal("2000")
     assert pop.retrieval_url.startswith("https://www2.census.gov/")
     assert "agree" in adapter.discrepancy_markdown.lower()
 
