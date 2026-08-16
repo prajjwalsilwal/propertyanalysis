@@ -2,52 +2,115 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
+  Bar,
+  BarChart,
   CartesianGrid,
   Legend,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { api, type AnalysisEvent, type AnalysisResult } from "../api";
+import { api, type AnalysisEvent, type AnalysisResult, type MemoView } from "../api";
 
-const SECTIONS: [string, string][] = [
-  ["1", "WHAT THIS IS"],
-  ["2", "WHERE IT IS"],
-  ["3", "WHO LIVES AROUND IT"],
-  ["4", "WHAT THEY CAN PAY"],
-  ["5", "WHAT COMPETES"],
-  ["6", "WHAT THE ECONOMY DOES"],
-  ["7", "WHAT COULD GO WRONG"],
-  ["8", "WHAT WE CAN ASSUME"],
-  ["9", "WHAT'S BLOCKING"],
-  ["10", "WHAT TO GET NEXT"],
-];
+const SNAPSHOT_GEOS = ["1mi", "3mi", "5mi", "tract", "county"] as const;
 
-function statusClass(status: string): string {
-  if (status === "SUCCESS" || status === "COMPLETE") return "text-green-700";
-  if (status === "FAILED") return "text-red-700";
-  return "text-zinc-500";
+const GEO_LABELS: Record<(typeof SNAPSHOT_GEOS)[number], string> = {
+  "1mi": "1 mile",
+  "3mi": "3 miles",
+  "5mi": "5 miles",
+  tract: "this tract",
+  county: "parish",
+};
+
+const MONEY = new Set([
+  "acs_median_hh_income_renter",
+  "acs_median_gross_rent",
+  "rent_to_income_gap",
+  "hud_fmr_2br",
+  "lihtc_max_rent_2br_60",
+]);
+
+const PERCENT = new Set(["rent_burden_gt30", "emp_construction_share"]);
+
+const SEVERITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "INFO"] as const;
+
+const SEVERITY_CARD: Record<string, string> = {
+  CRITICAL: "border-l-4 border-red-600 bg-red-50",
+  HIGH: "border-l-4 border-amber-500 bg-amber-50",
+  MEDIUM: "border-l-4 border-zinc-400 bg-zinc-50",
+  INFO: "border-l-4 border-zinc-200 bg-zinc-50 text-zinc-500",
+};
+
+const SEVERITY_BADGE: Record<string, string> = {
+  CRITICAL: "bg-red-600 text-white",
+  HIGH: "bg-amber-500 text-white",
+  MEDIUM: "bg-zinc-500 text-white",
+  INFO: "bg-zinc-200 text-zinc-600",
+};
+
+function findingClass(severity: string): string {
+  return SEVERITY_CARD[severity] ?? SEVERITY_CARD.MEDIUM;
 }
 
-function Metric({
-  value,
-  title,
-  missing,
+function badgeClass(severity: string): string {
+  return SEVERITY_BADGE[severity] ?? SEVERITY_BADGE.MEDIUM;
+}
+
+function FindingCard({
+  severity,
+  sentence,
+  ruleCode,
 }: {
-  value: string | number | null | undefined;
-  title: string;
-  missing?: string;
+  severity: string;
+  sentence: string;
+  ruleCode: string;
 }) {
-  if (value === null || value === undefined || value === "") {
-    return <span title={title}>not available — {missing ?? "no observation"}</span>;
-  }
   return (
-    <span className="num" title={title}>
-      {value}
-    </span>
+    <li
+      className={`rounded-md px-3 py-2 ${findingClass(severity)}`}
+      data-testid={`finding-${severity}`}
+      data-rule={ruleCode}
+    >
+      <span className={`mr-2 inline-block rounded px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${badgeClass(severity)}`}>
+        {severity}
+      </span>
+      <span className="text-sm leading-relaxed">{sentence}</span>
+    </li>
+  );
+}
+
+function formatCell(metric: string, raw: string): string {
+  const n = Number(raw);
+  if (Number.isNaN(n)) return raw;
+  if (MONEY.has(metric)) {
+    return n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  }
+  if (PERCENT.has(metric)) {
+    const pct = n > 0 && n <= 1 ? n * 100 : n;
+    return `${pct.toFixed(0)}%`;
+  }
+  return n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+function snapshotHasValue(row: MemoView["snapshot"][number]): boolean {
+  return SNAPSHOT_GEOS.some((geo) => Boolean(row.cells[geo]?.value));
+}
+
+function stageLine(ev: AnalysisEvent): string {
+  if (ev.status === "BLOCKED_EXTERNAL") return `${ev.label} — skipped`;
+  if (ev.status === "RUNNING") return `${ev.label}…`;
+  if (ev.status === "FAILED") return `${ev.label} — failed`;
+  return ev.label;
+}
+
+function StageList({ events }: { events: AnalysisEvent[] }) {
+  return (
+    <ol className="space-y-1 text-sm text-zinc-600" data-testid="stage-list">
+      {events.map((ev, i) => (
+        <li key={`${ev.stage}-${i}`}>{stageLine(ev)}</li>
+      ))}
+    </ol>
   );
 }
 
@@ -109,220 +172,315 @@ export default function AnalysisPage() {
   }, [analysisId]);
 
   const result: AnalysisResult | null = analysis.data?.result ?? null;
+  const status = analysis.data?.status;
+  const done = status === "COMPLETE" || status === "FAILED";
   const stageEvents = events.length ? events : analysis.data?.events ?? [];
   const observations = result?.observations ?? [];
+  const memo = result?.memo;
+  const visibleRows = memo?.snapshot.filter(snapshotHasValue) ?? [];
 
   const series = useMemo(() => {
-    const pop = observations
-      .filter((o) => o.metric_code === "pep_population" && o.geo_type === "county")
-      .map((o) => ({ year: o.vintage, pop: Number(o.value) }));
-    const permits = observations
-      .filter((o) => o.metric_code === "bps_mf_units" && o.geo_type === "county")
-      .map((o) => ({ year: o.vintage, units: Number(o.value) }));
     const rent = observations.find((o) => o.metric_code === "acs_median_gross_rent" && o.geo_type === "ring");
     const afford = observations.find(
       (o) => o.metric_code === "affordable_rent_30pct_renter_median" && o.geo_type === "ring",
     );
-    const fmr = observations.find((o) => o.metric_code === "fmr_2br");
+    const fmr = observations.find((o) => o.metric_code === "hud_fmr_2br" || o.metric_code === "fmr_2br");
     const lihtc = observations.find((o) => o.metric_code === "lihtc_max_rent_2br_60");
-    return {
-      pop,
-      permits,
-      affordability: [
-        {
-          name: "ring",
-          rent: rent ? Number(rent.value) : null,
-          afford: afford ? Number(afford.value) : null,
-          fmr: fmr ? Number(fmr.value) : null,
-          lihtc: lihtc ? Number(lihtc.value) : null,
-        },
-      ],
-    };
+    const chart = [
+      { name: "Typical rent", v: rent ? Number(rent.value) : null },
+      { name: "What renters can pay", v: afford ? Number(afford.value) : null },
+      { name: "HUD fair-market rent", v: fmr ? Number(fmr.value) : null },
+      { name: "Tax-credit cap", v: lihtc ? Number(lihtc.value) : null },
+    ].filter((row) => row.v != null && !Number.isNaN(row.v));
+    return chart;
   }, [observations]);
 
   return (
-    <main className="mx-auto max-w-5xl p-4">
-      <h1 className="mb-2 text-xl font-semibold">Deal analysis</h1>
+    <main className="mx-auto max-w-4xl px-4 py-8">
+      <header className="mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight">Should you buy this?</h1>
+        <p className="mt-1 text-sm text-zinc-600">
+          Enter the address and the ask. We pull the neighborhood. A buy still needs three documents from the
+          seller.
+        </p>
+      </header>
+
       <form
-        className="mb-4 grid gap-2 rounded border border-zinc-300 bg-white p-3 print:hidden"
+        className="mb-8 grid gap-3 rounded-xl border border-zinc-200 bg-white p-5 print:hidden"
         onSubmit={(e) => {
           e.preventDefault();
           create.mutate();
         }}
       >
-        <label className="text-sm">
+        <label className="text-sm font-medium">
           Address
           <input
             data-testid="address"
-            className="mt-1 w-full border px-2 py-1"
+            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
           />
         </label>
-        <div className="grid grid-cols-3 gap-2">
-          <label className="text-sm">
+        <div className="grid grid-cols-3 gap-3">
+          <label className="text-sm font-medium">
             Units
             <input
               data-testid="units"
-              className="mt-1 w-full border px-2 py-1"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
               value={units}
               onChange={(e) => setUnits(e.target.value)}
             />
           </label>
-          <label className="text-sm">
+          <label className="text-sm font-medium">
             Year built
             <input
               data-testid="year-built"
-              className="mt-1 w-full border px-2 py-1"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
               value={year}
               onChange={(e) => setYear(e.target.value)}
             />
           </label>
-          <label className="text-sm">
+          <label className="text-sm font-medium">
             Asking price
             <input
               data-testid="asking-price"
-              className="mt-1 w-full border px-2 py-1"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
             />
           </label>
         </div>
-        <p className="text-sm text-zinc-600">
-          Address alone produces the market half. Units unlock scale vs the tract. Year built unlocks age,
-          code-cycle, and systems-life sentences. Asking price unlocks basis vs replacement and the financial
-          half. All three together run underwriting — still INDICATIVE_ONLY until EGI, occupancy, and line-item
-          OpEx are verified.
-        </p>
         <button
           data-testid="run-analysis"
           type="submit"
-          className="w-fit bg-zinc-900 px-3 py-2 text-sm text-white"
+          className="w-fit rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white"
         >
-          Run Analysis
+          {create.isPending || (analysisId && !done && !result) ? "Working…" : "Run analysis"}
         </button>
       </form>
 
-      {analysisId ? (
-        <ol className="mb-4 space-y-1 text-sm" data-testid="stage-list">
-          {stageEvents.map((ev, i) => (
-            <li key={`${ev.stage}-${i}`} className={statusClass(ev.status)}>
-              {ev.status === "SUCCESS" || ev.status === "COMPLETE" ? "✓" : ev.status === "FAILED" ? "✕" : "○"}{" "}
-              {ev.label} — {ev.status}
-              {ev.detail ? ` (${ev.detail})` : ""} · {ev.elapsed_ms}ms
-            </li>
-          ))}
-        </ol>
+      {analysisId && !done ? (
+        <div className="mb-8 rounded-xl border border-zinc-200 bg-white p-5">
+          <p className="mb-2 text-sm font-medium">Pulling neighborhood data</p>
+          <StageList events={stageEvents} />
+        </div>
       ) : null}
 
-      {result ? (
-        <article>
-          <section
-            className="print-stamp mb-4 rounded border-2 border-zinc-900 bg-white p-3"
-            data-testid="verdict"
-          >
-            <p className="font-semibold" data-testid="confidence">
-              {result.verdict.recommendation}
+      {result && memo ? (
+        <article className="space-y-8">
+          <section className="print-stamp print-verdict rounded-xl bg-zinc-900 p-6 text-white" data-testid="verdict">
+            <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">Decision</p>
+            <p className="mt-2 text-2xl font-semibold tracking-tight" data-testid="confidence">
+              {memo.headline}
             </p>
-            <p data-testid="mode">
-              {result.verdict.mode === "INDICATIVE_ONLY" ? (
-                <>
-                  INDICATIVE_ONLY — verify: {result.verdict.blocking_unverified.join(", ")}
-                </>
-              ) : (
-                result.verdict.mode
-              )}
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-200">{memo.why}</p>
+            {memo.findings.length ? (
+              <ul className="mt-4 space-y-2">
+                {memo.findings.map((item) => (
+                  <FindingCard
+                    key={item.rule_code}
+                    severity={item.severity}
+                    sentence={item.sentence}
+                    ruleCode={item.rule_code}
+                  />
+                ))}
+              </ul>
+            ) : null}
+            <p className="sr-only" data-testid="mode">
+              {result.verdict.mode === "INDICATIVE_ONLY"
+                ? `INDICATIVE_ONLY — verify: ${result.verdict.blocking_unverified.join(", ")}`
+                : result.verdict.mode}
             </p>
-            <ul className="mt-2 list-disc pl-5 text-sm">
-              {result.verdict.findings.map((f) => (
-                <li key={f.rule_code}>{f.sentence}</li>
+          </section>
+
+          <section className="print-checklist" data-testid="checklist">
+            <h2 className="text-lg font-semibold tracking-tight">Ask the seller for these three</h2>
+            <p className="mt-1 text-sm text-zinc-600">Until you have them, we cannot say yes or no on the price.</p>
+            <ol className="mt-4 grid gap-3 md:grid-cols-3">
+              {(memo.checklist ?? []).map((item, index) => (
+                <li key={item.id || item.title} className="rounded-xl border border-zinc-200 bg-white p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">{index + 1}</p>
+                  <p className="mt-1 font-semibold">{item.title}</p>
+                  <p className="mt-2 text-sm text-zinc-700">{item.ask_who}</p>
+                  <p className="mt-2 text-sm text-zinc-500">{item.unlocks}</p>
+                </li>
               ))}
-            </ul>
+            </ol>
           </section>
 
-          {SECTIONS.map(([num, title]) => (
-            <section key={num} className="mb-4">
-              <h2 className="text-sm font-semibold">
-                {num}. {title}
-              </h2>
-              <p className="whitespace-pre-wrap text-sm">{result.readout.sections[num]}</p>
-            </section>
-          ))}
-
-          <section className="mb-4">
-            <h2 className="text-sm font-semibold">Rent vs affordability</h2>
-            {series.affordability[0].rent == null ? (
-              <p>not available — ring rent not computed for this address</p>
-            ) : (
-              <div className="h-56">
-                <ResponsiveContainer>
-                  <LineChart data={series.affordability}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Line dataKey="rent" name="Median gross rent" />
-                    <Line dataKey="afford" name="30% of renter income" />
-                    <Line dataKey="fmr" name="FMR 2BR" />
-                    <Line dataKey="lihtc" name="LIHTC 60% 2BR" />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </section>
-
-          <section className="mb-4">
-            <h2 className="text-sm font-semibold">Data appendix</h2>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-left">
-                  <th>Metric</th>
-                  <th>Geo</th>
-                  <th className="text-right">Value</th>
-                  <th>Source</th>
-                </tr>
-              </thead>
-              <tbody>
-                {observations.map((o, i) => {
-                  const title = `${o.metric_code} ${o.geo_type}:${o.geo_code} ${o.source_code} ${o.retrieved_at} ${o.retrieval_url}`;
-                  const wide = o.moe && o.value && Math.abs(Number(o.moe) / Number(o.value)) > 0.15;
+          {memo.worth_checking.length ? (
+            <section className="print-findings">
+              <h2 className="text-lg font-semibold tracking-tight">Worth checking — not a no</h2>
+              <div className="mt-3 space-y-4">
+                {SEVERITY_ORDER.map((severity) => {
+                  const items = memo.worth_checking.filter((row) => row.severity === severity);
+                  if (!items.length) return null;
                   return (
-                    <tr key={`${o.metric_code}-${i}`} className="border-b border-zinc-200">
-                      <td>{o.metric_code}</td>
-                      <td>
-                        {o.geo_type}:{o.geo_code}
-                      </td>
-                      <td>
-                        <Metric value={o.value} title={title} missing="adapter did not emit this cell" />
-                        {wide ? <span title="wide margin of error"> · wide MOE</span> : null}
-                      </td>
-                      <td title={title}>{o.source_code}</td>
-                    </tr>
+                    <div key={severity}>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{severity}</p>
+                      <ul className="mt-2 space-y-2">
+                        {items.map((row) => (
+                          <FindingCard
+                            key={row.rule_code}
+                            severity={row.severity}
+                            sentence={row.sentence}
+                            ruleCode={row.rule_code}
+                          />
+                        ))}
+                      </ul>
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
-          </section>
+              </div>
+            </section>
+          ) : null}
+
+          {series.length ? (
+            <section>
+              <h2 className="text-lg font-semibold tracking-tight">Rent nearby</h2>
+              <div className="mt-3 h-56 rounded-xl border border-zinc-200 bg-white p-3">
+                <ResponsiveContainer>
+                  <BarChart data={series}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} />
+                    <YAxis tick={{ fontSize: 11 }} />
+                    <Tooltip />
+                    <Legend />
+                    <Bar dataKey="v" name="Dollars per month" fill="#18181b" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          ) : null}
+
+          <details className="rounded-xl border border-zinc-200 bg-white p-4 print:hidden" data-testid="appendix">
+            <summary className="cursor-pointer text-lg font-semibold tracking-tight">Appendix</summary>
+            <div className="mt-4 space-y-6 text-xs text-zinc-600">
+              {visibleRows.length ? (
+                <div>
+                  <h3 className="text-sm font-medium text-zinc-800">Neighborhood numbers</h3>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Empty cells mean we do not have that geography. We do not copy the parish into the 1-mile ring.
+                  </p>
+                  <div className="mt-3 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+                    <table className="w-full border-collapse text-sm tabular-nums" data-testid="snapshot">
+                      <thead>
+                        <tr className="border-b border-zinc-200 text-left text-zinc-500">
+                          <th className="px-4 py-3 font-medium"> </th>
+                          {SNAPSHOT_GEOS.map((geo) => (
+                            <th key={geo} className="px-3 py-3 text-right font-medium">
+                              {GEO_LABELS[geo]}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visibleRows.map((row) => (
+                          <tr key={row.metric} className="border-b border-zinc-100 last:border-0">
+                            <td className="px-4 py-3 text-sm">{row.label}</td>
+                            {SNAPSHOT_GEOS.map((geo) => {
+                              const cell = row.cells[geo];
+                              if (!cell?.value) {
+                                return (
+                                  <td key={geo} className="px-3 py-3 text-right text-zinc-300">
+                                    —
+                                  </td>
+                                );
+                              }
+                              return (
+                                <td key={geo} className="num px-3 py-3 text-sm tabular-nums text-right" title={cell.title ?? ""}>
+                                  {formatCell(row.metric, cell.value)}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : null}
+              {memo.engine_notes?.length ? (
+                <div>
+                  <p className="font-medium text-zinc-800">Other notes</p>
+                  <ul className="mt-1 list-disc pl-5">
+                    {memo.engine_notes.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {memo.gaps.length ? (
+                <div>
+                  <p className="font-medium text-zinc-800">Missing feeds</p>
+                  <ul className="mt-1 list-disc pl-5">
+                    {memo.gaps.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {done ? (
+                <div>
+                  <p className="font-medium text-zinc-800">Pull log</p>
+                  <div className="mt-1">
+                    <StageList events={stageEvents} />
+                  </div>
+                </div>
+              ) : null}
+              <div>
+                <p className="font-medium text-zinc-800">Raw cells</p>
+                <table className="mt-1 w-full text-xs">
+                  <thead>
+                    <tr className="border-b text-left">
+                      <th className="py-1">Cell</th>
+                      <th>Where</th>
+                      <th className="text-right">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {observations.map((o, i) => {
+                      const title = `${o.metric_code} ${o.geo_type}:${o.geo_code} ${o.source_code} ${o.retrieved_at} ${o.retrieval_url}`;
+                      return (
+                        <tr key={`${o.metric_code}-${i}`} className="border-b border-zinc-100">
+                          <td className="py-1">{o.metric_code}</td>
+                          <td>
+                            {o.geo_type}:{o.geo_code}
+                          </td>
+                          <td className="text-right" title={title}>
+                            {o.value ?? "—"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
         </article>
+      ) : result ? (
+        <p className="text-sm text-zinc-600">The run finished. Refresh and run it again to see the memo.</p>
       ) : null}
 
-      <aside className="mt-6 text-sm print:hidden">
-        <h2 className="font-semibold">Saved analyses</h2>
-        <ul>
-          {(saved.data?.analyses ?? []).map((row) => (
-            <li key={row.analysis_id}>
-              <Link className="underline" to={`/analyses/${row.analysis_id}`}>
-                {row.address} · {row.status}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {diff.data ? (
-          <pre className="mt-2 whitespace-pre-wrap border p-2 text-xs">
-            {diff.data.readout_changed ? `${diff.data.text_a}\n---\n${diff.data.text_b}` : "No readout change"}
-          </pre>
-        ) : null}
+      <aside className="mt-10 text-sm print:hidden">
+        <details>
+          <summary className="cursor-pointer text-zinc-500">Previous runs</summary>
+          <ul className="mt-2 space-y-1">
+            {(saved.data?.analyses ?? []).map((row) => (
+              <li key={row.analysis_id}>
+                <Link className="underline" to={`/analyses/${row.analysis_id}`}>
+                  {row.address}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {diff.data ? (
+            <pre className="mt-2 whitespace-pre-wrap border p-2 text-xs">
+              {diff.data.readout_changed ? `${diff.data.text_a}\n---\n${diff.data.text_b}` : "No readout change"}
+            </pre>
+          ) : null}
+        </details>
       </aside>
     </main>
   );

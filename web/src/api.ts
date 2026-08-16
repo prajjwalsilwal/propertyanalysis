@@ -142,6 +142,7 @@ export type AnalysisResult = {
     blocking_unverified: string[];
     findings: { severity: string; sentence: string; rule_code: string }[];
   };
+  memo?: MemoView;
   readout: { text: string; sections: Record<string, string> };
   adapter_runs: { adapter: string; status: string; error: string | null; rows_written: number }[];
   observations: {
@@ -156,4 +157,25 @@ export type AnalysisResult = {
     vintage: string;
   }[];
   underwrite: { mode: string; blocking_unverified: string[]; inputs?: Record<string, Provenance> } | null;
+};
+
+export type MemoView = {
+  decision: string;
+  ask: string | null;
+  cannot_buy: string[];
+  posture: string;
+  headline: string;
+  why: string;
+  findings: { severity: string; sentence: string; rule_code: string }[];
+  checklist: { id: string; title: string; ask_who: string; unlocks: string }[];
+  next_documents: string[];
+  worth_checking: { severity: string; sentence: string; rule_code: string }[];
+  engine_notes: string[];
+  snapshot: {
+    metric: string;
+    label: string;
+    cells: Record<string, { value: string | null; title: string | null }>;
+  }[];
+  risks: string[];
+  gaps: string[];
 };

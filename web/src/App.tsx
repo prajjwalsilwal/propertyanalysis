@@ -7,12 +7,12 @@ import MarketReport from "./pages/MarketReport";
 export default function App() {
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900">
-      <nav className="flex gap-4 border-b border-zinc-300 bg-white px-3 py-2 text-sm print:hidden">
+      <nav className="flex gap-4 border-b border-zinc-200 bg-white px-4 py-3 text-sm print:hidden">
         <NavLink to="/" className="font-semibold">
           Analyze
         </NavLink>
-        <NavLink to="/saved">Saved deals</NavLink>
-        <NavLink to="/markets/sulphur_la">Market · Sulphur</NavLink>
+        <NavLink to="/saved">Saved</NavLink>
+        <NavLink to="/markets/sulphur_la">Sulphur market</NavLink>
       </nav>
       <Routes>
         <Route path="/" element={<AnalysisPage />} />

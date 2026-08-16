@@ -376,6 +376,77 @@ def _roof_text(bag: FeatureBag, *, year_built: int | None = None, **_: Any) -> s
     )
 
 
+def _named_ring_or_tract(bag: FeatureBag, metric: str) -> tuple[str, str, str, Decimal] | None:
+    """Prefer the 1-mile ring; else the subject tract. Never silently use county."""
+    ring_val = bag.ring_get(metric)
+    if ring_val is not None:
+        return ("1-mile ring", "ring", bag.ring, ring_val)
+    tract_val = bag.tract_get(metric)
+    if tract_val is not None:
+        return (f"census tract {bag.tract}", "tract", bag.tract, tract_val)
+    return None
+
+
+def _fact_renter_income(bag: FeatureBag, **_: Any) -> bool:
+    return _named_ring_or_tract(bag, "acs_median_hh_income_renter") is not None
+
+
+def _fact_renter_income_text(bag: FeatureBag, **_: Any) -> str:
+    named = _named_ring_or_tract(bag, "acs_median_hh_income_renter")
+    assert named is not None
+    label, _geo_type, _geo_code, value = named
+    return f"Renter median household income at the {label} is ${value.quantize(Decimal('1')):,.0f}."
+
+
+def _fact_renter_stock(bag: FeatureBag, **_: Any) -> bool:
+    return _named_ring_or_tract(bag, "acs_renter_occupied") is not None
+
+
+def _fact_renter_stock_text(bag: FeatureBag, **_: Any) -> str:
+    named = _named_ring_or_tract(bag, "acs_renter_occupied")
+    assert named is not None
+    label, _geo_type, _geo_code, value = named
+    return f"{value.quantize(Decimal('1')):,.0f} renter-occupied households at the {label}."
+
+
+def _fact_rent_burden(bag: FeatureBag, **_: Any) -> bool:
+    return _named_ring_or_tract(bag, "rent_burden_gt30") is not None
+
+
+def _fact_rent_burden_text(bag: FeatureBag, **_: Any) -> str:
+    named = _named_ring_or_tract(bag, "rent_burden_gt30")
+    assert named is not None
+    label, _geo_type, _geo_code, value = named
+    pct = (value * Decimal("100")).quantize(Decimal("1"))
+    return f"{pct}% of renter households at the {label} pay more than 30% of income on rent."
+
+
+def _fact_rent_vs_affordability(bag: FeatureBag, **_: Any) -> bool:
+    rent = _named_ring_or_tract(bag, "acs_median_gross_rent")
+    income = _named_ring_or_tract(bag, "acs_median_hh_income_renter")
+    if rent is None or income is None:
+        return False
+    if rent[1] != income[1] or rent[2] != income[2]:
+        return False
+    return bag.get("rent_to_income_gap", rent[1], rent[2]) is None
+
+
+def _fact_rent_vs_affordability_text(bag: FeatureBag, **_: Any) -> str:
+    rent = _named_ring_or_tract(bag, "acs_median_gross_rent")
+    income = _named_ring_or_tract(bag, "acs_median_hh_income_renter")
+    assert rent is not None and income is not None
+    label, _geo_type, _geo_code, rent_val = rent
+    afford = ((income[3] / Decimal("12")) * Decimal("0.30")).quantize(Decimal("1"))
+    text = (
+        f"Median gross rent at the {label} is ${rent_val.quantize(Decimal('1')):,.0f}/mo "
+        f"versus ${afford:,.0f}/mo at 30% of renter income"
+    )
+    fmr = bag.county_get("hud_fmr_2br")
+    if fmr is not None:
+        text += f"; county FMR 2BR is ${fmr.quantize(Decimal('1')):,.0f}"
+    return text + "."
+
+
 RULES: tuple[Rule, ...] = (
     Rule("affordability_no_headroom", "4", ("rent_to_income_gap", "acs_median_hh_income_renter"), _afford_no_headroom, _afford_no_headroom_text, "HIGH"),
     Rule("affordability_headroom", "4", ("rent_to_income_gap",), _afford_headroom, _afford_headroom_text),
@@ -399,7 +470,7 @@ RULES: tuple[Rule, ...] = (
     Rule("construction_share_high", "6", ("emp_construction_share",), _construction, _construction_text),
     Rule("tract_scale", "1", ("acs_renter_occupied",), _scale, _scale_text),
     Rule("flood_not_sfha", "2", ("flood_sfha",), _flood_dry, _flood_dry_text),
-    Rule("flood_in_sfha", "2", ("flood_sfha",), _flood_wet, _flood_wet_text),
+    Rule("flood_in_sfha", "2", ("flood_sfha",), _flood_wet, _flood_wet_text, "CRITICAL"),
     Rule("nri_rating", "2", ("nri_rating",), _nri, _nri_text),
     Rule("la_code_cycle", "7", (), _la_code_cycle, _la_code_cycle_text, "HIGH"),
     Rule("pep_recovery_not_growth", "6", ("pep_population",), _pep_recovery, _pep_recovery_text),
@@ -412,6 +483,17 @@ RULES: tuple[Rule, ...] = (
         _basis_text,
     ),
     Rule("systems_past_life", "7", (), _roof, _roof_text, "HIGH"),
+    Rule("fact_renter_income", "3", ("acs_median_hh_income_renter",), _fact_renter_income, _fact_renter_income_text, "INFO"),
+    Rule("fact_renter_stock", "3", ("acs_renter_occupied",), _fact_renter_stock, _fact_renter_stock_text, "INFO"),
+    Rule("fact_rent_burden_gt30", "3", ("rent_burden_gt30",), _fact_rent_burden, _fact_rent_burden_text, "INFO"),
+    Rule(
+        "fact_rent_vs_affordability",
+        "4",
+        ("acs_median_gross_rent", "acs_median_hh_income_renter"),
+        _fact_rent_vs_affordability,
+        _fact_rent_vs_affordability_text,
+        "INFO",
+    ),
 )
 
 

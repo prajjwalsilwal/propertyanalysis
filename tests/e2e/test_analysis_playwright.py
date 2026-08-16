@@ -60,13 +60,31 @@ def test_playwright_run_analysis_renders_verdict(live_server: str) -> None:
             page.fill("[data-testid='asking-price']", "5000000")
             page.click("[data-testid='run-analysis']")
             page.wait_for_selector("[data-testid='verdict']", timeout=30000)
-            assert "INDICATIVE_ONLY" in page.inner_text("[data-testid='mode']")
-            assert "current_egi" in page.content()
-            numbered = page.locator(".num")
+            text = page.inner_text("[data-testid='verdict']").lower()
+            assert "cannot buy" in text
+            body = page.content().lower()
+            assert "rent roll" in body
+            assert "t-12" in body or "insurance" in body
+            page.locator("[data-testid='appendix'] summary").click()
+            page.wait_for_selector("[data-testid='snapshot']")
+            numbered = page.locator("[data-testid='snapshot'] .num")
             assert numbered.count() > 0
             for i in range(numbered.count()):
                 title = numbered.nth(i).get_attribute("title")
                 assert title
+                classes = numbered.nth(i).get_attribute("class") or ""
+                assert "text-red" not in classes
+                assert "text-amber" not in classes
+            for severity in ("CRITICAL", "HIGH", "MEDIUM", "INFO"):
+                loc = page.locator(f"[data-testid='finding-{severity}']")
+                assert loc.count() > 0, severity
+            critical_class = page.locator("[data-testid='finding-CRITICAL']").first.get_attribute("class") or ""
+            high_class = page.locator("[data-testid='finding-HIGH']").first.get_attribute("class") or ""
+            medium_class = page.locator("[data-testid='finding-MEDIUM']").first.get_attribute("class") or ""
+            info_class = page.locator("[data-testid='finding-INFO']").first.get_attribute("class") or ""
+            assert critical_class != high_class
+            assert high_class != medium_class
+            assert medium_class != info_class
             browser.close()
     finally:
         asyncio.set_event_loop_policy(previous_policy)

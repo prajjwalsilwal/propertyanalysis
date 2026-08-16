@@ -186,4 +186,44 @@ Format: choice, rejected alternative, reason.
 
 **Why:** the product is a report a stranger can act on, not a confident-looking spreadsheet.
 
+## Severity ranks on the verdict; snapshot is appendix
+
+**Choice:** `Rule.severity` is `CRITICAL | HIGH | MEDIUM | INFO`. Verdict shows the three highest-severity findings. Remaining items group under worth-checking by severity. Snapshot grid is a collapsed appendix. Metric cells are never colored by magnitude.
+
+**Rejected:** coloring a high rent-burden percentage red; treating 2006 code-cycle as a verdict; leaving snapshot as the lead.
+
+**Why:** insurance, LURA, and an unverified ask stop the deal. A neighborhood statistic does not.
+
+## Ask is ASSUMED until LOI/PSA
+
+**Choice:** analysis `asking_price` and Peppermill `purchase_price` are ASSUMED. VERIFIED requires `source_name` containing LOI or PSA plus `source_url`, `retrieved_date`, and `entered_by`. UI copy: “An asking price is not a verified purchase price.”
+
+**Rejected:** treating the seller ask as a verified purchase price.
+
+**Why:** an asking price is a seller assertion.
+
+## SFHA, unknown LURA, and absent insurance quote are CRITICAL
+
+**Choice:** `flood_in_sfha` is CRITICAL. Missing `lura_recorded` is a CRITICAL gap; true + document is CRITICAL; false + provenance clears it. Absent `insurance_quote` is a first-class CRITICAL finding on the verdict, not a section-9 line. This product assumes federally backed or agency-path debt unless the user says otherwise.
+
+**Rejected:** INFO for unknown LURA; burying insurance under “go get these three.”
+
+**Why:** mandatory flood insurance and a recorded rent restriction change whether the deal exists.
+
+## SAFMR is ZIP-only; no county FMR fallback
+
+**Choice:** `hud_safmr_2br` is a ZIP metric. County `hud_fmr_2br` stays labeled county FMR. If Lake Charles is not on HUD’s SAFMR list, adapter status is `BLOCKED_EXTERNAL` with that reason.
+
+**Rejected:** copying county FMR into the SAFMR cell.
+
+**Why:** a silent fallback would look like a Small Area FMR that was never published.
+
+## NRI missing peril is BLOCKED_EXTERNAL, not zero
+
+**Choice:** hurricane / strong wind / coastal flood / riverine flood index + EAL are mapped from NRI fields (`HRCN_*`, `SWND_*`, `CFLD_*`, `RFLD_*`). An absent field is `BLOCKED_EXTERNAL` for that peril.
+
+**Rejected:** emitting 0 when the FeatureServer omits a column.
+
+**Why:** zero would look like no hazard.
+
 

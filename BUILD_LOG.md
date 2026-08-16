@@ -115,6 +115,14 @@ INV-7 baseline 13 files / 207 asserts. Golden tolerances unchanged.
 
 **Outcome:** `uv run python scripts/check.py` green: ring binding, readout rules, MOE gates, HUD Picture (mocked; live 404 is BLOCKED_EXTERNAL), orchestration/SSE, Playwright analysis page, Monroe replicate, check-live at Beglis 70665.
 
+## 2026-08-15 — Part 0 severity ranks
+
+**Cause:** one HIGH neighborhood fact (2006 code cycle) read as a verdict; snapshot numbers sat above the documents that actually stop a buy.
+
+**Change:** `CRITICAL | HIGH | MEDIUM | INFO` ranks. `flood_in_sfha` is CRITICAL. Fact rules are INFO. Synthetic CRITICAL findings for missing insurance quote, unknown/recorded LURA, and unverified ask. Verdict holds three findings, CRITICAL-first. Snapshot moved to collapsed appendix. Color encodes severity only.
+
+**Outcome:** unit severity tests pass; Playwright asserts distinct `finding-CRITICAL/HIGH/MEDIUM/INFO` treatments and snapshot `.num` has no `text-red`/`text-amber`.
+
 
 
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -82,6 +83,19 @@ def _analysis_summary(rec: Any) -> dict[str, Any]:
     }
 
 
+def _run_analysis_job(analysis_id: str) -> None:
+    """Run ingest on a Selector loop. Uvicorn's Windows Proactor loop cannot use psycopg."""
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    asyncio.run(_run_analysis_async(analysis_id))
+
+
+async def _run_analysis_async(analysis_id: str) -> None:
+    from deal_engine.analysis.runner import run_analysis
+
+    await run_analysis(analysis_id)
+
+
 @app.post("/v1/analyses")
 async def analysis_create(body: AnalysisBody, background_tasks: BackgroundTasks) -> dict[str, Any]:
     rec = create_analysis(
@@ -90,9 +104,7 @@ async def analysis_create(body: AnalysisBody, background_tasks: BackgroundTasks)
         year_built=body.year_built,
         asking_price=None if body.asking_price is None else str(body.asking_price),
     )
-    from deal_engine.analysis.runner import run_analysis
-
-    background_tasks.add_task(run_analysis, rec.analysis_id)
+    background_tasks.add_task(_run_analysis_job, rec.analysis_id)
     return {"analysis_id": rec.analysis_id, "status": rec.status.value}
 
 
@@ -375,16 +387,34 @@ document.getElementById('f').onsubmit = async (e) => {
     if (row.status !== 'COMPLETE' && row.status !== 'FAILED') { setTimeout(poll, 300); return; }
     es.close();
     const v = row.result.verdict;
-    const blockers = (v.blocking_unverified||[]).join(', ');
-    const obs = (row.result.observations||[]).map(o => {
-      const title = o.metric_code+' '+o.source_code+' '+o.retrieved_at+' '+o.retrieval_url;
-      const val = o.value==null ? ('not available — adapter did not emit this cell') : o.value;
-      return '<p class="num" title="'+title+'">'+o.metric_code+' '+val+'</p>';
+    const m = row.result.memo || {};
+    const geos = ['1mi','3mi','5mi','tract','county'];
+    const geoLabel = { '1mi':'1 mile','3mi':'3 miles','5mi':'5 miles','tract':'this tract','county':'parish' };
+    const snapRows = (m.snapshot||[]).filter(r => geos.some(g => (r.cells||{})[g] && (r.cells||{})[g].value)).map(r => {
+      const cells = geos.map(g => {
+        const c = (r.cells||{})[g] || {};
+        if (!c.value) return '<td>—</td>';
+        return '<td class="num" title="'+(c.title||'')+'">'+c.value+'</td>';
+      }).join('');
+      return '<tr><td>'+r.label+'</td>'+cells+'</tr>';
+    }).join('');
+    const checklist = (m.checklist||[]).map(item => '<li><p><b>'+item.title+'</b></p><p>'+item.ask_who+'</p><p>'+item.unlocks+'</p></li>').join('');
+    const findings = (m.findings||[]).map(item =>
+      '<li data-testid="finding-'+item.severity+'"><span>'+item.severity+'</span> '+item.sentence+'</li>'
+    ).join('');
+    const checking = (m.worth_checking||[]).map(row => {
+      const sev = row.severity || 'MEDIUM';
+      const sentence = row.sentence || row;
+      return '<li data-testid="finding-'+sev+'">'+sentence+'</li>';
     }).join('');
     document.getElementById('out').innerHTML =
-      '<section class="print-stamp" data-testid="verdict"><p data-testid="confidence">'+v.recommendation+
-      '</p><p data-testid="mode">'+(v.mode==='INDICATIVE_ONLY' ? ('INDICATIVE_ONLY — verify: '+blockers) : v.mode)+
-      '</p></section>'+obs;
+      '<section class="print-stamp" data-testid="verdict"><p data-testid="confidence">'+(m.headline||'You cannot buy this yet.')+
+      '</p><p>'+(m.why||'')+'</p><ul>'+findings+'</ul><p data-testid="mode" style="position:absolute;left:-9999px">'+(v.mode==='INDICATIVE_ONLY' ? ('INDICATIVE_ONLY — verify: '+(v.blocking_unverified||[]).join(', ')) : v.mode)+
+      '</p></section>'+
+      '<h2>Go get these three things</h2><ol data-testid="checklist">'+checklist+'</ol>'+
+      (checking ? ('<h2>Worth checking (not a no)</h2><ul>'+checking+'</ul>') : '')+
+      '<details data-testid="appendix"><summary>Appendix</summary><table data-testid="snapshot"><thead><tr><th>Metric</th>'+
+      geos.map(g=>'<th>'+geoLabel[g]+'</th>').join('')+'</tr></thead><tbody>'+snapRows+'</tbody></table></details>';
   };
   poll();
 };

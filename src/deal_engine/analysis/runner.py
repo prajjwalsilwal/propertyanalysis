@@ -14,6 +14,7 @@ from deal_engine.geo.address import normalize_address
 from deal_engine.markets import list_markets, load_market
 from deal_engine.readout.engine import render_readout
 from deal_engine.readout.features import FeatureBag
+from deal_engine.readout.memo import SEVERITY_RANK, build_memo
 from deal_engine.report import require_subject_rings
 from deal_engine.underwrite.engine import underwrite
 from deal_engine.underwrite.peppermill import peppermill_deal
@@ -142,7 +143,22 @@ async def _run_live(rec: AnalysisRecord, *, engine: Any | None = None, client: A
         },
         "observations": report["observations"],
         "verdict": _verdict(underwrite_view, readout.sentences),
+        "memo": _memo_payload(
+            bag,
+            readout,
+            asking=asking,
+            blocking=blocking,
+            adapter_runs=[
+                {"adapter": run.adapter, "status": run.status, "error": run.error}
+                for run in summary.runs
+            ],
+            mode=None if underwrite_view is None else str(underwrite_view.get("mode")),
+            insurance_absent=_insurance_absent(underwrite_view),
+            lura_recorded=None,
+            purchase_verified=False,
+        ),
     }
+    _sync_verdict_findings(rec.result)
     rec.status = AnalysisStatus.COMPLETE
     emit(rec, "READOUT", "Writing the report", "SUCCESS")
     emit(rec, "COMPLETE", "Analysis complete", "COMPLETE")
@@ -200,7 +216,7 @@ def _first(observations: list[dict[str, Any]], geo_type: str) -> str | None:
 def _verdict(underwrite_view: dict[str, Any] | None, sentences: list[Any]) -> dict[str, Any]:
     findings = sorted(
         [{"severity": s.severity, "sentence": s.sentence, "rule_code": s.rule_code} for s in sentences],
-        key=lambda row: 0 if row["severity"] == "HIGH" else 1,
+        key=lambda row: SEVERITY_RANK.get(row["severity"], 9),
     )[:3]
     if underwrite_view is None:
         return {
@@ -217,6 +233,48 @@ def _verdict(underwrite_view: dict[str, Any] | None, sentences: list[Any]) -> di
         "blocking_unverified": underwrite_view["blocking_unverified"],
         "findings": findings,
     }
+
+
+def _memo_payload(
+    bag: FeatureBag,
+    readout: Any,
+    *,
+    asking: Decimal | None,
+    blocking: list[str],
+    adapter_runs: list[dict[str, Any]],
+    mode: str | None,
+    insurance_absent: bool = True,
+    lura_recorded: bool | None = None,
+    purchase_verified: bool = False,
+) -> dict[str, Any]:
+    return build_memo(
+        bag=bag,
+        fired=list(readout.sentences),
+        asking_price=asking,
+        blocking_unverified=blocking,
+        adapter_runs=adapter_runs,
+        gaps=list(readout.gaps),
+        mode=mode,
+        insurance_absent=insurance_absent,
+        lura_recorded=lura_recorded,
+        purchase_verified=purchase_verified,
+    ).as_dict()
+
+
+def _sync_verdict_findings(result: dict[str, Any]) -> None:
+    memo = result.get("memo") or {}
+    verdict = result.get("verdict")
+    if isinstance(verdict, dict) and memo.get("findings") is not None:
+        verdict["findings"] = list(memo["findings"])
+
+
+def _insurance_absent(underwrite_view: dict[str, Any] | None) -> bool:
+    if underwrite_view is None:
+        return True
+    inputs = underwrite_view.get("inputs") or {}
+    quote = inputs.get("insurance_quote") or {}
+    status = str(quote.get("quote_status") or quote.get("status") or "ABSENT")
+    return status == "ABSENT"
 
 
 def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
@@ -238,6 +296,30 @@ def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
                 "geo_code": "22019003300",
                 "value": "782",
                 "moe": "120",
+                "vintage": "acs5_2023",
+                "retrieved_at": "2026-08-15T00:00:00+00:00",
+                "retrieval_url": "https://www2.census.gov/programs-surveys/acs/",
+                "source_code": "census_acs",
+                "subject_address": rec.address,
+            },
+            {
+                "metric_code": "acs_median_hh_income_renter",
+                "geo_type": "ring",
+                "geo_code": "1mi",
+                "value": "32000",
+                "moe": "2100",
+                "vintage": "acs5_2023",
+                "retrieved_at": "2026-08-15T00:00:00+00:00",
+                "retrieval_url": "https://www2.census.gov/programs-surveys/acs/",
+                "source_code": "census_acs",
+                "subject_address": rec.address,
+            },
+            {
+                "metric_code": "acs_median_gross_rent",
+                "geo_type": "ring",
+                "geo_code": "1mi",
+                "value": "900",
+                "moe": "40",
                 "vintage": "acs5_2023",
                 "retrieved_at": "2026-08-15T00:00:00+00:00",
                 "retrieval_url": "https://www2.census.gov/programs-surveys/acs/",
@@ -298,7 +380,21 @@ def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
         }
         if rec.units
         else None,
-        "readout": {"text": readout.text, "sections": readout.sections, "sentences": [], "gaps": readout.gaps},
+        "readout": {
+            "text": readout.text,
+            "sections": readout.sections,
+            "sentences": [
+                {
+                    "rule_code": s.rule_code,
+                    "section": s.section,
+                    "sentence": s.sentence,
+                    "severity": s.severity,
+                    "metrics": list(s.metrics),
+                }
+                for s in readout.sentences
+            ],
+            "gaps": readout.gaps,
+        },
         "observations": bag.rows,
         "verdict": {
             "recommendation": "WATCH (MIXED — 4 of 14 inputs verified)",
@@ -306,10 +402,23 @@ def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
             "max_supportable_price": None,
             "blocking_unverified": blocking if rec.units else ["units", "year_built", "asking_price"],
             "findings": [
-                {"severity": "HIGH", "sentence": readout.sections.get("7", ""), "rule_code": "sample"}
+                {"severity": s.severity, "sentence": s.sentence, "rule_code": s.rule_code}
+                for s in readout.sentences[:3]
             ],
         },
+        "memo": _memo_payload(
+            bag,
+            readout,
+            asking=asking,
+            blocking=blocking if rec.units else ["units", "year_built", "asking_price"],
+            adapter_runs=[{"adapter": "bea_regional", "status": "BLOCKED_EXTERNAL", "error": "BEA_API_KEY missing"}],
+            mode="INDICATIVE_ONLY" if rec.units else "MARKET_ONLY",
+            insurance_absent=True,
+            lura_recorded=None,
+            purchase_verified=False,
+        ),
     }
+    _sync_verdict_findings(rec.result)
     rec.status = AnalysisStatus.COMPLETE
     emit(rec, "READOUT", "Writing the report", "SUCCESS")
     emit(rec, "COMPLETE", "Analysis complete", "COMPLETE")

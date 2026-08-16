@@ -267,3 +267,52 @@ def test_determinism_byte_identical() -> None:
     a = render_readout(bag).text
     b = render_readout(bag).text
     assert a == b
+
+
+def test_fact_renter_income_names_1mi_when_present() -> None:
+    bag = _bag(**{"acs_median_hh_income_renter|ring|1mi": "32000"})
+    fired = fire_rules(bag)
+    sentences = [item.sentence for item in fired if item.rule_code == "fact_renter_income"]
+    assert sentences
+    assert "32000" in sentences[0] or "32,000" in sentences[0]
+    assert "1-mile" in sentences[0] or "1mi" in sentences[0]
+    assert "tract" not in sentences[0]
+
+
+def test_fact_renter_income_names_tract_and_does_not_pretend_1mi() -> None:
+    bag = _bag(**{"acs_median_hh_income_renter|tract|22019003300": "35000"})
+    fired = fire_rules(bag)
+    sentences = [item.sentence for item in fired if item.rule_code == "fact_renter_income"]
+    assert sentences
+    assert "tract" in sentences[0]
+    assert "1-mile" not in sentences[0] and "1mi" not in sentences[0]
+    result = render_readout(bag)
+    assert result.sections["3"] != "not available — no rule fired and no inputs present"
+    assert "35000" in result.sections["3"] or "35,000" in result.sections["3"]
+
+
+def test_fact_rent_vs_affordability_only_when_gap_missing() -> None:
+    same_geo = _bag(
+        **{
+            "acs_median_gross_rent|ring|1mi": "900",
+            "acs_median_hh_income_renter|ring|1mi": "36000",
+            "hud_fmr_2br|county|22019": "1100",
+        }
+    )
+    with_gap = _bag(
+        **{
+            "acs_median_gross_rent|ring|1mi": "900",
+            "acs_median_hh_income_renter|ring|1mi": "36000",
+            "rent_to_income_gap|ring|1mi": "-50",
+            "hud_fmr_2br|county|22019": "1100",
+        }
+    )
+    facts = [item.rule_code for item in fire_rules(same_geo)]
+    assert "fact_rent_vs_affordability" in facts
+    assert "fact_rent_vs_affordability" not in [item.rule_code for item in fire_rules(with_gap)]
+    sentence = next(item.sentence for item in fire_rules(same_geo) if item.rule_code == "fact_rent_vs_affordability")
+    assert "900" in sentence
+    assert "1-mile" in sentence or "1mi" in sentence
+    result = render_readout(same_geo)
+    assert result.sections["4"] != "not available — no rule fired and no inputs present"
+

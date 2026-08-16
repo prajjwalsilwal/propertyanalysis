@@ -43,6 +43,12 @@ def test_post_queues_and_completes_with_named_blocked_adapter() -> None:
         assert "current_egi" in got["result"]["verdict"]["blocking_unverified"]
         section9 = got["result"]["readout"]["sections"]["9"]
         assert "bea_regional" in section9
+        memo = got["result"]["memo"]
+        assert memo["decision"] in {"WATCH", "PASS"}
+        assert memo["decision"] != "BUY"
+        assert "current_egi" in memo["cannot_buy"]
+        assert memo["snapshot"]
+        assert "1mi" in memo["snapshot"][0]["cells"]
         listed = client.get("/v1/analyses").json()["analyses"]
         assert listed[0]["analysis_id"] == analysis_id
 
