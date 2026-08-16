@@ -2,11 +2,20 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from deal_engine.constants import (
+    COMP_OCCUPANCY_GAP_POINTS,
+    DEFAULT_HOLD_YEARS,
+    DEFAULT_SUBJECT_OCCUPANCY,
+    FEMA_DISASTER_COUNT_HIGH,
+    NOAA_DAMAGE_HIGH_USD,
+)
 from deal_engine.readout.features import FeatureBag
 from deal_engine.readout.stats import significantly_different, wide_moe
 
@@ -111,6 +120,7 @@ def _voucher_text(bag: FeatureBag, **_: Any) -> str:
         "the burden figure suggests. VERIFY against HUD Picture of Subsidized "
         "Households and the rent roll before underwriting either reading."
         + _hud_picture_clause(bag)
+        + _chas_clause(bag)
     )
 
 
@@ -125,6 +135,17 @@ def _hud_picture_clause(bag: FeatureBag) -> str:
     if vouchers is not None:
         extra += f" including {vouchers.quantize(Decimal('1'))} voucher units"
     return extra + " at this geography (confirming evidence, not a substitute for the rent roll)."
+
+
+def _chas_clause(bag: FeatureBag) -> str:
+    burden = bag.tract_get("chas_renter_eli_burden_gt30")
+    if burden is None:
+        return ""
+    pct = (burden * Decimal("100")).quantize(Decimal("1"))
+    return (
+        f" CHAS 2018-2022 shows {pct}% of extremely low-income renter households in this tract "
+        "pay more than 30% of income (corroboration, not an independent trigger)."
+    )
 
 
 def _lihtc_above(bag: FeatureBag, **_: Any) -> bool:
@@ -595,6 +616,129 @@ def _fact_rent_vs_affordability_text(bag: FeatureBag, **_: Any) -> str:
     return text + "."
 
 
+def _occupancy_points(raw: Decimal | None) -> Decimal | None:
+    if raw is None:
+        return None
+    if raw <= 1:
+        return raw * Decimal("100")
+    return raw
+
+
+def _subsidy_expiring(
+    bag: FeatureBag,
+    *,
+    hold_years: int | None = None,
+    **_: Any,
+) -> bool:
+    units = bag.get("units_expiring_within_5yr", "ring", "3mi")
+    if units is None:
+        units = bag.tract_get("units_expiring_within_5yr")
+    if units is None or units <= 0:
+        return False
+    years = hold_years if hold_years is not None else DEFAULT_HOLD_YEARS
+    row = bag.row("units_expiring_within_5yr", "ring", "3mi") or bag.row(
+        "units_expiring_within_5yr", "tract", bag.tract
+    )
+    earliest = _earliest_expiration(row)
+    try:
+        horizon = date.today().replace(year=date.today().year + years)
+    except ValueError:
+        horizon = date(date.today().year + years, 12, 31)
+    if earliest is None:
+        return years >= DEFAULT_HOLD_YEARS
+    return earliest <= horizon
+
+
+def _earliest_expiration(row: dict[str, Any] | None) -> date | None:
+    if row is None:
+        return None
+    raw = row.get("value_text") or ""
+    try:
+        payload = json.loads(str(raw))
+    except json.JSONDecodeError:
+        return None
+    iso = payload.get("earliest_expiration") if isinstance(payload, dict) else None
+    if not iso:
+        return None
+    try:
+        return date.fromisoformat(str(iso)[:10])
+    except ValueError:
+        return None
+
+
+def _subsidy_expiring_text(
+    bag: FeatureBag,
+    *,
+    hold_years: int | None = None,
+    **_: Any,
+) -> str:
+    units = bag.get("units_expiring_within_5yr", "ring", "3mi") or bag.tract_get("units_expiring_within_5yr") or Decimal("0")
+    years = hold_years if hold_years is not None else DEFAULT_HOLD_YEARS
+    return (
+        f"{units.quantize(Decimal('1'))} HUD multifamily assisted units in the 3-mile ring have "
+        f"contracts expiring within the {years}-year hold. That is a subsidy-roll risk, not a market no."
+    )
+
+
+def _comp_occupancy_gap(
+    bag: FeatureBag,
+    *,
+    current_occupancy: Decimal | None = None,
+    **_: Any,
+) -> bool:
+    median = bag.parcel_get("comp_occupancy_median")
+    subject = _occupancy_points(
+        current_occupancy if current_occupancy is not None else Decimal(DEFAULT_SUBJECT_OCCUPANCY)
+    )
+    comp = _occupancy_points(median)
+    if subject is None or comp is None:
+        return False
+    return (comp - subject) > Decimal(COMP_OCCUPANCY_GAP_POINTS)
+
+
+def _comp_occupancy_gap_text(
+    bag: FeatureBag,
+    *,
+    current_occupancy: Decimal | None = None,
+    **_: Any,
+) -> str:
+    median = _occupancy_points(bag.parcel_get("comp_occupancy_median")) or Decimal("0")
+    subject = _occupancy_points(
+        current_occupancy if current_occupancy is not None else Decimal(DEFAULT_SUBJECT_OCCUPANCY)
+    ) or Decimal("0")
+    gap = (median - subject).quantize(Decimal("1"))
+    return (
+        f"Called rent comps occupy at {median.quantize(Decimal('1'))}% versus the subject's "
+        f"{subject.quantize(Decimal('1'))}% ({gap} points). That is the value-add occupancy thesis, not a market no."
+    )
+
+
+def _fema_disaster_high(bag: FeatureBag, **_: Any) -> bool:
+    count = bag.county_get("fema_disaster_count")
+    return count is not None and count >= Decimal(FEMA_DISASTER_COUNT_HIGH)
+
+
+def _fema_disaster_high_text(bag: FeatureBag, **_: Any) -> str:
+    count = bag.county_get("fema_disaster_count") or Decimal("0")
+    return (
+        f"OpenFEMA lists {count.quantize(Decimal('1'))} disaster declarations for this parish "
+        f"(threshold {FEMA_DISASTER_COUNT_HIGH}, not a US-median comparison)."
+    )
+
+
+def _noaa_damage_high(bag: FeatureBag, **_: Any) -> bool:
+    damage = bag.county_get("noaa_damage_property_usd")
+    return damage is not None and damage >= Decimal(NOAA_DAMAGE_HIGH_USD)
+
+
+def _noaa_damage_high_text(bag: FeatureBag, **_: Any) -> str:
+    damage = bag.county_get("noaa_damage_property_usd") or Decimal("0")
+    return (
+        f"NOAA Storm Events property damage in this parish over 20 years is "
+        f"${damage.quantize(Decimal('1')):,.0f} (threshold ${NOAA_DAMAGE_HIGH_USD:,}, not a US-median comparison)."
+    )
+
+
 RULES: tuple[Rule, ...] = (
     Rule("affordability_no_headroom", "4", ("rent_to_income_gap", "acs_median_hh_income_renter"), _afford_no_headroom, _afford_no_headroom_text, "HIGH"),
     Rule("affordability_headroom", "4", ("rent_to_income_gap",), _afford_headroom, _afford_headroom_text),
@@ -701,6 +845,38 @@ RULES: tuple[Rule, ...] = (
         _pipeline_3mi_text,
         "HIGH",
     ),
+    Rule(
+        "subsidy_expiring_in_hold",
+        "5",
+        ("units_expiring_within_5yr",),
+        _subsidy_expiring,
+        _subsidy_expiring_text,
+        "HIGH",
+    ),
+    Rule(
+        "comp_occupancy_gap",
+        "5",
+        ("comp_occupancy_median",),
+        _comp_occupancy_gap,
+        _comp_occupancy_gap_text,
+        "HIGH",
+    ),
+    Rule(
+        "fema_disaster_count_high",
+        "2",
+        ("fema_disaster_count",),
+        _fema_disaster_high,
+        _fema_disaster_high_text,
+        "HIGH",
+    ),
+    Rule(
+        "noaa_storm_damage_high",
+        "2",
+        ("noaa_damage_property_usd",),
+        _noaa_damage_high,
+        _noaa_damage_high_text,
+        "HIGH",
+    ),
 )
 
 
@@ -710,8 +886,19 @@ def fire_rules(
     deal_units: int | None = None,
     year_built: int | None = None,
     asking_price: Decimal | None = None,
+    hold_years: int | None = None,
+    current_occupancy: Decimal | None = None,
+    in_place_rent_2br: Decimal | None = None,
 ) -> list[Fired]:
-    ctx = {"deal_units": deal_units, "year_built": year_built, "asking_price": asking_price}
+    _ = in_place_rent_2br
+    ctx = {
+        "deal_units": deal_units,
+        "year_built": year_built,
+        "asking_price": asking_price,
+        "hold_years": hold_years,
+        "current_occupancy": current_occupancy,
+        "in_place_rent_2br": in_place_rent_2br,
+    }
     out: list[Fired] = []
     for rule in RULES:
         missing = [m for m in rule.required if not _present(bag, m)]

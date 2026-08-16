@@ -242,4 +242,52 @@ Format: choice, rejected alternative, reason.
 
 **Why:** the token is for USPS and other USER datasets; FMR/IL already have a no-token publication.
 
+## No NHPD scrape
+
+**Choice:** skip National Housing Preservation Database. `units_expiring_within_5yr` comes from HUD Multifamily / Section 8 contract expiration dates inside the 3-mile ring (lat/lon or geocoded LA/Calcasieu rows only). Missing coords skip the row; they are not written as zero.
+
+**Rejected:** logging into preservationdatabase.org or inventing LIHTC 15-year expirations from allocation year.
+
+**Why:** NHPD has no public API.
+
+## ZORI/ZHVI are ZIP indexes
+
+**Choice:** metric names `zori_index` and `zhvi_index` at `geo_type=zcta`. UI copy says they are indexes, not a rent roll or a sale. Missing ZIP is `BLOCKED_EXTERNAL`.
+
+**Rejected:** copying ACS, FMR, or county ZHVI into a missing ZIP cell.
+
+**Why:** a silent fallback would look like a Zillow ZIP series that was never published.
+
+## Comp rents are called, not scraped
+
+**Choice:** rent comps exist only via the manual survey panel with five-field provenance. `subject_rent_vs_comp_median` is skipped unless the analysis has an in-place 2BR rent. Occupancy rule is HIGH when survey median exceeds subject occupancy by more than 8 points (subject default 78% ASSUMED). Expiring-subsidy rule is HIGH when 3-mile `units_expiring_within_5yr` > 0 and any of those contracts expire within `hold_years` (default 5).
+
+**Rejected:** scraping listing sites; substituting ACS rent for the subject; treating occupancy gap as a market no.
+
+**Why:** competitor rents are not a public bulk file, and occupancy gap is the value-add thesis.
+
+## Storm HIGH thresholds are documented counts, not US medians
+
+**Choice:** `fema_disaster_count_high` fires at ≥ 10 OpenFEMA declarations for the county. `noaa_storm_damage_high` fires at ≥ $10,000,000 NOAA Storm Events property damage over the last 20 years.
+
+**Rejected:** comparing to a US median without a national series in the store.
+
+**Why:** a relative rank would be invented.
+
+## HUD MF geocode cap
+
+**Choice:** after filtering to Louisiana + county 019, geocode at most 40 rows that lack lat/lon, preferring the subject ZIP/city. Remaining rows without coords are skipped, not written as zero.
+
+**Rejected:** geocoding every Calcasieu HUD MF property on a live ingest.
+
+**Why:** the property extract has no coordinates; unbounded Census Geocoder calls made `check-live` hang.
+
+## HUD MF national Excel is filtered while parsing
+
+**Choice:** `parse_xlsx_table` uses `ElementTree.iterparse` and an optional `keep` callback. HUD MF materializes only Louisiana + county 019 property rows, then contract rows whose `property_id` is in that set. CHAS writes the 226 MB tract zip to a tempfile and scans Table 8 for the subject tract.
+
+**Rejected:** building the full national worksheet tree in memory (`fromstring` of `activeportfoliopropdata.xlsx`).
+
+**Why:** the unfiltered parse held ~5.8 GB and never finished `check-live`.
+
 

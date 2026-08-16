@@ -100,6 +100,8 @@ export const api = {
     units?: number;
     year_built?: number;
     asking_price?: string;
+    current_occupancy?: string;
+    in_place_rent_2br?: string;
   }) => {
     const res = await fetch("/v1/analyses", {
       method: "POST",
@@ -165,6 +167,50 @@ export const api = {
     });
     if (!res.ok) throw new Error(`comps ${res.status}`);
     return res.json() as Promise<{ comps: unknown[]; memo: MemoView; result: AnalysisResult }>;
+  },
+  postCompSurvey: async (
+    id: string,
+    body: {
+      name: string;
+      address: string;
+      units?: number;
+      year_built?: number;
+      rent_studio?: string;
+      rent_1br?: string;
+      rent_2br?: string;
+      rent_3br?: string;
+      concessions?: string;
+      occupancy?: string;
+      survey_date: string;
+      source_url: string;
+      source_name: string;
+      retrieved_date: string;
+      entered_by: string;
+    },
+  ) => {
+    const res = await fetch(`/v1/analyses/${id}/comp-surveys`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`comp-surveys ${res.status}`);
+    return res.json() as Promise<{ comp_surveys: unknown[]; memo: MemoView; result: AnalysisResult }>;
+  },
+  patchAnalysis: async (
+    id: string,
+    body: {
+      in_place_rent_2br?: string;
+      current_occupancy?: string;
+      hold_years?: number;
+    },
+  ) => {
+    const res = await fetch(`/v1/analyses/${id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`analysis patch ${res.status}`);
+    return res.json() as Promise<unknown>;
   },
 };
 

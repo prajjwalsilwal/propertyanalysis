@@ -42,6 +42,36 @@ def build_client(*, timeout: float = HTTP_TIMEOUT_SECONDS) -> httpx.AsyncClient:
     )
 
 
+async def probe_url(client: httpx.AsyncClient, url: str) -> tuple[int, bool]:
+    """Confirm a URL returns 200 without downloading the rest of a large body."""
+    delay = INITIAL_BACKOFF_SECONDS
+    last_error: Exception | None = None
+    for attempt in range(MAX_RETRY_ATTEMPTS):
+        try:
+            async with client.stream("GET", url) as response:
+                if response.status_code in RETRY_STATUS and attempt < MAX_RETRY_ATTEMPTS - 1:
+                    wait = _retry_after_seconds(response, delay)
+                    await response.aclose()
+                    await asyncio.sleep(wait)
+                    delay *= BACKOFF_MULTIPLIER
+                    continue
+                got_body = False
+                async for chunk in response.aiter_bytes():
+                    got_body = bool(chunk)
+                    break
+                return response.status_code, got_body
+        except httpx.TransportError as exc:
+            last_error = exc
+            if attempt >= MAX_RETRY_ATTEMPTS - 1:
+                raise
+            await asyncio.sleep(delay)
+            delay *= BACKOFF_MULTIPLIER
+    if last_error is not None:
+        raise last_error
+    msg = "probe_url exhausted without a response"
+    raise RuntimeError(msg)
+
+
 def _retry_after_seconds(response: httpx.Response, fallback: float) -> float:
     raw = response.headers.get("Retry-After")
     if raw is None:

@@ -45,8 +45,19 @@ def render_readout(
     asking_price: Decimal | None = None,
     blocking_unverified: list[str] | None = None,
     adapter_runs: list[dict[str, Any]] | None = None,
+    hold_years: int | None = None,
+    current_occupancy: Decimal | None = None,
+    in_place_rent_2br: Decimal | None = None,
 ) -> Readout:
-    fired = fire_rules(bag, deal_units=deal_units, year_built=year_built, asking_price=asking_price)
+    fired = fire_rules(
+        bag,
+        deal_units=deal_units,
+        year_built=year_built,
+        asking_price=asking_price,
+        hold_years=hold_years,
+        current_occupancy=current_occupancy,
+        in_place_rent_2br=in_place_rent_2br,
+    )
     gaps = gaps_for(bag)
     by_section: dict[str, list[str]] = {num: [] for num, _title in SECTIONS}
     if asking_price is not None and deal_units:

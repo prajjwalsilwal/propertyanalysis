@@ -51,6 +51,17 @@ ACS_VARIABLES: tuple[tuple[str, str, str, str], ...] = (
     ("B25064_001", "acs_median_gross_rent", "usd", "Median gross rent"),
     ("B25119_002", "acs_median_hh_income_owner", "usd", "Median household income, owner-occupied"),
     ("B25119_003", "acs_median_hh_income_renter", "usd", "Median household income, renter-occupied"),
+    ("B25002_001", "acs_housing_units", "units", "Total housing units (ACS)"),
+    ("B25002_003", "acs_vacant_units", "units", "Vacant housing units (ACS, not USPS)"),
+    ("B25024_001", "acs_units_in_structure_universe", "units", "Units in structure universe"),
+    ("B25024_007", "acs_units_5_9", "units", "Units in 5-9 unit structures"),
+    ("B25024_008", "acs_units_10_19", "units", "Units in 10-19 unit structures"),
+    ("B25024_009", "acs_units_20_49", "units", "Units in 20-49 unit structures"),
+    ("B25024_010", "acs_units_50_plus", "units", "Units in 50+ unit structures"),
+    ("B25034_001", "acs_year_built_universe", "units", "Year structure built universe"),
+    ("B25034_002", "acs_built_2020_later", "units", "Built 2020 or later"),
+    ("B25034_003", "acs_built_2010_2019", "units", "Built 2010 to 2019"),
+    ("B25034_004", "acs_built_2000_2009", "units", "Built 2000 to 2009"),
 )
 
 ACS_MEDIAN_METRICS: frozenset[str] = frozenset(
@@ -63,6 +74,34 @@ ACS_MEDIAN_METRICS: frozenset[str] = frozenset(
 )
 
 
+ACS_RATE_METRICS: tuple[MetricDef, ...] = (
+    MetricDef(
+        code="acs_vacancy_rate",
+        name="ACS vacancy rate",
+        unit="ratio",
+        description="ACS vacant housing units / total housing units. Not USPS vacancy.",
+    ),
+    MetricDef(
+        code="acs_units_5plus_share",
+        name="Share of units in 5+ unit structures",
+        unit="ratio",
+        description="ACS B25024 units in 5+ unit buildings / universe.",
+    ),
+    MetricDef(
+        code="acs_units_20plus_share",
+        name="Share of units in 20+ unit structures",
+        unit="ratio",
+        description="ACS B25024 units in 20+ unit buildings / universe.",
+    ),
+    MetricDef(
+        code="acs_year_built_2000_later_share",
+        name="Share of units built 2000 or later",
+        unit="ratio",
+        description="ACS B25034 units built 2000 or later / universe.",
+    ),
+)
+
+
 class CensusACSAdapter:
     code = "census_acs"
     tier: Literal["A", "B", "C", "D"] = "A"
@@ -70,7 +109,7 @@ class CensusACSAdapter:
     metrics: Sequence[MetricDef] = tuple(
         MetricDef(code=code, name=desc, unit=unit, description=desc)
         for _var, code, unit, desc in ACS_VARIABLES
-    )
+    ) + ACS_RATE_METRICS
 
     def __init__(self, client: httpx.AsyncClient, api_key: str) -> None:
         self._client = client
@@ -194,7 +233,17 @@ class CensusACSAdapter:
                 retrieval_url=last_url,
                 quality_flag=None if value is not None else "SUPPRESSED",
             )
-
+        for obs in _rate_observations(
+            county_values,
+            geo_type="county",
+            geo_code=geo.county,
+            geo_name=geo.names.get("county"),
+            period_start=period_start,
+            period_end=period_end,
+            vintage=vintage,
+            retrieval_url=last_url,
+        ):
+            yield obs
         gaz_response = await request_with_retry(self._client, "GET", GAZETTEER_TRACT_ZIP_URL)
         if gaz_response.status_code != 200:
             raise AdapterBlockedError(
@@ -237,6 +286,17 @@ class CensusACSAdapter:
                     retrieval_url=last_url,
                     quality_flag=None if value is not None else "SUPPRESSED",
                 )
+            for obs in _rate_observations(
+                values,
+                geo_type="tract",
+                geo_code=geoid,
+                geo_name=geoid,
+                period_start=period_start,
+                period_end=period_end,
+                vintage=vintage,
+                retrieval_url=last_url,
+            ):
+                yield obs
 
         if not tract_payloads:
             raise AdapterBlockedError(self.code, f"ACS summary had no tract rows for {geo.county}")
@@ -279,6 +339,103 @@ class CensusACSAdapter:
                     quality_flag=None if value is not None else "SUPPRESSED",
                     subject_address=geo.address,
                 )
+            ring_values: dict[str, tuple[Decimal | None, Decimal | None]] = {
+                code: (_aggregate_ring(member_payloads, code), None)
+                for _var, code, _unit, _desc in ACS_VARIABLES
+            }
+            for obs in _rate_observations(
+                ring_values,
+                geo_type="ring",
+                geo_code=ring_code,
+                geo_name=f"{miles}-mile ring",
+                period_start=period_start,
+                period_end=period_end,
+                vintage=f"{vintage}:ring_{miles}mi",
+                retrieval_url=last_url,
+                subject_address=geo.address,
+            ):
+                yield obs
+
+
+def _share(part: Decimal | None, whole: Decimal | None) -> Decimal | None:
+    if part is None or whole is None or whole == 0:
+        return None
+    return part / whole
+
+
+def _value_of(
+    values: dict[str, tuple[Decimal | None, Decimal | None]], metric: str
+) -> Decimal | None:
+    pair = values.get(metric)
+    if pair is None:
+        return None
+    return pair[0]
+
+
+def _rate_observations(
+    values: dict[str, tuple[Decimal | None, Decimal | None]],
+    *,
+    geo_type: str,
+    geo_code: str,
+    geo_name: str | None,
+    period_start: date,
+    period_end: date,
+    vintage: str,
+    retrieval_url: str,
+    subject_address: str | None = None,
+) -> list[Observation]:
+    housing = _value_of(values, "acs_housing_units")
+    vacant = _value_of(values, "acs_vacant_units")
+    struct_u = _value_of(values, "acs_units_in_structure_universe")
+    five_plus = None
+    twenty_plus = None
+    if struct_u is not None:
+        bins_5 = [
+            _value_of(values, "acs_units_5_9"),
+            _value_of(values, "acs_units_10_19"),
+            _value_of(values, "acs_units_20_49"),
+            _value_of(values, "acs_units_50_plus"),
+        ]
+        if all(item is not None for item in bins_5):
+            five_plus = sum((item for item in bins_5 if item is not None), Decimal("0"))
+        bins_20 = [_value_of(values, "acs_units_20_49"), _value_of(values, "acs_units_50_plus")]
+        if all(item is not None for item in bins_20):
+            twenty_plus = sum((item for item in bins_20 if item is not None), Decimal("0"))
+    built_u = _value_of(values, "acs_year_built_universe")
+    built_2000 = None
+    if built_u is not None:
+        bins_y = [
+            _value_of(values, "acs_built_2020_later"),
+            _value_of(values, "acs_built_2010_2019"),
+            _value_of(values, "acs_built_2000_2009"),
+        ]
+        if all(item is not None for item in bins_y):
+            built_2000 = sum((item for item in bins_y if item is not None), Decimal("0"))
+    mapping = (
+        ("acs_vacancy_rate", _share(vacant, housing)),
+        ("acs_units_5plus_share", _share(five_plus, struct_u)),
+        ("acs_units_20plus_share", _share(twenty_plus, struct_u)),
+        ("acs_year_built_2000_later_share", _share(built_2000, built_u)),
+    )
+    out: list[Observation] = []
+    for code, value in mapping:
+        if value is None:
+            continue
+        out.append(
+            Observation(
+                geo_type=geo_type,
+                geo_code=geo_code,
+                geo_name=geo_name,
+                metric_code=code,
+                period_start=period_start,
+                period_end=period_end,
+                value=value,
+                vintage=vintage,
+                retrieval_url=retrieval_url,
+                subject_address=subject_address,
+            )
+        )
+    return out
 
 
 def _aggregate_ring(members: list[dict[str, object]], metric_code: str) -> Decimal | None:

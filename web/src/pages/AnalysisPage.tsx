@@ -178,8 +178,172 @@ function ParcelPanel({
           data-testid="parcel-save"
           type="submit"
           className="w-fit rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white"
+          disabled={!sourceUrl || !sourceName || !retrievedDate || !enteredBy || !assessed}
         >
           {save.isPending ? "Saving…" : "Save parcel fact"}
+        </button>
+      </form>
+    </section>
+  );
+}
+
+function CompSurveyPanel({
+  analysisId,
+  onSaved,
+}: {
+  analysisId: string;
+  onSaved: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
+  const [rent2br, setRent2br] = useState("");
+  const [occupancy, setOccupancy] = useState("");
+  const [concessions, setConcessions] = useState("");
+  const [surveyDate, setSurveyDate] = useState("2026-08-16");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [sourceName, setSourceName] = useState("");
+  const [retrievedDate, setRetrievedDate] = useState("2026-08-16");
+  const [enteredBy, setEnteredBy] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const ready = Boolean(name && address && rent2br && sourceUrl && sourceName && retrievedDate && enteredBy);
+  const save = useMutation({
+    mutationFn: () =>
+      api.postCompSurvey(analysisId, {
+        name,
+        address,
+        rent_2br: rent2br,
+        occupancy: occupancy || undefined,
+        concessions: concessions || undefined,
+        survey_date: surveyDate,
+        source_url: sourceUrl,
+        source_name: sourceName,
+        retrieved_date: retrievedDate,
+        entered_by: enteredBy,
+      }),
+    onSuccess: () => {
+      setError(null);
+      onSaved();
+    },
+    onError: (err: Error) => setError(err.message),
+  });
+  return (
+    <section className="rounded-xl border border-zinc-200 bg-white p-5" data-testid="comp-survey-panel">
+      <h2 className="text-lg font-semibold tracking-tight">Rent comps (called, not scraped.)</h2>
+      <p className="mt-1 text-sm text-zinc-600">
+        Enter properties you called. Save stays off until name, address, a rent, URL, source name, date, and who
+        entered them are filled.
+      </p>
+      <form
+        className="mt-4 grid gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+      >
+        <label className="text-sm font-medium">
+          Property name
+          <input
+            data-testid="survey-name"
+            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <label className="text-sm font-medium">
+          Address
+          <input
+            data-testid="survey-address"
+            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+          />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="text-sm font-medium">
+            2BR rent
+            <input
+              data-testid="survey-rent-2br"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+              value={rent2br}
+              onChange={(e) => setRent2br(e.target.value)}
+            />
+          </label>
+          <label className="text-sm font-medium">
+            Occupancy (0–1 or %)
+            <input
+              data-testid="survey-occupancy"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+              value={occupancy}
+              onChange={(e) => setOccupancy(e.target.value)}
+            />
+          </label>
+        </div>
+        <label className="text-sm font-medium">
+          Concessions
+          <input
+            data-testid="survey-concessions"
+            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+            value={concessions}
+            onChange={(e) => setConcessions(e.target.value)}
+          />
+        </label>
+        <label className="text-sm font-medium">
+          Survey date
+          <input
+            data-testid="survey-date"
+            type="date"
+            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+            value={surveyDate}
+            onChange={(e) => setSurveyDate(e.target.value)}
+          />
+        </label>
+        <label className="text-sm font-medium">
+          Source URL
+          <input
+            data-testid="survey-source-url"
+            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+            value={sourceUrl}
+            onChange={(e) => setSourceUrl(e.target.value)}
+          />
+        </label>
+        <label className="text-sm font-medium">
+          Source name
+          <input
+            data-testid="survey-source-name"
+            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+            value={sourceName}
+            onChange={(e) => setSourceName(e.target.value)}
+          />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="text-sm font-medium">
+            Retrieved date
+            <input
+              data-testid="survey-retrieved-date"
+              type="date"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+              value={retrievedDate}
+              onChange={(e) => setRetrievedDate(e.target.value)}
+            />
+          </label>
+          <label className="text-sm font-medium">
+            Entered by
+            <input
+              data-testid="survey-entered-by"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+              value={enteredBy}
+              onChange={(e) => setEnteredBy(e.target.value)}
+            />
+          </label>
+        </div>
+        {error ? <p className="text-sm text-red-700">{error}</p> : null}
+        <button
+          data-testid="survey-save"
+          type="submit"
+          disabled={!ready}
+          className="w-fit rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
+        >
+          {save.isPending ? "Saving…" : "Save rent comp"}
         </button>
       </form>
     </section>
@@ -263,6 +427,8 @@ export default function AnalysisPage() {
   const [units, setUnits] = useState("120");
   const [year, setYear] = useState("2006");
   const [price, setPrice] = useState("5000000");
+  const [occupancy, setOccupancy] = useState("0.78");
+  const [inPlaceRent, setInPlaceRent] = useState("");
   const [analysisId, setAnalysisId] = useState(id ?? "");
   const [events, setEvents] = useState<AnalysisEvent[]>([]);
 
@@ -273,6 +439,8 @@ export default function AnalysisPage() {
         units: units ? Number(units) : undefined,
         year_built: year ? Number(year) : undefined,
         asking_price: price || undefined,
+        current_occupancy: occupancy || undefined,
+        in_place_rent_2br: inPlaceRent || undefined,
       }),
     onSuccess: (row) => {
       setAnalysisId(row.analysis_id);
@@ -354,6 +522,14 @@ export default function AnalysisPage() {
     .filter((o) => o.metric_code === "bps_mf_units" && o.geo_type === "county")
     .map((o) => Number(o.value))
     .filter((n) => !Number.isNaN(n));
+  const zoriSpark = observations
+    .filter((o) => o.metric_code === "zori_index" && o.geo_type === "zcta")
+    .map((o) => Number(o.value))
+    .filter((n) => !Number.isNaN(n));
+  const zhviSpark = observations
+    .filter((o) => o.metric_code === "zhvi_index" && o.geo_type === "zcta")
+    .map((o) => Number(o.value))
+    .filter((n) => !Number.isNaN(n));
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
@@ -407,6 +583,26 @@ export default function AnalysisPage() {
               className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
+            />
+          </label>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="text-sm font-medium">
+            Subject occupancy
+            <input
+              data-testid="subject-occupancy"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+              value={occupancy}
+              onChange={(e) => setOccupancy(e.target.value)}
+            />
+          </label>
+          <label className="text-sm font-medium">
+            In-place 2BR rent (optional)
+            <input
+              data-testid="in-place-rent-2br"
+              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 font-normal"
+              value={inPlaceRent}
+              onChange={(e) => setInPlaceRent(e.target.value)}
             />
           </label>
         </div>
@@ -469,7 +665,10 @@ export default function AnalysisPage() {
           </section>
 
           {analysisId ? (
-            <ParcelPanel analysisId={analysisId} onSaved={() => void analysis.refetch()} />
+            <>
+              <ParcelPanel analysisId={analysisId} onSaved={() => void analysis.refetch()} />
+              <CompSurveyPanel analysisId={analysisId} onSaved={() => void analysis.refetch()} />
+            </>
           ) : null}
 
           {(() => {
@@ -479,6 +678,16 @@ export default function AnalysisPage() {
             return (
               <p className="text-sm" data-testid="price-to-assessed-ratio" title={title}>
                 Ask / assessed = {ratio.value}
+              </p>
+            );
+          })()}
+          {(() => {
+            const occ = observations.find((o) => o.metric_code === "comp_occupancy_median");
+            if (!occ?.value) return null;
+            const title = `${occ.source_code} ${occ.retrieved_at} ${occ.retrieval_url}`;
+            return (
+              <p className="text-sm" data-testid="comp-occupancy-median" title={title}>
+                Called-comp occupancy median = {occ.value}
               </p>
             );
           })()}
@@ -528,13 +737,15 @@ export default function AnalysisPage() {
                   </LineChart>
                 </ResponsiveContainer>
               </div>
-              {pepSpark.length > 1 || bpsSpark.length > 1 ? (
-                <div className="mt-3 flex flex-wrap gap-4">
-                  <Sparkline values={pepSpark} label="Parish population" />
-                  <Sparkline values={bpsSpark} label="Multifamily permits" />
-                </div>
-              ) : null}
             </section>
+          ) : null}
+          {pepSpark.length > 1 || bpsSpark.length > 1 || zoriSpark.length > 1 || zhviSpark.length > 1 ? (
+            <div className="flex flex-wrap gap-4">
+              <Sparkline values={pepSpark} label="Parish population" />
+              <Sparkline values={bpsSpark} label="Multifamily permits" />
+              <Sparkline values={zoriSpark} label="Zillow rent index, not a rent roll" />
+              <Sparkline values={zhviSpark} label="Zillow home-value index, not a sale" />
+            </div>
           ) : null}
 
           <details className="rounded-xl border border-zinc-200 bg-white p-4 print:hidden" data-testid="appendix">

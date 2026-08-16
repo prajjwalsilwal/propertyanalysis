@@ -92,6 +92,10 @@ WORTH_CHECKING: dict[str, str] = {
     "hud_qct": "This tract is a Qualified Census Tract.",
     "hud_dda": "This location is a Difficult Development Area.",
     "lihtc_pipeline_3mi": "Tax-credit pipeline units are listed within three miles.",
+    "subsidy_expiring_in_hold": "HUD multifamily contracts in the 3-mile ring expire during the hold. That is subsidy-roll risk, not a market no.",
+    "comp_occupancy_gap": "Called comps occupy higher than the subject. That is the value-add occupancy thesis, not a market no.",
+    "fema_disaster_count_high": "This parish has a high count of FEMA disaster declarations in OpenFEMA.",
+    "noaa_storm_damage_high": "NOAA Storm Events property damage in this parish is material on a documented dollar threshold.",
 }
 
 

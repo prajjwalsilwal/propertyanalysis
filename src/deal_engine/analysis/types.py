@@ -31,6 +31,10 @@ class AnalysisRecord(BaseModel):
     error: str | None = None
     parcel_facts: list[dict[str, Any]] = Field(default_factory=list)
     comps: list[dict[str, Any]] = Field(default_factory=list)
+    comp_surveys: list[dict[str, Any]] = Field(default_factory=list)
+    in_place_rent_2br: str | None = None
+    current_occupancy: str | None = None
+    hold_years: int | None = None
 
 
 def now_iso() -> str:

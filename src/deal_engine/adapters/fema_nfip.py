@@ -58,14 +58,22 @@ class FemaNfipAdapter:
     def __init__(self, client: httpx.AsyncClient) -> None:
         self._client = client
 
-    def _claims_url(self, state: str, county3: str) -> str:
-        filt = f"state eq '{state}' and countyCode eq '{county3}'"
-        query = urlencode({"$filter": filt, "$select": "amountPaidOnBuildingClaim,amountPaidOnContentsClaim,censusTract,repetitiveLossNumber,countyCode", "$top": str(OPENFEMA_PAGE_SIZE)})
+    def _claims_url(self, state: str, county_fips: str, *, skip: int = 0) -> str:
+        filt = f"state eq '{state}' and countyCode eq '{county_fips}'"
+        query = urlencode(
+            {
+                "$filter": filt,
+                "$select": "amountPaidOnBuildingClaim,amountPaidOnContentsClaim,censusTract,repetitiveLossNumber,countyCode",
+                "$top": str(OPENFEMA_PAGE_SIZE),
+                "$skip": str(skip),
+            }
+        )
         return f"{CLAIMS_URL}?{query}"
 
-    def _policies_url(self, state: str, county3: str) -> str:
-        filt = f"propertyState eq '{state}' and countyCode eq '{county3}'"
-        query = urlencode({"$filter": filt, "$select": "policyCount,countyCode", "$top": str(OPENFEMA_PAGE_SIZE)})
+    def _policies_url(self, county_fips: str) -> str:
+        # countyCode is 5-digit FIPS. Combining propertyState with the 5-digit code 503'd live.
+        filt = f"countyCode eq '{county_fips}'"
+        query = urlencode({"$filter": filt, "$top": "1", "$count": "true"})
         return f"{POLICIES_URL}?{query}"
 
     async def smoke_test(self) -> SmokeResult:
@@ -79,12 +87,20 @@ class FemaNfipAdapter:
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:
         _ = since
         state = _state_abbr(geo)
-        county3 = geo.county[-3:]
-        claims_url = self._claims_url(state, county3)
-        response = await request_with_retry(self._client, "GET", claims_url)
-        if response.status_code != 200:
-            raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {claims_url}")
-        claims = _odata_rows(response.json())
+        county_fips = geo.county
+        claims_url = self._claims_url(state, county_fips)
+        claims: list[dict[str, Any]] = []
+        skip = 0
+        while True:
+            page_url = self._claims_url(state, county_fips, skip=skip)
+            response = await request_with_retry(self._client, "GET", page_url)
+            if response.status_code != 200:
+                raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {page_url}")
+            page = _odata_rows(response.json())
+            claims.extend(page)
+            if len(page) < OPENFEMA_PAGE_SIZE:
+                break
+            skip += OPENFEMA_PAGE_SIZE
         paid_amounts: list[Decimal] = []
         repetitive = 0
         tract_counts: dict[str, int] = {}
@@ -159,12 +175,13 @@ class FemaNfipAdapter:
                 retrieval_url=claims_url,
                 subject_address=geo.address,
             )
-        policies_url = self._policies_url(state, county3)
+        policies_url = self._policies_url(county_fips)
         policies_response = await request_with_retry(self._client, "GET", policies_url)
         if policies_response.status_code != 200:
             return
-        policies = _odata_rows(policies_response.json())
-        policy_n = Decimal(len(policies))
+        payload = policies_response.json()
+        counted = _odata_count(payload)
+        policy_n = counted if counted is not None else Decimal(len(_odata_rows(payload)))
         yield Observation(
             geo_type="county",
             geo_code=geo.county,
@@ -206,6 +223,24 @@ def _odata_rows(payload: object) -> list[dict[str, Any]]:
     if not isinstance(rows, list):
         raise UnexpectedPayloadError("OpenFEMA items were not a list")
     return [row for row in rows if isinstance(row, dict)]
+
+
+def _odata_count(payload: object) -> Decimal | None:
+    if not isinstance(payload, dict):
+        return None
+    meta = payload.get("metadata")
+    if isinstance(meta, dict) and meta.get("count") not in (None, ""):
+        try:
+            return Decimal(str(meta["count"]))
+        except (InvalidOperation, ValueError):
+            return None
+    raw = payload.get("count") or payload.get("@odata.count")
+    if raw in (None, ""):
+        return None
+    try:
+        return Decimal(str(raw))
+    except (InvalidOperation, ValueError):
+        return None
 
 
 def _paid(row: dict[str, Any]) -> Decimal | None:

@@ -200,6 +200,65 @@ def ingest_http_mock() -> Iterator[respx.MockRouter]:
         router.get("https://planetarycomputer.microsoft.com/api/stac/v1/collections").mock(
             return_value=httpx.Response(200, json={"collections": [{"id": "sentinel-2-l2a"}]})
         )
+        router.get("https://www.hud.gov/hud-partners/multifamily-preservation").mock(
+            return_value=httpx.Response(
+                200,
+                text=(
+                    '<a href="/sites/dfiles/Housing/documents/contractrenewaallcontracts.xls">c</a>'
+                    '<a href="/sites/dfiles/Housing/documents/activeportfoliopropdata.xlsx">p</a>'
+                ),
+            )
+        )
+        router.get("https://www.hud.gov/sites/dfiles/Housing/documents/activeportfoliopropdata.xlsx").mock(
+            return_value=httpx.Response(200, content=_hud_mf_property_xlsx())
+        )
+        router.get("https://www.hud.gov/sites/dfiles/Housing/documents/contractrenewaallcontracts.xls").mock(
+            return_value=httpx.Response(200, content=_hud_mf_contract_xlsx())
+        )
+        router.get("https://www.huduser.gov/portal/datasets/cp/2018thru2022-140-csv.zip").mock(
+            return_value=httpx.Response(200, content=_chas_zip())
+        )
+        router.get(url__regex=r"https://files\.zillowstatic\.com/research/public_csvs/zori/.*").mock(
+            return_value=httpx.Response(200, text=_zillow_csv())
+        )
+        router.get(url__regex=r"https://files\.zillowstatic\.com/research/public_csvs/zhvi/.*").mock(
+            return_value=httpx.Response(200, text=_zillow_csv())
+        )
+        router.get(url__regex=r"https://www\.fema\.gov/api/open/v2/DisasterDeclarationsSummaries.*").mock(
+            return_value=httpx.Response(
+                200,
+                json={
+                    "DisasterDeclarationsSummaries": [
+                        {"iaProgramDeclared": True, "paProgramDeclared": True},
+                        {"iaProgramDeclared": False, "paProgramDeclared": True},
+                    ]
+                },
+            )
+        )
+        router.get(url__regex=r"https://www\.fema\.gov/api/open/v2/PublicAssistanceFundedProjectsDetails.*").mock(
+            return_value=httpx.Response(
+                200,
+                json={"PublicAssistanceFundedProjectsDetails": [{"federalShareObligated": 1000}]},
+            )
+        )
+        router.get(url__regex=r"https://www\.fema\.gov/api/open/v2/HousingAssistanceOwners.*").mock(
+            return_value=httpx.Response(
+                200,
+                json={"HousingAssistanceOwners": [{"totalApprovedIhpAmount": 500}]},
+            )
+        )
+        router.get("https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/").mock(
+            return_value=httpx.Response(
+                200,
+                text=(
+                    '<a href="StormEvents_details-ftp_v1.0_d2024_c20260728.csv.gz">2024</a>'
+                    '<a href="StormEvents_details-ftp_v1.0_d2025_c20260728.csv.gz">2025</a>'
+                ),
+            )
+        )
+        router.get(
+            url__regex=r"https://www\.ncei\.noaa\.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details.*"
+        ).mock(return_value=httpx.Response(200, content=_noaa_gzip()))
         router.route().mock(return_value=httpx.Response(404, text="unmocked in test"))
         yield router
 
@@ -228,6 +287,28 @@ def _acs_estimate(var: str) -> str:
         "B25070_E009": "10",
         "B25070_E010": "25",
         "B25070_E011": "10",
+        "B25002_001": "200",
+        "B25002_E001": "200",
+        "B25002_003": "20",
+        "B25002_E003": "20",
+        "B25024_001": "100",
+        "B25024_E001": "100",
+        "B25024_007": "10",
+        "B25024_E007": "10",
+        "B25024_008": "10",
+        "B25024_E008": "10",
+        "B25024_009": "10",
+        "B25024_E009": "10",
+        "B25024_010": "10",
+        "B25024_E010": "10",
+        "B25034_001": "100",
+        "B25034_E001": "100",
+        "B25034_002": "10",
+        "B25034_E002": "10",
+        "B25034_003": "10",
+        "B25034_E003": "10",
+        "B25034_004": "10",
+        "B25034_E004": "10",
     }.get(var, "100")
 
 
@@ -249,6 +330,17 @@ def _acs_api_table() -> list[list[str]]:
         "B25064_001",
         "B25119_002",
         "B25119_003",
+        "B25002_001",
+        "B25002_003",
+        "B25024_001",
+        "B25024_007",
+        "B25024_008",
+        "B25024_009",
+        "B25024_010",
+        "B25034_001",
+        "B25034_002",
+        "B25034_003",
+        "B25034_004",
     ):
         header.extend([f"{var}E", f"{var}M"])
         row.extend([_acs_estimate(var), "1"])
@@ -278,6 +370,29 @@ def _acs_summary_files() -> dict[str, str]:
         "b19013": ["B19013_E001", "B19013_M001"],
         "b25064": ["B25064_E001", "B25064_M001"],
         "b25119": ["B25119_E002", "B25119_M002", "B25119_E003", "B25119_M003"],
+        "b25002": ["B25002_E001", "B25002_M001", "B25002_E003", "B25002_M003"],
+        "b25024": [
+            "B25024_E001",
+            "B25024_M001",
+            "B25024_E007",
+            "B25024_M007",
+            "B25024_E008",
+            "B25024_M008",
+            "B25024_E009",
+            "B25024_M009",
+            "B25024_E010",
+            "B25024_M010",
+        ],
+        "b25034": [
+            "B25034_E001",
+            "B25034_M001",
+            "B25034_E002",
+            "B25034_M002",
+            "B25034_E003",
+            "B25034_M003",
+            "B25034_E004",
+            "B25034_M004",
+        ],
     }
     for table, cols in specs.items():
         header = "|".join(["GEO_ID", *cols])
@@ -572,6 +687,76 @@ def _picture_zip() -> bytes:
     with zipfile.ZipFile(buf, "w") as archive:
         archive.writestr("TRACT.csv", csv_text)
     return buf.getvalue()
+
+
+def _hud_mf_property_xlsx() -> bytes:
+    return _xlsx_bytes(
+        [
+            "property_id",
+            "state_code",
+            "county_code",
+            "address_line1_text",
+            "city_name_text",
+            "zip_code",
+            "latitude",
+            "longitude",
+            "total_assisted_unit_count",
+            "is_sec8_ind",
+            "census_tract",
+        ],
+        [
+            [
+                "8001",
+                "LA",
+                "019",
+                "2877 S Beglis Pkwy",
+                "Sulphur",
+                "70665",
+                "30.20972774378",
+                "-93.358472313245",
+                "40",
+                "Y",
+                "22019003300",
+            ]
+        ],
+    )
+
+
+def _hud_mf_contract_xlsx() -> bytes:
+    return _xlsx_bytes(
+        ["property_id", "program_type_name", "assisted_units_count", "tracs_current_expiration_date"],
+        [["8001", "HAP", "40", "2028-01-15"]],
+    )
+
+
+def _chas_zip() -> bytes:
+    csv_text = (
+        "source,sumlevel,geoid,name,st,cnty,T8_est69,T8_est73,T8_est76\n"
+        "2018thru2022,140,1400000US22019003300,Tract,22,019,100,40,25\n"
+        "2018thru2022,140,1400000US22073000100,Other,22,073,80,10,5\n"
+    )
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as archive:
+        archive.writestr("140/Table8.csv", csv_text)
+    return buf.getvalue()
+
+
+def _zillow_csv() -> str:
+    return (
+        "RegionID,RegionName,StateName,2024-01-31,2024-02-29,2025-12-31\n"
+        "1,70665,LA,100,110,120\n"
+        "2,71201,LA,90,91,92\n"
+    )
+
+
+def _noaa_gzip() -> bytes:
+    csv_text = (
+        "STATE,CZ_FIPS,DAMAGE_PROPERTY\n"
+        "LOUISIANA,19,5.00K\n"
+        "LOUISIANA,019,1.00M\n"
+        "TEXAS,201,9.00M\n"
+    )
+    return gzip.compress(csv_text.encode("utf-8"))
 
 
 def _lihtc_zip() -> bytes:

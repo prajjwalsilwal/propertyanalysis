@@ -208,6 +208,34 @@ comp_sales = Table(
     schema="deal",
 )
 
+comp_surveys = Table(
+    "comp_surveys",
+    metadata,
+    Column("survey_id", BigInteger, primary_key=True, autoincrement=True),
+    Column("analysis_id", Text, nullable=False),
+    Column("name", Text, nullable=False),
+    Column("address", Text, nullable=False),
+    Column("units", Integer),
+    Column("year_built", Integer),
+    Column("rent_studio", Numeric),
+    Column("rent_1br", Numeric),
+    Column("rent_2br", Numeric),
+    Column("rent_3br", Numeric),
+    Column("concessions", Text),
+    Column("occupancy", Numeric),
+    Column("survey_date", Date, nullable=False),
+    Column("source_url", Text, nullable=False),
+    Column("source_name", Text, nullable=False),
+    Column("retrieved_date", Date, nullable=False),
+    Column("entered_by", Text, nullable=False),
+    CheckConstraint(
+        "source_url IS NOT NULL AND source_name IS NOT NULL "
+        "AND retrieved_date IS NOT NULL AND entered_by IS NOT NULL",
+        name="comp_surveys_five_field_provenance",
+    ),
+    schema="deal",
+)
+
 
 def utcnow() -> datetime:
     return datetime.now(UTC)

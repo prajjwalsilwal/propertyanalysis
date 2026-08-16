@@ -21,7 +21,9 @@ Copy `.env.example` to `.env` and fill keys. LIHTC, BPS, NRI, LODES, IRS, LAUS, 
 | `planetary_computer` / VIIRS | `BLOCKED_EXTERNAL` | Planetary Computer STAC has no nighttime-lights collection. Do not substitute. Later: NASA Black Marble via LAADS DAAC + Earthdata login. Lowest value; not built. |
 | `hud_usps_vacancy` | `BLOCKED_EXTERNAL` when `HUD_USER_TOKEN` is missing or the USPS dataset returns non-200. Not estimated from ACS. Signup: https://www.huduser.gov/hudapi/public/register |
 | `bea_regional` | `BLOCKED_EXTERNAL` when `BEA_API_KEY` is missing. Real CAINC1 fetch when the key is set. Signup: https://apps.bea.gov/api/signup/ |
-| `hud_picture_subsidized` | may be `BLOCKED_EXTERNAL` | Public tract zip URLs 404 until HUD USER publishes a stable 2024 AK-MN/MO-WY zip; adapter does not fabricate. |
+| `hud_picture_subsidized` | usable via 2025 xlsx | `TRACT_AKMN_2024.zip` 404s; current files are `TRACT_AK_MN_2025_2020census.xlsx` / `COUNTY_2025_2020census.xlsx`. |
+| `nhpd` | skipped | preservationdatabase.org login wall; no public API. Do not scrape. Expiration inventory is HUD MF Section 8 Excel. |
+| Zillow missing ZIP | `BLOCKED_EXTERNAL` | ZIP not on the Research publication list. Never copy county/ACS/FMR into the ZIP cell. |
 
 ## Docker
 

@@ -106,4 +106,52 @@ Corrections to the prompt notes are flagged with **CORRECTION**.
 - **Confirmed:** HTTP 200, `Results.QueryRows` plus `Facilities[]`. Sulphur 3-mile ring returned hundreds of rows.
 - **Verdict:** usable. Adapter stores counts, not one observation per facility.
 
+## hud_picture_subsidized
+
+- **CORRECTION (2026-08-16):** `TRACT_AKMN_2024.zip` / `COUNTY_2024.zip` are HTTP 404. HUD now publishes **xlsx** Census-2020 extracts on the Picture page (`assthsg.html`), not zip/CSV.
+- **Confirmed 200:** `https://www.huduser.gov/portal/datasets/pictures/files/TRACT_AK_MN_2025_2020census.xlsx` (underscores `AK_MN`, year 2025) and `COUNTY_2025_2020census.xlsx`.
+- Columns include `code`, `program` (1 = all HUD programs, 3 = HCV), `total_units`, `spending_per_month`, `hh_income`. Tract `code` is 11-digit GEOID; county `code` is 5-digit FIPS.
+- **Verdict:** usable via xlsx. Zip fallback kept for tests.
+
+## fema_nfip
+
+- **CORRECTION (2026-08-16):** OpenFEMA `FimaNfipClaims.countyCode` / `FimaNfipPolicies.countyCode` are **5-digit** county FIPS (`22019`), not 3-digit. Filter `countyCode eq '019'` returns HTTP 200 with **count=0**. Filter `countyCode eq '22019'` returns Calcasieu claims (count 10377). Sample NJ row was `countyCode=34025`.
+- v2 claims/policies are deprecated (frozen 2026-06-01; removal 2026-10-15) but still 200. Do not fill from ACS.
+- **Verdict:** usable after the 5-digit filter.
+
+## hud_mf_section8
+
+- **Index:** `https://www.hud.gov/hud-partners/multifamily-preservation` (Mozilla UA). Files on the page are dated in the HTML (8/11/2026) but hrefs are stable names, not dated filenames.
+- **CORRECTION:** "Contract Renewal Information - all Contracts" is **`.xls` (OLE Compound)**, not xlsx: `/sites/dfiles/Housing/documents/contractrenewaallcontracts.xls` (note HUD's `renewa` spelling). Columns include `property_id`, `tracs_overall_expiration_date`, `tracs_current_expiration_date`, `assisted_units_count`, `program_type_name`. Dates are Excel serials.
+- **Property level:** `activeportfoliopropdata.xlsx` — `property_id`, `state_code`, `county_code` (3-digit), address, `total_assisted_unit_count`, `is_sec8_ind`. **No lat/lon.**
+- **CORRECTION:** `InsuredActiveMultifamilyFHAPropertyAddresses.xlsx` also has no coordinates. Geocode only Louisiana + county `019` rows; skip a row with no coords rather than writing zero.
+- **CORRECTION:** HUD's Multifamily Assistance & Section 8 **Access 7.0** database is a separate login-era download. This adapter uses the monthly Excel extracts on the preservation page, not Access.
+- Join property ↔ contract on `property_id`. Expiration inventory is contract `tracs_current_expiration_date` (fallback overall) inside the 3-mile ring.
+
+## hud_chas
+
+- **CORRECTION:** Latest public vintage is **2018–2022** (HUD release 2025-12-23). Tract CSV zip `https://www.huduser.gov/portal/datasets/cp/2018thru2022-140-csv.zip` HTTP 200 (~226 MB). County 050 and place 160 zips also 200.
+- Dictionary: `https://www.huduser.gov/portal/datasets/cp/CHAS-data-dictionary-18-22.xlsx`. Table 8 (renter ELI): `T8_est69` = renter occupied, income ≤30% HAMFI, all cost burden; `T8_est73` = that group with burden >30% to ≤50%; `T8_est76` = burden >50%. Tract `geoid` is `1400000US` + 11-digit GEOID.
+- Token CHAS API is unused while the zip 200s.
+- CHAS corroborates the voucher-concentration **sentence**; it does not fire that rule alone.
+
+## zillow_research
+
+- **CORRECTION:** The HTML catalog page blocks bots. Hit the CDN with the Mozilla UA.
+- Confirmed HTTP 200, RegionName = ZIP, **70665 is present:**
+  - `https://files.zillowstatic.com/research/public_csvs/zori/Zip_zori_uc_sfrcondomfr_sm_month.csv`
+  - `https://files.zillowstatic.com/research/public_csvs/zhvi/Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv`
+- These are **indexes**, not a rent roll or a sale. Missing ZIP → `BLOCKED_EXTERNAL` ("ZIP not on Zillow Research publication list"). Never copy ACS/FMR/county into the ZIP cell.
+
+## fema_disasters / noaa_storm_events
+
+- **Declarations:** `GET https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries?$filter=fipsStateCode eq '22' and fipsCountyCode eq '019'` HTTP 200. Fields `iaProgramDeclared` / `ihProgramDeclared` / `paProgramDeclared`.
+- **CORRECTION:** Public Assistance funded projects are **v2**, not v1 (v1 404 HTML). `https://www.fema.gov/api/open/v2/PublicAssistanceFundedProjectsDetails`. Filter `stateNumberCode eq '22' and countyCode eq '019'` (3-digit string; `stateNumberCode` must be quoted). Dollars = sum `federalShareObligated`. A 400 on PA must not zero declaration counts.
+- Housing Assistance Owners v2: `state`, `county` (name, not FIPS). Filter `contains(county,'Calcasieu')`.
+- **NOAA:** `https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/` HTTP 200. Details files `StormEvents_details-ftp_v1.0_d{year}_cYYYYMMDD.csv.gz`; stamp `c20260728` as of 2026-08-16. Last **20 years** only. Filter `STATE=LOUISIANA` and `CZ_FIPS` 19 / 019.
+
+## nhpd
+
+- **CORRECTION:** National Housing Preservation Database has **no public API**. Extracts require a preservationdatabase.org login. **Skipped** this pass. Do not scrape it. Expiration and program inventory come from HUD MF Section 8 Excel plus existing LIHTC/Picture.
+
 

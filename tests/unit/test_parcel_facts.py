@@ -160,3 +160,61 @@ def test_complete_parcel_fact_rebuilds_memo_with_ratio() -> None:
     checking = " ".join(row["sentence"] for row in body["memo"]["worth_checking"])
     findings = " ".join(row["sentence"] for row in body["memo"]["findings"])
     assert "assessed" in (checking + findings).lower()
+
+
+def test_cannot_save_comp_survey_without_provenance() -> None:
+    client = _client()
+    analysis_id = _create_analysis(client)
+    response = client.post(
+        f"/v1/analyses/{analysis_id}/comp-surveys",
+        json={"name": "Oaks", "address": "1 Oak St", "rent_2br": "950", "survey_date": "2026-08-16"},
+    )
+    assert response.status_code == 422
+
+
+def test_comp_survey_occupancy_gap_high_and_skips_rent_without_subject() -> None:
+    client = _client()
+    analysis_id = _create_analysis(client)
+    response = client.post(
+        f"/v1/analyses/{analysis_id}/comp-surveys",
+        json={
+            "name": "Oaks at Beglis",
+            "address": "100 Nearby Rd, Sulphur, LA 70665",
+            "rent_2br": "1100",
+            "occupancy": "0.90",
+            "survey_date": "2026-08-16",
+            **PROVENANCE,
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    obs = body["result"]["observations"]
+    codes = {row["metric_code"] for row in obs}
+    assert "comp_occupancy_median" in codes
+    assert "subject_rent_vs_comp_median" not in codes
+    fired = {row["rule_code"] for row in body["memo"]["findings"]} | {
+        row["rule_code"] for row in body["memo"]["worth_checking"]
+    }
+    assert "comp_occupancy_gap" in fired
+
+
+def test_subject_rent_vs_comp_median_only_when_both_exist() -> None:
+    client = _client()
+    analysis_id = _create_analysis(client)
+    patched = client.patch(f"/v1/analyses/{analysis_id}", json={"in_place_rent_2br": "900"})
+    assert patched.status_code == 200
+    response = client.post(
+        f"/v1/analyses/{analysis_id}/comp-surveys",
+        json={
+            "name": "Oaks",
+            "address": "100 Nearby Rd",
+            "rent_2br": "1100",
+            "occupancy": "0.80",
+            "survey_date": "2026-08-16",
+            **PROVENANCE,
+        },
+    )
+    assert response.status_code == 200
+    codes = {row["metric_code"]: row for row in response.json()["result"]["observations"]}
+    assert "subject_rent_vs_comp_median" in codes
+    assert Decimal(codes["subject_rent_vs_comp_median"]["value"]) == Decimal("-200")

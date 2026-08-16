@@ -127,11 +127,23 @@ async def test_nfip_aggregates_claims(sulphur_geo: GeoKeySet) -> None:
         )
         async with httpx.AsyncClient() as client:
             rows = [obs async for obs in FemaNfipAdapter(client).fetch(sulphur_geo, None)]
+        claim_urls = [str(call.request.url) for call in respx.calls if "FimaNfipClaims" in str(call.request.url)]
     by_code = {row.metric_code: row for row in rows if row.geo_type == "county"}
     assert by_code["nfip_claims_count"].value == Decimal("2")
     assert by_code["nfip_total_paid"].value == Decimal("16000")
     assert by_code["nfip_policies_in_force"].value == Decimal("4")
     assert by_code["nfip_claims_per_100_policies"].value == Decimal("50.00")
+    assert claim_urls
+    assert "22019" in claim_urls[0]
+    assert "countyCode%20eq%20%27019%27" not in claim_urls[0]
+
+
+@pytest.mark.asyncio
+async def test_nfip_filter_uses_five_digit_county(sulphur_geo: GeoKeySet) -> None:
+    adapter = FemaNfipAdapter(httpx.AsyncClient())
+    url = adapter._claims_url("LA", sulphur_geo.county)
+    assert "22019" in url
+    assert "eq '019'" not in url.replace("%27", "'")
 
 
 @pytest.mark.asyncio

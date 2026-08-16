@@ -19,8 +19,9 @@ from deal_engine.constants import (
     HUD_PICTURE_YEAR,
 )
 from deal_engine.errors import AdapterBlockedError
-from deal_engine.http_client import http_smoke, request_with_retry
+from deal_engine.http_client import http_smoke, probe_url, request_with_retry
 from deal_engine.types import GeoKeySet, MetricDef, Observation, SmokeResult, SourceDef
+from deal_engine.xlsx import parse_xlsx_table
 
 # Picture program codes: 1 = all HUD programs, 3 = Housing Choice Vouchers.
 PROGRAM_ALL = "1"
@@ -114,17 +115,17 @@ class HudPictureSubsidizedAdapter:
     async def smoke_test(self) -> SmokeResult:
         url = HUD_PICTURE_TRACT_AKMN_URL
         try:
-            response = await request_with_retry(self._client, "GET", url)
+            status, got_body = await probe_url(self._client, url)
         except httpx.HTTPError as exc:
             return SmokeResult(ok=False, status="FAILED", detail=str(exc))
-        if response.status_code != 200 or not response.content:
+        if status != 200 or not got_body:
             return SmokeResult(
                 ok=False,
                 status="BLOCKED_EXTERNAL",
-                detail=f"HUD Picture zip HTTP {response.status_code} at {url}",
-                http_status=response.status_code,
+                detail=f"HUD Picture HTTP {status} at {url}",
+                http_status=status,
             )
-        return http_smoke(url, response.status_code, ok_detail="HUD Picture zip reachable")
+        return http_smoke(url, status, ok_detail="HUD Picture extract reachable")
 
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:
         _ = since
@@ -155,16 +156,7 @@ class HudPictureSubsidizedAdapter:
             raise AdapterBlockedError(self.code, str(exc)) from exc
         if response.status_code != 200 or not response.content:
             raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {url}")
-        try:
-            with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
-                name = next((n for n in archive.namelist() if n.lower().endswith((".csv", ".txt", ".dat"))), None)
-                if name is None:
-                    raise AdapterBlockedError(self.code, f"no csv in {url}")
-                raw = archive.read(name).decode("utf-8", errors="replace")
-        except zipfile.BadZipFile as exc:
-            raise AdapterBlockedError(self.code, f"not a zip: {url}") from exc
-        reader = csv.DictReader(io.StringIO(raw))
-        return [{str(k).strip().lower(): (v or "").strip() for k, v in row.items()} for row in reader]
+        return _parse_picture_rows(response.content, url, self.code)
 
     def _emit(
         self,
@@ -210,6 +202,25 @@ class HudPictureSubsidizedAdapter:
                 )
             )
         return out
+
+
+def _parse_picture_rows(blob: bytes, url: str, adapter_code: str) -> list[dict[str, str]]:
+    """Accept the live xlsx extracts or a zip/CSV fixture."""
+    if blob[:2] == b"PK":
+        try:
+            with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+                names = archive.namelist()
+                csv_name = next((n for n in names if n.lower().endswith((".csv", ".txt", ".dat"))), None)
+                if csv_name is not None:
+                    raw = archive.read(csv_name).decode("utf-8", errors="replace")
+                    reader = csv.DictReader(io.StringIO(raw))
+                    return [{str(k).strip().lower(): (v or "").strip() for k, v in row.items()} for row in reader]
+                if any(n.startswith("xl/worksheets/") for n in names):
+                    rows = parse_xlsx_table(blob)
+                    return [{str(k).strip().lower(): (v or "").strip() for k, v in row.items()} for row in rows]
+        except zipfile.BadZipFile as exc:
+            raise AdapterBlockedError(adapter_code, f"not a zip/xlsx: {url}") from exc
+    raise AdapterBlockedError(adapter_code, f"HUD Picture payload was not zip or xlsx: {url}")
 
 
 def _row_for(rows: list[dict[str, str]], geo_code: str, program: str) -> dict[str, str] | None:

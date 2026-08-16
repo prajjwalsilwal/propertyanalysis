@@ -96,6 +96,21 @@ def test_playwright_run_analysis_renders_verdict(live_server: str) -> None:
             title = ratio.get_attribute("title")
             assert title
             assert "https://example.test/assessor/parcel-1" in title
+            page.fill("[data-testid='survey-name']", "Oaks at Beglis")
+            page.fill("[data-testid='survey-address']", "100 Nearby Rd, Sulphur, LA 70665")
+            page.fill("[data-testid='survey-rent-2br']", "1100")
+            page.fill("[data-testid='survey-occupancy']", "0.90")
+            page.fill("[data-testid='survey-source-url']", "https://example.test/call-sheet")
+            page.fill("[data-testid='survey-source-name']", "Phone survey")
+            page.fill("[data-testid='survey-retrieved-date']", "2026-08-16")
+            page.fill("[data-testid='survey-entered-by']", "analyst")
+            page.click("[data-testid='survey-save']")
+            page.wait_for_selector("[data-testid='comp-occupancy-median']", timeout=15000)
+            occ = page.locator("[data-testid='comp-occupancy-median']")
+            occ_title = occ.get_attribute("title")
+            assert occ_title
+            assert "https://example.test/call-sheet" in occ_title
+            assert page.locator("[data-rule='comp_occupancy_gap']").count() > 0
             browser.close()
     finally:
         asyncio.set_event_loop_policy(previous_policy)

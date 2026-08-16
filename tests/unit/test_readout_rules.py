@@ -337,3 +337,39 @@ def test_fact_rent_vs_affordability_only_when_gap_missing() -> None:
     result = render_readout(same_geo)
     assert result.sections["4"] != "not available — no rule fired and no inputs present"
 
+
+def test_voucher_sentence_includes_chas_when_present() -> None:
+    pattern = _bag(
+        **{
+            "acs_median_gross_rent|ring|1mi": ("1200", "10"),
+            "acs_median_gross_rent|county|22019": ("900", "10"),
+            "acs_median_hh_income_renter|ring|1mi": ("20000", "100"),
+            "acs_median_hh_income_renter|county|22019": ("40000", "100"),
+            "rent_burden_gt50|ring|1mi": "0.50",
+            "chas_renter_eli_burden_gt30|tract|22019003300": "0.65",
+        }
+    )
+    sentence = _fired("voucher_concentration_pattern", pattern)[0]
+    assert "CHAS" in sentence
+    assert "corroboration" in sentence
+    chas_only = _bag(**{"chas_renter_eli_burden_gt30|tract|22019003300": "0.65"})
+    assert not _fired("voucher_concentration_pattern", chas_only)
+
+
+def test_subsidy_expiring_in_hold_high() -> None:
+    bag = _bag(**{"units_expiring_within_5yr|ring|3mi": "40"})
+    bag.rows[0]["value_text"] = '{"earliest_expiration": "2028-01-15"}'
+    bag.reindex()
+    assert fire_rules(bag, hold_years=5)
+    assert any(item.rule_code == "subsidy_expiring_in_hold" and item.severity == "HIGH" for item in fire_rules(bag))
+    none = _bag(**{"units_expiring_within_5yr|ring|3mi": "0"})
+    assert not _fired("subsidy_expiring_in_hold", none)
+
+
+def test_comp_occupancy_gap_high_over_eight_points() -> None:
+    wide = _bag(**{"comp_occupancy_median|parcel|subject": "0.90"})
+    tight = _bag(**{"comp_occupancy_median|parcel|subject": "0.82"})
+    fired = fire_rules(wide, current_occupancy=Decimal("0.78"))
+    assert any(item.rule_code == "comp_occupancy_gap" and item.severity == "HIGH" for item in fired)
+    assert not any(item.rule_code == "comp_occupancy_gap" for item in fire_rules(tight, current_occupancy=Decimal("0.78")))
+

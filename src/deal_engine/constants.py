@@ -171,16 +171,18 @@ HUD_MTSP_INCAVG_XLSX_URL: str = (
     "https://www.huduser.gov/portal/datasets/mtsp/mtsp26/MTSP-IncAvg-Data-FY26.xlsx"
 )
 # HUD Picture of Subsidized Households, Census 2020 tract/county extracts (no token).
-# Louisiana is in the AK-MN tract split. 404 => BLOCKED_EXTERNAL, never fabricate.
-HUD_PICTURE_YEAR: int = 2024
+# CORRECTION 2026-08-16: TRACT_AKMN_2024.zip 404s. Current files are xlsx named
+# TRACT_AK_MN_{year}_2020census.xlsx. Louisiana is in the AK-MN split.
+# 404 => BLOCKED_EXTERNAL, never fabricate.
+HUD_PICTURE_YEAR: int = 2025
 HUD_PICTURE_TRACT_AKMN_URL: str = (
-    "https://www.huduser.gov/portal/datasets/pictures/files/TRACT_AKMN_2024.zip"
+    "https://www.huduser.gov/portal/datasets/pictures/files/TRACT_AK_MN_2025_2020census.xlsx"
 )
 HUD_PICTURE_TRACT_MOWY_URL: str = (
-    "https://www.huduser.gov/portal/datasets/pictures/files/TRACT_MOWY_2024.zip"
+    "https://www.huduser.gov/portal/datasets/pictures/files/TRACT_MO_WY_2025_2020census.xlsx"
 )
 HUD_PICTURE_COUNTY_URL: str = (
-    "https://www.huduser.gov/portal/datasets/pictures/files/COUNTY_2024.zip"
+    "https://www.huduser.gov/portal/datasets/pictures/files/COUNTY_2025_2020census.xlsx"
 )
 LIHTC_AMI_PERCENTS: tuple[int, ...] = (50, 60, 80)
 LIHTC_BEDROOMS: tuple[int, ...] = (0, 1, 2, 3, 4)
@@ -216,8 +218,63 @@ HUD_DDA_FY_YEAR: int = 2025
 TREASURY_OZ_START_YEAR: int = 2018
 TREASURY_OZ_END_YEAR: int = 2047
 # OpenFEMA $top cap for a county pull. 10k is below typical claim counts for a parish
-# but keeps the adapter from downloading the national table.
+# but keeps the adapter from downloading the national table. Paginate with $skip.
 OPENFEMA_PAGE_SIZE: int = 10_000
+
+# HUD MF preservation index. Href names are stable; dated filenames on the page move.
+HUD_MF_PRESERVATION_INDEX_URL: str = "https://www.hud.gov/hud-partners/multifamily-preservation"
+HUD_MF_PROPERTY_XLSX_URL: str = (
+    "https://www.hud.gov/sites/dfiles/Housing/documents/activeportfoliopropdata.xlsx"
+)
+HUD_MF_CONTRACT_XLS_URL: str = (
+    "https://www.hud.gov/sites/dfiles/Housing/documents/contractrenewaallcontracts.xls"
+)
+
+# CHAS 2018-2022 national tract CSV zip (summary level 140). Confirmed HTTP 200 2026-08-16.
+HUD_CHAS_TRACT_ZIP_URL: str = "https://www.huduser.gov/portal/datasets/cp/2018thru2022-140-csv.zip"
+HUD_CHAS_VINTAGE: str = "2018thru2022"
+HUD_CHAS_PERIOD_START_YEAR: int = 2018
+HUD_CHAS_PERIOD_END_YEAR: int = 2022
+
+# Zillow Research CDN (HTML catalog blocks bots). Indexes, not a rent roll.
+ZILLOW_ZORI_ZIP_CSV_URL: str = (
+    "https://files.zillowstatic.com/research/public_csvs/zori/Zip_zori_uc_sfrcondomfr_sm_month.csv"
+)
+ZILLOW_ZHVI_ZIP_CSV_URL: str = (
+    "https://files.zillowstatic.com/research/public_csvs/zhvi/"
+    "Zip_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv"
+)
+ZILLOW_SPARKLINE_MONTHS: int = 36
+
+# OpenFEMA disasters + PA dollars.
+FEMA_DECLARATIONS_URL: str = "https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries"
+FEMA_PA_PROJECTS_URL: str = (
+    "https://www.fema.gov/api/open/v2/PublicAssistanceFundedProjectsDetails"
+)
+FEMA_HA_OWNERS_URL: str = "https://www.fema.gov/api/open/v2/HousingAssistanceOwners"
+# HIGH if county disaster declarations meet or exceed this count (documented, not a US median).
+FEMA_DISASTER_COUNT_HIGH: int = 10
+# HIGH if NOAA property damage (USD) meets or exceeds this amount.
+NOAA_DAMAGE_HIGH_USD: int = 10_000_000
+NOAA_DAMAGE_THOUSAND: int = 1_000
+NOAA_DAMAGE_MILLION: int = 1_000_000
+NOAA_DAMAGE_BILLION: int = 1_000_000_000
+NOAA_STORM_YEARS: int = 20
+NOAA_STORM_EVENTS_INDEX_URL: str = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/"
+NOAA_DOWNLOAD_CONCURRENCY: int = 4
+
+# Cap HUD MF Census geocodes for county rows missing lat/lon. Prefer subject ZIP/city first.
+HUD_MF_MAX_GEOCODES: int = 40
+
+# Excel serial date window used when HUD .xls contract expirations are numeric.
+EXCEL_EPOCH_YEAR: int = 1899
+EXCEL_SERIAL_MIN: int = 20_000
+EXCEL_SERIAL_MAX: int = 80_000
+
+# Comp occupancy gap: HIGH when survey median occupancy exceeds subject by more than this many points.
+COMP_OCCUPANCY_GAP_POINTS: int = 8
+DEFAULT_HOLD_YEARS: int = 5
+DEFAULT_SUBJECT_OCCUPANCY: str = "0.78"
 
 # FIPS -> lowercase USPS abbreviation. LODES paths are /{st}/wac/{st}_wac_...
 STATE_FIPS_TO_STUSAB: dict[str, str] = {

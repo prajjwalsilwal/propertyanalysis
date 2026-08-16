@@ -19,6 +19,9 @@ def create_analysis(
     units: int | None = None,
     year_built: int | None = None,
     asking_price: str | None = None,
+    in_place_rent_2br: str | None = None,
+    current_occupancy: str | None = None,
+    hold_years: int | None = None,
 ) -> AnalysisRecord:
     rec = AnalysisRecord(
         analysis_id=str(uuid.uuid4()),
@@ -27,6 +30,9 @@ def create_analysis(
         units=units,
         year_built=year_built,
         asking_price=asking_price,
+        in_place_rent_2br=in_place_rent_2br,
+        current_occupancy=current_occupancy,
+        hold_years=hold_years,
         created_at=now_iso(),
         events=[],
     )

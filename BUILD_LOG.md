@@ -131,6 +131,14 @@ INV-7 baseline 13 files / 207 asserts. Golden tolerances unchanged.
 
 **Outcome:** `uv run python scripts/check.py` green, including Playwright parcel provenance, Monroe replicate, and check-live at Beglis 70665.
 
+## 2026-08-16 — Free data sources + rent-comp survey (Tier 1)
+
+**Cause:** Picture zip URLs 404; NFIP `$filter` on 3-digit county returned count=0; NHPD is login-walled; no CHAS/Zillow/storm history; no called rent comps.
+
+**Change:** Picture 2025 xlsx; NFIP 5-digit `countyCode`; ACS vacancy / 5+ / 20+ / year-built shares (labeled ACS, never USPS). HUD MF Section 8 Excel (`.xls` contracts + property xlsx) for 3-mile/tract expirations; CHAS 2018-2022 tract corroboration; ZORI/ZHVI ZIP indexes with no county fallback; OpenFEMA declarations (PA 400 does not zero counts); NOAA Storm Events last 20 years. Manual `comp_surveys` with five-field provenance; occupancy gap > 8 points is HIGH. NHPD skipped.
+
+**Outcome:** `uv run pytest tests/live -m live` 9 passed in 10:06 after streaming the HUD MF xlsx (iterparse + keep only Louisiana/Calcasieu rows). Peak RAM stayed under 1 GB (was ~5.8 GB when `ElementTree.fromstring` loaded the national sheet). NOAA 2019 details file needed one retry after a disconnect. New adapters remain registered but not in `completeness.LAYERS`.
+
 
 
 

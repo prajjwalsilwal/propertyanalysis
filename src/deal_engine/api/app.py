@@ -14,7 +14,14 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from deal_engine.analysis.parcel import CompSaleIn, ParcelFactsBody, comp_as_dict, fact_as_dict
+from deal_engine.analysis.parcel import (
+    CompSaleIn,
+    CompSurveyIn,
+    ParcelFactsBody,
+    comp_as_dict,
+    fact_as_dict,
+    survey_as_dict,
+)
 from deal_engine.analysis.store import create_analysis, get_analysis, list_analyses, put_analysis
 from deal_engine.analysis.types import AnalysisStatus
 from deal_engine.api.store import get_deal, list_deal_ids, patch_purchase_price
@@ -67,6 +74,15 @@ class AnalysisBody(BaseModel):
     units: int | None = None
     year_built: int | None = None
     asking_price: Decimal | None = None
+    in_place_rent_2br: Decimal | None = None
+    current_occupancy: Decimal | None = None
+    hold_years: int | None = None
+
+
+class AnalysisPatchBody(BaseModel):
+    in_place_rent_2br: Decimal | None = None
+    current_occupancy: Decimal | None = None
+    hold_years: int | None = None
 
 
 def _analysis_summary(rec: Any) -> dict[str, Any]:
@@ -83,6 +99,10 @@ def _analysis_summary(rec: Any) -> dict[str, Any]:
         "events": rec.events,
         "parcel_facts": rec.parcel_facts,
         "comps": rec.comps,
+        "comp_surveys": rec.comp_surveys,
+        "in_place_rent_2br": rec.in_place_rent_2br,
+        "current_occupancy": rec.current_occupancy,
+        "hold_years": rec.hold_years,
     }
 
 
@@ -106,6 +126,9 @@ async def analysis_create(body: AnalysisBody, background_tasks: BackgroundTasks)
         units=body.units,
         year_built=body.year_built,
         asking_price=None if body.asking_price is None else str(body.asking_price),
+        in_place_rent_2br=None if body.in_place_rent_2br is None else str(body.in_place_rent_2br),
+        current_occupancy=None if body.current_occupancy is None else str(body.current_occupancy),
+        hold_years=body.hold_years,
     )
     background_tasks.add_task(_run_analysis_job, rec.analysis_id)
     return {"analysis_id": rec.analysis_id, "status": rec.status.value}
@@ -156,6 +179,40 @@ def analysis_post_comp(analysis_id: str, body: CompSaleIn) -> dict[str, Any]:
         "memo": None if rec.result is None else rec.result.get("memo"),
         "result": rec.result,
     }
+
+
+@app.post("/v1/analyses/{analysis_id}/comp-surveys")
+def analysis_post_comp_survey(analysis_id: str, body: CompSurveyIn) -> dict[str, Any]:
+    rec = get_analysis(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    rec.comp_surveys = [*rec.comp_surveys, survey_as_dict(body)]
+    from deal_engine.analysis.runner import refresh_readout
+
+    rec = refresh_readout(put_analysis(rec))
+    return {
+        "analysis_id": rec.analysis_id,
+        "comp_surveys": rec.comp_surveys,
+        "memo": None if rec.result is None else rec.result.get("memo"),
+        "result": rec.result,
+    }
+
+
+@app.patch("/v1/analyses/{analysis_id}")
+def analysis_patch(analysis_id: str, body: AnalysisPatchBody) -> dict[str, Any]:
+    rec = get_analysis(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    if body.in_place_rent_2br is not None:
+        rec.in_place_rent_2br = str(body.in_place_rent_2br)
+    if body.current_occupancy is not None:
+        rec.current_occupancy = str(body.current_occupancy)
+    if body.hold_years is not None:
+        rec.hold_years = body.hold_years
+    from deal_engine.analysis.runner import refresh_readout
+
+    rec = refresh_readout(put_analysis(rec))
+    return _analysis_summary(rec)
 
 
 @app.get("/v1/analyses/{analysis_id}/events")

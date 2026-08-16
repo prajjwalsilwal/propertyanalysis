@@ -6,7 +6,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from pydantic import BaseModel, Field, HttpUrl, field_validator
+from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 
 PARCEL_FIELD_CODES: tuple[str, ...] = (
     "parcel_id",
@@ -77,6 +77,40 @@ class CompSaleIn(BaseModel):
         return value.strip()
 
 
+class CompSurveyIn(BaseModel):
+    name: str
+    address: str
+    units: int | None = None
+    year_built: int | None = None
+    rent_studio: Decimal | None = None
+    rent_1br: Decimal | None = None
+    rent_2br: Decimal | None = None
+    rent_3br: Decimal | None = None
+    concessions: str | None = None
+    occupancy: Decimal | None = None
+    survey_date: date
+    source_url: HttpUrl
+    source_name: str
+    retrieved_date: date
+    entered_by: str
+
+    @field_validator("name", "address", "source_name", "entered_by")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        if not value.strip():
+            msg = "provenance fields cannot be blank"
+            raise ValueError(msg)
+        return value.strip()
+
+    @model_validator(mode="after")
+    def at_least_one_rent(self) -> CompSurveyIn:
+        rents = (self.rent_studio, self.rent_1br, self.rent_2br, self.rent_3br)
+        if all(item is None for item in rents):
+            msg = "at least one bedroom rent is required"
+            raise ValueError(msg)
+        return self
+
+
 def fact_as_dict(fact: ParcelFactIn) -> dict[str, Any]:
     return {
         "field_code": fact.field_code,
@@ -104,6 +138,26 @@ def comp_as_dict(comp: CompSaleIn) -> dict[str, Any]:
         "source_name": comp.source_name,
         "retrieved_date": comp.retrieved_date.isoformat(),
         "entered_by": comp.entered_by,
+    }
+
+
+def survey_as_dict(survey: CompSurveyIn) -> dict[str, Any]:
+    return {
+        "name": survey.name,
+        "address": survey.address,
+        "units": survey.units,
+        "year_built": survey.year_built,
+        "rent_studio": None if survey.rent_studio is None else str(survey.rent_studio),
+        "rent_1br": None if survey.rent_1br is None else str(survey.rent_1br),
+        "rent_2br": None if survey.rent_2br is None else str(survey.rent_2br),
+        "rent_3br": None if survey.rent_3br is None else str(survey.rent_3br),
+        "concessions": survey.concessions,
+        "occupancy": None if survey.occupancy is None else str(survey.occupancy),
+        "survey_date": survey.survey_date.isoformat(),
+        "source_url": str(survey.source_url),
+        "source_name": survey.source_name,
+        "retrieved_date": survey.retrieved_date.isoformat(),
+        "entered_by": survey.entered_by,
     }
 
 
@@ -239,6 +293,42 @@ def derived_parcel_observations(
     return rows
 
 
+def derived_survey_observations(
+    surveys: list[dict[str, Any]],
+    *,
+    in_place_rent_2br: Decimal | None,
+    subject_address: str,
+) -> list[dict[str, Any]]:
+    if not surveys:
+        return []
+    src = surveys[0]
+    rows: list[dict[str, Any]] = []
+    rents_2br: list[Decimal] = []
+    occupancies: list[Decimal] = []
+    for item in surveys:
+        rent = _decimal(item.get("rent_2br"))
+        if rent is not None:
+            rents_2br.append(rent)
+        occ = _decimal(item.get("occupancy"))
+        if occ is not None:
+            occupancies.append(occ)
+    if in_place_rent_2br is not None and rents_2br:
+        median = _median(rents_2br)
+        rows.append(
+            _derived_row("subject_rent_vs_comp_median", str(in_place_rent_2br - median), src, subject_address)
+        )
+    if occupancies:
+        rows.append(_derived_row("comp_occupancy_median", str(_median(occupancies)), src, subject_address))
+    conceded = 0
+    for item in surveys:
+        raw = str(item.get("concessions") or "").strip()
+        if raw:
+            conceded += 1
+    prevalence = Decimal(conceded) / Decimal(len(surveys))
+    rows.append(_derived_row("concession_prevalence", str(prevalence), src, subject_address))
+    return rows
+
+
 def _derived_row(metric: str, value: str, src: dict[str, Any], subject_address: str) -> dict[str, Any]:
     return {
         "metric_code": metric,
@@ -271,3 +361,11 @@ def _percentile_75(values: list[Decimal]) -> Decimal:
         return ordered[0]
     idx = int((len(ordered) - 1) * 0.75)
     return ordered[idx]
+
+
+def _median(values: list[Decimal]) -> Decimal:
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / Decimal("2")

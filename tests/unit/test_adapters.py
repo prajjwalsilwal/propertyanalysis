@@ -83,6 +83,18 @@ async def test_acs_www2_maps_estimates_and_moe(sulphur_geo: GeoKeySet) -> None:
     assert pop.retrieval_url.startswith("https://www2.census.gov/")
     assert pop.period_start == date(2019, 1, 1)
     assert "CENSUS_API_KEY" in adapter.discrepancy_markdown
+    vacancy = next(obs for obs in rows if obs.metric_code == "acs_vacancy_rate" and obs.geo_type == "county")
+    five = next(obs for obs in rows if obs.metric_code == "acs_units_5plus_share" and obs.geo_type == "county")
+    twenty = next(obs for obs in rows if obs.metric_code == "acs_units_20plus_share" and obs.geo_type == "ring")
+    built = next(
+        obs for obs in rows if obs.metric_code == "acs_year_built_2000_later_share" and obs.geo_type == "tract"
+    )
+    assert vacancy.value == Decimal("0.1")
+    assert five.value == Decimal("0.4")
+    assert twenty.value == Decimal("0.2")
+    assert built.value == Decimal("0.3")
+    assert "USPS" not in vacancy.metric_code
+    assert vacancy.retrieval_url.startswith("https://www2.census.gov/")
 
 
 @pytest.mark.asyncio

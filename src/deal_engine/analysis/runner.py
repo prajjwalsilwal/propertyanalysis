@@ -9,11 +9,13 @@ from typing import Any
 from deal_engine.analysis.labels import adapter_label
 from deal_engine.analysis.parcel import (
     derived_parcel_observations,
+    derived_survey_observations,
     lura_recorded_value,
     parcel_observations,
 )
 from deal_engine.analysis.store import emit, get_analysis, put_analysis
 from deal_engine.analysis.types import AnalysisRecord, AnalysisStatus
+from deal_engine.constants import DEFAULT_HOLD_YEARS, DEFAULT_SUBJECT_OCCUPANCY
 from deal_engine.errors import RingDataMissingError
 from deal_engine.geo.address import normalize_address
 from deal_engine.markets import list_markets, load_market
@@ -118,6 +120,7 @@ async def _run_live(rec: AnalysisRecord, *, engine: Any | None = None, client: A
             {"adapter": run.adapter, "status": run.status, "error": run.error, "rows_written": run.rows_written}
             for run in summary.runs
         ],
+        **_readout_deal_kwargs(rec),
     )
     rec.result = {
         "analysis_id": rec.analysis_id,
@@ -430,6 +433,7 @@ def _fake_complete(rec: AnalysisRecord) -> AnalysisRecord:
         adapter_runs=[
             {"adapter": "bea_regional", "status": "BLOCKED_EXTERNAL", "error": "BEA_API_KEY missing"},
         ],
+        **_readout_deal_kwargs(rec),
     )
     rec.result = {
         "analysis_id": rec.analysis_id,
@@ -522,10 +526,12 @@ def refresh_readout(rec: AnalysisRecord) -> AnalysisRecord:
         asking_price=asking,
         blocking_unverified=blocking,
         adapter_runs=adapter_runs,
+        **_readout_deal_kwargs(rec),
     )
     rec.result["observations"] = bag.rows
     rec.result["parcel_facts"] = rec.parcel_facts
     rec.result["comps"] = rec.comps
+    rec.result["comp_surveys"] = rec.comp_surveys
     rec.result["readout"] = {
         "text": readout.text,
         "sections": readout.sections,
@@ -569,9 +575,32 @@ def _merge_parcel(bag: FeatureBag, rec: AnalysisRecord) -> FeatureBag:
             subject_address=rec.address,
         )
     )
-    if not extra:
-        return bag
+    extra.extend(
+        derived_survey_observations(
+            rec.comp_surveys,
+            in_place_rent_2br=_optional_decimal(rec.in_place_rent_2br),
+            subject_address=rec.address,
+        )
+    )
     bag.rows = [row for row in bag.rows if row.get("source_code") != "parcel_manual"]
     bag.rows.extend(extra)
     bag.reindex()
     return bag
+
+
+def _optional_decimal(raw: str | None) -> Decimal | None:
+    if raw is None or raw == "":
+        return None
+    return Decimal(raw)
+
+
+def _readout_deal_kwargs(rec: AnalysisRecord) -> dict[str, Any]:
+    occupancy = _optional_decimal(rec.current_occupancy)
+    if occupancy is None:
+        occupancy = Decimal(DEFAULT_SUBJECT_OCCUPANCY)
+    hold = rec.hold_years if rec.hold_years is not None else DEFAULT_HOLD_YEARS
+    return {
+        "hold_years": hold,
+        "current_occupancy": occupancy,
+        "in_place_rent_2br": _optional_decimal(rec.in_place_rent_2br),
+    }

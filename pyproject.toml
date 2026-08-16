@@ -17,6 +17,7 @@ dependencies = [
     "typer>=0.15.0",
     "pyyaml>=6.0.2",
     "python-dotenv>=1.0.1",
+    "xlrd>=2.0.2",
 ]
 
 [project.scripts]
@@ -70,6 +71,10 @@ python_version = "3.12"
 mypy_path = "src"
 packages = ["deal_engine"]
 warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["xlrd", "xlrd.*"]
+ignore_missing_imports = true
 
 [tool.uv]
 package = true
