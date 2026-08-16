@@ -25,7 +25,7 @@ from deal_engine.geo.gazetteer import (
     tract_records_for_county,
     unzip_first_text,
 )
-from deal_engine.geo.rings import area_weighted_mean, sum_values, tracts_in_ring
+from deal_engine.geo.rings import area_weighted_mean_with_moe, sum_with_moe, tracts_in_ring
 from deal_engine.http_client import http_smoke, redact_secrets, request_with_retry
 from deal_engine.types import GeoKeySet, MetricDef, Observation, SmokeResult, SourceDef
 
@@ -326,7 +326,7 @@ class CensusACSAdapter:
             member_payloads = [t for t in tract_payloads if str(t["geoid"]) in member_geoids]
             ring_code = f"{miles}mi"
             for _var, code, _unit, _desc in ACS_VARIABLES:
-                value = _aggregate_ring(member_payloads, code)
+                value, moe = _aggregate_ring(member_payloads, code)
                 yield Observation(
                     geo_type="ring",
                     geo_code=ring_code,
@@ -335,13 +335,14 @@ class CensusACSAdapter:
                     period_start=period_start,
                     period_end=period_end,
                     value=value,
+                    moe=moe,
                     vintage=f"{vintage}:ring_{miles}mi",
                     retrieval_url=last_url,
                     quality_flag=None if value is not None else "SUPPRESSED",
                     subject_address=geo.address,
                 )
             ring_values: dict[str, tuple[Decimal | None, Decimal | None]] = {
-                code: (_aggregate_ring(member_payloads, code), None)
+                code: _aggregate_ring(member_payloads, code)
                 for _var, code, _unit, _desc in ACS_VARIABLES
             }
             for obs in _rate_observations(
@@ -439,28 +440,30 @@ def _rate_observations(
     return out
 
 
-def _aggregate_ring(members: list[dict[str, object]], metric_code: str) -> Decimal | None:
+def _aggregate_ring(
+    members: list[dict[str, object]], metric_code: str
+) -> tuple[Decimal | None, Decimal | None]:
     if metric_code in ACS_MEDIAN_METRICS:
-        pairs: list[tuple[Decimal, Decimal]] = []
+        triples: list[tuple[Decimal, Decimal | None, Decimal]] = []
         for member in members:
             values = member["values"]
             assert isinstance(values, dict)
-            value, _moe = values[metric_code]
+            value, moe = values[metric_code]
             area = member["area"]
             assert isinstance(area, Decimal)
             if value is None:
                 continue
-            pairs.append((value, area))
-        return area_weighted_mean(pairs)
-    collected: list[Decimal] = []
+            triples.append((value, moe, area))
+        return area_weighted_mean_with_moe(triples)
+    pairs: list[tuple[Decimal, Decimal | None]] = []
     for member in members:
         values = member["values"]
         assert isinstance(values, dict)
-        value, _moe = values[metric_code]
+        value, moe = values[metric_code]
         if value is None:
             continue
-        collected.append(value)
-    return sum_values(collected)
+        pairs.append((value, moe))
+    return sum_with_moe(pairs)
 
 
 def _values_for_geo(

@@ -17,6 +17,7 @@ from deal_engine.features.lihtc_rent import (
     interpolate_income_limit,
     max_gross_rent,
 )
+from deal_engine.readout.stats import moe_of_ratio, moe_of_sum
 from deal_engine.types import GeoKeySet, Observation
 
 log = structlog.get_logger(__name__)
@@ -82,6 +83,7 @@ def _obs(
     geo_type: str = "county",
     geo_code: str | None = None,
     geo_name: str | None = None,
+    moe: Decimal | None = None,
 ) -> Observation:
     code = geo_code or geo.county
     name = geo_name
@@ -95,6 +97,7 @@ def _obs(
         period_start=period_start,
         period_end=period_end,
         value=value,
+        moe=moe,
         vintage=vintage,
         retrieval_url=formula_url(metric_code),
         subject_address=geo.address if geo_type == "ring" else None,
@@ -168,7 +171,12 @@ async def compute_derived(
         ):
             denom = universe.value - not_computed.value
             if denom > 0:
-                gt30 = (b30.value + b35.value + b40.value + b50.value) / denom
+                numer = b30.value + b35.value + b40.value + b50.value
+                gt30 = numer / denom
+                moe_numer = moe_of_sum([b30.moe, b35.moe, b40.moe, b50.moe])
+                moe_denom = moe_of_sum([universe.moe, not_computed.moe])
+                moe_gt30 = moe_of_ratio(numer, moe_numer, denom, moe_denom)
+                moe_gt50 = moe_of_ratio(b50.value, b50.moe, denom, moe_denom)
                 yield _obs(
                     geo,
                     "rent_burden_gt30",
@@ -179,6 +187,7 @@ async def compute_derived(
                     geo_type=geo_type,
                     geo_code=geo_code,
                     geo_name=geo_name,
+                    moe=moe_gt30,
                 )
                 yield _obs(
                     geo,
@@ -190,6 +199,7 @@ async def compute_derived(
                     geo_type=geo_type,
                     geo_code=geo_code,
                     geo_name=geo_name,
+                    moe=moe_gt50,
                 )
 
     if not any(obs.metric_code == "renter_share" for obs in store):
@@ -381,16 +391,27 @@ async def compute_derived(
             )
             wrote_afford = True
             if median_rent is not None and median_rent.value is not None:
+                # affordable = income * 0.30 / 12 → moe scales by same constant
+                moe_afford = (
+                    None
+                    if renter_inc.moe is None
+                    else renter_inc.moe * RENT_SHARE_OF_INCOME / Decimal(MONTHS_PER_YEAR)
+                )
+                gap = median_rent.value - affordable
+                gap_moe = None
+                if median_rent.moe is not None and moe_afford is not None:
+                    gap_moe = moe_of_sum([median_rent.moe, moe_afford])
                 yield _obs(
                     geo,
                     "rent_to_income_gap",
-                    median_rent.value - affordable,
+                    gap,
                     median_rent.period_start,
                     median_rent.period_end,
                     f"derived:{median_rent.vintage}",
                     geo_type=geo_type,
                     geo_code=geo_code,
                     geo_name=geo_name,
+                    moe=gap_moe,
                 )
             if ami_obs is not None and ami_obs.value is not None and ami_obs.value > 0:
                 yield _obs(

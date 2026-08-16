@@ -105,8 +105,8 @@ def render_readout(
             try:
                 if wide_moe(Decimal(str(value)), Decimal(str(moe))):
                     block_lines.append(
-                        f"Wide MOE {row.get('metric_code')} at {row.get('geo_type')}:{row.get('geo_code')}: "
-                        f"{value} ± {moe}"
+                        f"Wide MOE (CV>30%) {row.get('metric_code')} at "
+                        f"{row.get('geo_type')}:{row.get('geo_code')}: {value} ± {moe}"
                     )
             except InvalidOperation:
                 continue
