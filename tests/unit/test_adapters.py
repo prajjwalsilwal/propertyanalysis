@@ -255,7 +255,7 @@ async def test_pep_emits_2020_base_place_and_land_area(sulphur_geo: GeoKeySet) -
 @pytest.mark.asyncio
 async def test_hud_fmr_api_400_falls_back_to_xlsx(sulphur_geo: GeoKeySet) -> None:
     with respx.mock:
-        respx.get("https://www.huduser.gov/hudapi/public/fmr/data/22019").mock(
+        respx.get("https://www.huduser.gov/hudapi/public/fmr/data/2201999999").mock(
             return_value=httpx.Response(400, text="bad entity")
         )
         respx.get(url__regex=r"https://www\.huduser\.gov/portal/datasets/fmr/.*\.xlsx").mock(

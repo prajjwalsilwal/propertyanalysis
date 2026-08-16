@@ -57,7 +57,21 @@ class FeatureBag:
         return self.get(metric, "tract", self.tract)
 
     def county_get(self, metric: str) -> Decimal | None:
-        return self.get(metric, "county", self.county)
+        value = self.get(metric, "county", self.county)
+        if value is not None:
+            return value
+        aliases = {
+            "hud_fmr_2br": "fmr_2br",
+            "fmr_2br": "hud_fmr_2br",
+            "hud_fmr_0br": "fmr_0br",
+            "hud_fmr_1br": "fmr_1br",
+            "hud_fmr_3br": "fmr_3br",
+            "hud_fmr_4br": "fmr_4br",
+        }
+        alias = aliases.get(metric)
+        if alias is None:
+            return None
+        return self.get(alias, "county", self.county)
 
     def parcel_get(self, metric: str) -> Decimal | None:
         return self.get(metric, "parcel", "subject")

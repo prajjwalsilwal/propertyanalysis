@@ -11,7 +11,7 @@ from typing import Any, Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from deal_engine.constants import LAUS_END_YEAR, LAUS_START_YEAR
+from deal_engine.constants import API_SMOKE_COUNTY_FIPS, LAUS_END_YEAR, LAUS_START_YEAR
 from deal_engine.errors import AdapterBlockedError, UnexpectedPayloadError
 from deal_engine.http_client import http_smoke, request_with_retry
 from deal_engine.types import GeoKeySet, MetricDef, Observation, SmokeResult, SourceDef
@@ -95,7 +95,7 @@ class BlsLausAdapter:
                 self._client,
                 "POST",
                 LAUS_POST_URL,
-                json=self._body("11001"),
+                json=self._body(API_SMOKE_COUNTY_FIPS),
             )
         except httpx.HTTPError as exc:
             return SmokeResult(ok=False, status="FAILED", detail=str(exc))

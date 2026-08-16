@@ -1,4 +1,4 @@
-"""BEA and HUD USPS fetch when keys exist; otherwise BLOCKED_EXTERNAL."""
+"""BEA and HUD USPS fetch when keys exist; otherwise BLOCKED_CONFIG."""
 
 from __future__ import annotations
 

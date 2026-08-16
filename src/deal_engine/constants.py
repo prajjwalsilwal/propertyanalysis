@@ -150,6 +150,11 @@ GAZETTEER_TRACT_ZIP_URL: str = (
     "2020_Gazetteer/2020_Gaz_tracts_national.zip"
 )
 
+# Connectivity-only smoke entity for HUD USER / ACS / BLS / NRI. Washington DC
+# county FIPS 11001 as a 10-digit HUD entity. Never used as a subject fetch.
+API_SMOKE_COUNTY_FIPS: str = "11001"
+HUD_API_SMOKE_ENTITY: str = "1100199999"
+
 # HUD publishes a public FY FMR workbook on huduser.gov (no HUD USER token).
 # Confirmed HTTP 200 on 2026-08-15 with a Mozilla User-Agent.
 HUD_FMR_FY_YEAR: int = 2026

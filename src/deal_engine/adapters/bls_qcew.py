@@ -13,6 +13,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from deal_engine.constants import (
+    API_SMOKE_COUNTY_FIPS,
     QCEW_AGGLVL_COUNTY_2DIGIT,
     QCEW_AGGLVL_US_2DIGIT,
     QCEW_OWN_ALL,
@@ -106,7 +107,7 @@ class BlsQcewAdapter:
         return f"{QCEW_BASE}/{QCEW_YEAR}/{QCEW_QUARTER}/area/{area_fips}.csv"
 
     async def smoke_test(self) -> SmokeResult:
-        url = self._url("11001")
+        url = self._url(API_SMOKE_COUNTY_FIPS)
         try:
             response = await request_with_retry(self._client, "GET", url)
         except httpx.HTTPError as exc:

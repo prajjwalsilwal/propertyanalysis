@@ -14,6 +14,7 @@ from deal_engine.adapters.census_table import parse_census_table
 from deal_engine.constants import (
     ACS_DUAL_PATH_REL_TOLERANCE,
     ACS_VINTAGE_YEAR,
+    API_SMOKE_COUNTY_FIPS,
     GAZETTEER_TRACT_ZIP_URL,
     RING_MILES,
 )
@@ -147,7 +148,7 @@ class CensusACSAdapter:
         if response.status_code != 200:
             return http_smoke(url, response.status_code, ok_detail="ACS www2 reachable")
         if self._api_key:
-            api_url = self._api_url("11001")
+            api_url = self._api_url(API_SMOKE_COUNTY_FIPS)
             try:
                 api_response = await request_with_retry(self._client, "GET", api_url)
             except httpx.HTTPError as exc:

@@ -144,7 +144,7 @@ async def ingest_market(
                 error: str | None = None
                 try:
                     smoke = await adapter.smoke_test()
-                    if smoke.status in {"BLOCKED_EXTERNAL", "UNFINISHED"}:
+                    if smoke.status in {"BLOCKED_EXTERNAL", "BLOCKED_CONFIG", "UNFINISHED"}:
                         status = smoke.status
                         error = smoke.detail
                     elif not smoke.ok:

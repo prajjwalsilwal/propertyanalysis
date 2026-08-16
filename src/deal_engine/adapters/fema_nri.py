@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 import httpx
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from deal_engine.constants import NRI_COUNTY_QUERY_URL
+from deal_engine.constants import API_SMOKE_COUNTY_FIPS, NRI_COUNTY_QUERY_URL
 from deal_engine.errors import AdapterBlockedError, UnexpectedPayloadError
 from deal_engine.http_client import http_smoke, request_with_retry
 from deal_engine.types import GeoKeySet, MetricDef, Observation, SmokeResult, SourceDef
@@ -127,7 +127,7 @@ class FemaNriAdapter:
         return f"{NRI_COUNTY_QUERY_URL}?{query}"
 
     async def smoke_test(self) -> SmokeResult:
-        url = self._url("11001")
+        url = self._url(API_SMOKE_COUNTY_FIPS)
         try:
             response = await request_with_retry(self._client, "GET", url)
         except httpx.HTTPError as exc:

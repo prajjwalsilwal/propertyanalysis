@@ -20,7 +20,7 @@ class CredentialRequiredError(AdapterBlockedError):
         super().__init__(
             adapter,
             f"missing {env_var}; signup: {signup_url}",
-            status="BLOCKED_EXTERNAL",
+            status="BLOCKED_CONFIG",
         )
         self.env_var = env_var
         self.signup_url = signup_url

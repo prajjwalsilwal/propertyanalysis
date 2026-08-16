@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 
 import httpx
 
+from deal_engine.constants import API_SMOKE_COUNTY_FIPS
 from deal_engine.errors import AdapterBlockedError, CredentialRequiredError, UnexpectedPayloadError
 from deal_engine.http_client import http_smoke, request_with_retry
 from deal_engine.types import GeoKeySet, MetricDef, Observation, SmokeResult, SourceDef
@@ -64,7 +65,7 @@ class BeaRegionalAdapter:
         if not self._token:
             return SmokeResult(
                 ok=False,
-                status="BLOCKED_EXTERNAL",
+                status="BLOCKED_CONFIG",
                 detail=f"BEA_API_KEY missing; signup {BEA_SIGNUP}",
             )
         url = BEA_DATA_URL
@@ -139,10 +140,10 @@ class HudUspsVacancyAdapter:
         if not self._token:
             return SmokeResult(
                 ok=False,
-                status="BLOCKED_EXTERNAL",
+                status="BLOCKED_CONFIG",
                 detail=f"HUD_USER_TOKEN missing; signup {HUD_SIGNUP}; USPS vacancy is not filled from ACS",
             )
-        url = f"{HUD_USPS_URL}?type=3&query=11001"
+        url = f"{HUD_USPS_URL}?type=3&query={API_SMOKE_COUNTY_FIPS}"
         try:
             response = await request_with_retry(
                 self._client, "GET", url, headers={"Authorization": f"Bearer {self._token}"}

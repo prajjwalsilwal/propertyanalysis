@@ -104,9 +104,10 @@ class GeoKeySet(BaseModel):
 
 class SmokeResult(BaseModel):
     ok: bool
-    status: Literal["SUCCESS", "BLOCKED_EXTERNAL", "UNFINISHED", "FAILED"]
+    status: Literal["SUCCESS", "BLOCKED_EXTERNAL", "BLOCKED_CONFIG", "UNFINISHED", "FAILED", "PARTIAL"]
     detail: str
     http_status: int | None = None
+    missing: list[str] | None = None
 
 
 class MarketConfig(BaseModel):

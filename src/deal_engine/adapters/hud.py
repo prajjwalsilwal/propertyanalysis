@@ -11,6 +11,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from deal_engine.constants import (
+    HUD_API_SMOKE_ENTITY,
     HUD_FMR_FY_YEAR,
     HUD_FMR_XLSX_URL,
     HUD_IL_XLSX_URL,
@@ -26,6 +27,20 @@ from deal_engine.xlsx import parse_xlsx_table
 HUD_SIGNUP = "https://www.huduser.gov/hudapi/public/register"
 HUD_FMR = "https://www.huduser.gov/hudapi/public/fmr/data"
 HUD_IL = "https://www.huduser.gov/hudapi/public/il/data"
+
+
+def hud_entity_id(state_fips: str, county_fips: str, *, kind: str = "county") -> str:
+    """HUD USER entity id. County = {state}{county3}99999. Metro = METRO{cbsa}M{cbsa}."""
+    state = "".join(ch for ch in state_fips if ch.isdigit()).zfill(2)
+    digits = "".join(ch for ch in county_fips if ch.isdigit())
+    if kind == "metro":
+        cbsa = digits[-5:].zfill(5) if len(digits) >= 5 else digits.zfill(5)
+        return f"METRO{cbsa}M{cbsa}"
+    if len(digits) >= 5 and digits[:2] == state:
+        county3 = digits[-3:].zfill(3)
+    else:
+        county3 = digits[-3:].zfill(3)
+    return f"{state}{county3}99999"
 
 
 class _HudEnvelope(BaseModel):
@@ -65,12 +80,15 @@ class HudFmrAdapter:
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._token}"}
 
-    def _url(self, county_fips: str) -> str:
-        return f"{HUD_FMR}/{county_fips}"
+    def _url(self, entity_id: str) -> str:
+        return f"{HUD_FMR}/{entity_id}"
+
+    def _entity_for(self, geo: GeoKeySet) -> str:
+        return hud_entity_id(geo.state, geo.county)
 
     async def smoke_test(self) -> SmokeResult:
         if self._token:
-            url = self._url("11001")
+            url = self._url(HUD_API_SMOKE_ENTITY)
             try:
                 response = await request_with_retry(self._client, "GET", url, headers=self._headers())
             except httpx.HTTPError as exc:
@@ -104,7 +122,7 @@ class HudFmrAdapter:
 
     async def _fetch_api(self, geo: GeoKeySet) -> AsyncIterator[Observation]:
         _need_token(self.code, self._token)
-        url = self._url(geo.county)
+        url = self._url(self._entity_for(geo))
         response = await request_with_retry(self._client, "GET", url, headers=self._headers())
         if response.status_code != 200:
             raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {url}")
@@ -235,15 +253,18 @@ class HudIlAdapter:
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._token}"}
 
-    def _url(self, county_fips: str) -> str:
-        return f"{HUD_IL}/{county_fips}"
+    def _url(self, entity_id: str) -> str:
+        return f"{HUD_IL}/{entity_id}"
+
+    def _entity_for(self, geo: GeoKeySet) -> str:
+        return hud_entity_id(geo.state, geo.county)
 
     async def smoke_test(self) -> SmokeResult:
         mtsp = await self._smoke_url(HUD_MTSP_INCAVG_XLSX_URL, "HUD MTSP workbook reachable")
         if not mtsp.ok:
             return mtsp
         if self._token:
-            url = self._url("11001")
+            url = self._url(HUD_API_SMOKE_ENTITY)
             try:
                 response = await request_with_retry(self._client, "GET", url, headers=self._headers())
             except httpx.HTTPError as exc:
@@ -283,7 +304,7 @@ class HudIlAdapter:
 
     async def _fetch_api(self, geo: GeoKeySet) -> AsyncIterator[Observation]:
         _need_token(self.code, self._token)
-        url = self._url(geo.county)
+        url = self._url(self._entity_for(geo))
         response = await request_with_retry(self._client, "GET", url, headers=self._headers())
         if response.status_code != 200:
             raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {url}")
