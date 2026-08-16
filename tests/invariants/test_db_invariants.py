@@ -133,8 +133,8 @@ async def test_inv5_rerun_row_count_identical(db_engine: AsyncEngine, sulphur_ge
         from deal_engine.db.writer import count_observations
 
         total = await count_observations(conn)
-    assert first == second
-    assert total == first
+    assert first[0] == second[0]
+    assert total == first[0]
 
 
 @pytest.mark.db

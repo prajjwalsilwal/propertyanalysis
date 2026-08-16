@@ -297,6 +297,18 @@ DERIVED_METRICS: list[MetricDef] = [
         "ratio",
         "HUD Picture subsidized units divided by ACS renter-occupied units at the same geography.",
     ),
+    _m(
+        "emp_hhi_peer_75th",
+        "Peer-county employment HHI 75th percentile",
+        "index",
+        "75th-percentile employment HHI among peer counties (claimed; may not compute yet).",
+    ),
+    _m(
+        "regional_replacement_cost_per_unit",
+        "Regional replacement cost per unit",
+        "usd",
+        "Regional replacement cost per multifamily unit (claimed; may not compute yet).",
+    ),
 ]
 
 for _br in (0, 1, 2, 3, 4):

@@ -119,18 +119,21 @@ async def write_observations(
     source_id: int,
     metric_ids: dict[str, int],
     retrieved_at: datetime | None = None,
-) -> int:
+) -> tuple[int, set[str]]:
     ts = retrieved_at or utcnow()
     written = 0
+    metric_codes: set[str] = set()
     if isinstance(rows, Sequence) and not isinstance(rows, (str, bytes)):
         for obs in rows:
             await _write_one(conn, obs, source_id=source_id, metric_ids=metric_ids, ts=ts)
             written += 1
-        return written
+            metric_codes.add(obs.metric_code)
+        return written, metric_codes
     async for obs in rows:
         await _write_one(conn, obs, source_id=source_id, metric_ids=metric_ids, ts=ts)
         written += 1
-    return written
+        metric_codes.add(obs.metric_code)
+    return written, metric_codes
 
 
 async def _write_one(

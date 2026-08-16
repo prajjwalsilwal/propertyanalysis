@@ -34,8 +34,9 @@ async def test_writer_upsert_is_idempotent(db_engine: AsyncEngine, sulphur_geo: 
             metric_ids=metric_ids,
         )
         total = await count_observations(conn)
-    assert first == 1
-    assert second == 1
+    assert first[0] == 1
+    assert second[0] == 1
+    assert first[1] == {"fake_pop"}
     assert total == 1
 
 

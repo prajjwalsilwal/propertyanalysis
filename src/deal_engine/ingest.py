@@ -12,6 +12,7 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from deal_engine.adapters import create_registry
+from deal_engine.adapters.contract import adapter_provides, missing_provides
 from deal_engine.adapters.protocol import Adapter
 from deal_engine.constants import DISCREPANCIES_FILENAME
 from deal_engine.db.engine import apply_schema, make_engine
@@ -151,7 +152,7 @@ async def ingest_market(
                         status = "FAILED"
                         error = smoke.detail
                     else:
-                        rows_written = await write_observations(
+                        rows_written, written_codes = await write_observations(
                             conn,
                             adapter.fetch(geo, None),
                             source_id=source_ids[adapter.code],
@@ -161,7 +162,12 @@ async def ingest_market(
                             status = "FAILED"
                             error = "HTTP path succeeded but produced zero observations"
                         else:
-                            status = "SUCCESS"
+                            missing = missing_provides(adapter_provides(adapter), written_codes)
+                            if missing:
+                                status = "PARTIAL"
+                                error = f"missing: {','.join(missing)}"
+                            else:
+                                status = "SUCCESS"
                 except CredentialRequiredError as exc:
                     status = exc.status
                     error = str(exc)
@@ -211,7 +217,7 @@ async def ingest_market(
             )
 
             stored = await _load_observations_for_derived(conn, geo)
-            derived_count = await write_observations(
+            derived_count, _ = await write_observations(
                 conn,
                 compute_derived(geo, stored),
                 source_id=source_ids[DERIVED_SOURCE.code],

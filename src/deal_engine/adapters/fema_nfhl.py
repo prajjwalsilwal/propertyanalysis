@@ -34,6 +34,7 @@ class FemaNfhlAdapter:
     code = "fema_nfhl"
     tier: Literal["A", "B", "C", "D"] = "A"
     supported_geo_types = frozenset({"block"})
+    provides: Sequence[tuple[str, str]] = (("flood_zone", "block"), ("flood_sfha", "block"))
     source = SourceDef(
         code="fema_nfhl",
         name="FEMA National Flood Hazard Layer",
