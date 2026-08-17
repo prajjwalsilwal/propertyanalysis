@@ -172,6 +172,10 @@ export const api = {
       error: string | null;
       result: AnalysisResult | null;
       events: AnalysisEvent[];
+      comps?: { address?: string; sale_price?: string; units?: number; year_built?: number; price_per_unit?: string }[];
+      comp_surveys?: { name?: string; rent_2br?: string; occupancy?: string }[];
+      in_place_rent_2br?: string | null;
+      current_occupancy?: string | null;
     }>(`/v1/analyses/${id}`),
   analyses: () =>
     getJson<{
@@ -296,6 +300,9 @@ export type AnalysisResult = {
     retrieved_at: string;
     retrieval_url: string;
     vintage: string;
+    value_text?: string | null;
+    period_end?: string | null;
+    period_start?: string | null;
   }[];
   underwrite: DealView | null;
 };

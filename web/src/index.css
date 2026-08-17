@@ -13,6 +13,14 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
+.chip {
+  display: inline-block;
+  font-size: 0.7rem;
+  border: 1px solid #333;
+  padding: 0 0.3rem;
+  margin-left: 0.3rem;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -40,5 +48,8 @@ body,
   .print-findings [data-testid="finding-MEDIUM"],
   .print-findings [data-testid="finding-INFO"] {
     display: none;
+  }
+  .print-data-room {
+    display: none !important;
   }
 }
