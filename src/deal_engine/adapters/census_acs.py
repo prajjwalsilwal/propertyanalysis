@@ -36,6 +36,10 @@ ACS_SUMMARY_DIR = (
     "/table-based-SF/data/5YRData"
 )
 ACS_FIVE_YEAR_SPAN = 4
+# Census API rejects get= lists longer than 50 columns. Keep NAME + E/M pairs under that.
+ACS_API_MAX_GET_COLUMNS = 50
+# NAME consumes one slot; each variable needs estimate + margin (2 columns).
+ACS_API_MAX_VARS_PER_REQUEST = (ACS_API_MAX_GET_COLUMNS - 1) // 2
 
 # Estimate + margin pairs. Codes are declared below; E/M suffixes are Census ACS convention.
 ACS_VARIABLES: tuple[tuple[str, str, str, str], ...] = (
@@ -126,19 +130,28 @@ class CensusACSAdapter:
             typical_lag_days=365,
         )
 
-    def _api_url(self, county_fips: str) -> str:
+    def _api_urls(self, county_fips: str) -> list[str]:
         state, county = county_fips[:2], county_fips[2:]
-        get_cols = ["NAME"]
-        for var, _code, _unit, _desc in ACS_VARIABLES:
-            get_cols.append(f"{var}E")
-            get_cols.append(f"{var}M")
-        params = {
-            "get": ",".join(get_cols),
-            "for": f"county:{county}",
-            "in": f"state:{state}",
-            "key": self._api_key,
-        }
-        return f"{ACS_BASE}/{ACS_VINTAGE_YEAR}/acs/acs5?{urlencode(params)}"
+        urls: list[str] = []
+        for start in range(0, len(ACS_VARIABLES), ACS_API_MAX_VARS_PER_REQUEST):
+            chunk = ACS_VARIABLES[start : start + ACS_API_MAX_VARS_PER_REQUEST]
+            get_cols = ["NAME"]
+            for var, _code, _unit, _desc in chunk:
+                get_cols.append(f"{var}E")
+                get_cols.append(f"{var}M")
+            assert len(get_cols) <= ACS_API_MAX_GET_COLUMNS
+            params = {
+                "get": ",".join(get_cols),
+                "for": f"county:{county}",
+                "in": f"state:{state}",
+                "key": self._api_key,
+            }
+            urls.append(f"{ACS_BASE}/{ACS_VINTAGE_YEAR}/acs/acs5?{urlencode(params)}")
+        return urls
+
+    def _api_url(self, county_fips: str) -> str:
+        """First chunk URL; prefer `_api_urls` when every variable is required."""
+        return self._api_urls(county_fips)[0]
 
     async def smoke_test(self) -> SmokeResult:
         url = f"{ACS_SUMMARY_DIR}/"
@@ -149,20 +162,20 @@ class CensusACSAdapter:
         if response.status_code != 200:
             return http_smoke(url, response.status_code, ok_detail="ACS www2 reachable")
         if self._api_key:
-            api_url = self._api_url(API_SMOKE_COUNTY_FIPS)
-            try:
-                api_response = await request_with_retry(self._client, "GET", api_url)
-            except httpx.HTTPError as exc:
-                return SmokeResult(ok=False, status="FAILED", detail=str(exc))
-            if api_response.status_code != 200:
-                return http_smoke(api_url, api_response.status_code, ok_detail="ACS API reachable")
-            if _looks_like_html(api_response.text):
-                return SmokeResult(
-                    ok=False,
-                    status="BLOCKED_EXTERNAL",
-                    detail=f"ACS returned HTML (missing key or interstitial) {api_url}",
-                    http_status=api_response.status_code,
-                )
+            for api_url in self._api_urls(API_SMOKE_COUNTY_FIPS):
+                try:
+                    api_response = await request_with_retry(self._client, "GET", api_url)
+                except httpx.HTTPError as exc:
+                    return SmokeResult(ok=False, status="FAILED", detail=str(exc))
+                if api_response.status_code != 200:
+                    return http_smoke(api_url, api_response.status_code, ok_detail="ACS API reachable")
+                if _looks_like_html(api_response.text):
+                    return SmokeResult(
+                        ok=False,
+                        status="BLOCKED_EXTERNAL",
+                        detail=f"ACS returned HTML (missing key or interstitial) {api_url}",
+                        http_status=api_response.status_code,
+                    )
         return SmokeResult(ok=True, status="SUCCESS", detail="ACS reachable", http_status=200)
 
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:
@@ -186,17 +199,20 @@ class CensusACSAdapter:
             )
 
     async def _fetch_api(self, geo: GeoKeySet) -> AsyncIterator[Observation]:
-        url = self._api_url(geo.county)
-        response = await request_with_retry(self._client, "GET", url)
-        if response.status_code != 200:
-            raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {url}")
-        if _looks_like_html(response.text):
-            raise AdapterBlockedError(self.code, f"ACS API returned HTML {url}")
-        rows = parse_census_table(response.json())
-        if not rows:
-            raise AdapterBlockedError(self.code, f"ACS returned zero rows {url}")
-        row = rows[0]
-        for obs in _observations_from_api_row(geo, row, redact_secrets(url)):
+        merged: dict[str, str] = {}
+        last_url = ""
+        for url in self._api_urls(geo.county):
+            last_url = url
+            response = await request_with_retry(self._client, "GET", url)
+            if response.status_code != 200:
+                raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {url}")
+            if _looks_like_html(response.text):
+                raise AdapterBlockedError(self.code, f"ACS API returned HTML {url}")
+            rows = parse_census_table(response.json())
+            if not rows:
+                raise AdapterBlockedError(self.code, f"ACS returned zero rows {url}")
+            merged.update(rows[0])
+        for obs in _observations_from_api_row(geo, merged, redact_secrets(last_url)):
             yield obs
 
     async def _fetch_summary(self, geo: GeoKeySet) -> AsyncIterator[Observation]:

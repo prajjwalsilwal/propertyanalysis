@@ -99,7 +99,7 @@ async def test_qct_workbook_flags_tract(sulphur_geo: GeoKeySet) -> None:
 
     blob = _xlsx_bytes(["tract"], [["22019003300"], ["22019000100"]])
     with respx.mock:
-        respx.get("https://www.huduser.gov/portal/datasets/qct/FY2025_QCT.xlsx").mock(
+        respx.get("https://www.huduser.gov/portal/datasets/qct/FY2026_QCT.xlsx").mock(
             return_value=httpx.Response(200, content=blob)
         )
         async with httpx.AsyncClient() as client:

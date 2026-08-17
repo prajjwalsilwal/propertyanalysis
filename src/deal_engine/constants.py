@@ -220,8 +220,9 @@ IRS_OUTFLOW_CSV_URL: str = "https://www.irs.gov/pub/irs-soi/countyoutflow2223.cs
 CHECK_LIVE_MIN_COMPLETENESS: float = 0.60
 
 # HUD QCT/DDA publication years and Treasury OZ designation window.
-HUD_QCT_FY_YEAR: int = 2025
-HUD_DDA_FY_YEAR: int = 2025
+# FY2026 URLs are the current published paths; hosts may still CDN-block non-browser fetches.
+HUD_QCT_FY_YEAR: int = 2026
+HUD_DDA_FY_YEAR: int = 2026
 TREASURY_OZ_START_YEAR: int = 2018
 TREASURY_OZ_END_YEAR: int = 2047
 # OpenFEMA $top cap for a county pull. 10k is below typical claim counts for a parish

@@ -21,10 +21,32 @@ from deal_engine.http_client import http_smoke, request_with_retry
 from deal_engine.types import GeoKeySet, MetricDef, Observation, SmokeResult, SourceDef
 from deal_engine.xlsx import parse_xlsx_table
 
-QCT_XLSX_URL = "https://www.huduser.gov/portal/datasets/qct/FY2025_QCT.xlsx"
-DDA_XLSX_URL = "https://www.huduser.gov/portal/datasets/qct/FY2025_DDA.xlsx"
+QCT_XLSX_URL = f"https://www.huduser.gov/portal/datasets/qct/FY{HUD_QCT_FY_YEAR}_QCT.xlsx"
+DDA_XLSX_URL = f"https://www.huduser.gov/portal/datasets/qct/FY{HUD_DDA_FY_YEAR}_DDA.xlsx"
 OZ_CSV_URL = "https://www.cdfifund.gov/sites/cdfi/files/documents/designated-qozs.csv"
 SAFMR_XLSX_URL = "https://www.huduser.gov/portal/datasets/fmr/fmr2026/fy2026_safmrs.xlsx"
+
+# Upstream HUD/CDFI hosts return empty 202 CDN interstitials or 404 as of this date.
+# Keep probing the published URLs so recovery is automatic; surface a dated BLOCKED_EXTERNAL until then.
+_BASIS_BLOCKED_CONFIRMED = "2026-08-16"
+
+
+def _workbook_reachable(response: httpx.Response) -> bool:
+    if response.status_code != 200:
+        return False
+    content_type = (response.headers.get("content-type") or "").lower()
+    if "html" in content_type:
+        return False
+    return len(response.content) > 0
+
+
+def _basis_blocked(detail: str, *, http_status: int | None = None) -> SmokeResult:
+    return SmokeResult(
+        ok=False,
+        status="BLOCKED_EXTERNAL",
+        detail=f"{detail} (confirmed {_BASIS_BLOCKED_CONFIRMED})",
+        http_status=http_status,
+    )
 
 
 class HudQctAdapter:
@@ -51,15 +73,25 @@ class HudQctAdapter:
             response = await request_with_retry(self._client, "GET", QCT_XLSX_URL)
         except httpx.HTTPError as exc:
             return SmokeResult(ok=False, status="FAILED", detail=str(exc))
-        return http_smoke(QCT_XLSX_URL, response.status_code, ok_detail="HUD QCT workbook reachable")
+        if _workbook_reachable(response):
+            return SmokeResult(ok=True, status="SUCCESS", detail="HUD QCT workbook reachable", http_status=200)
+        return _basis_blocked(
+            f"HUD QCT workbook unavailable at {QCT_XLSX_URL} "
+            f"(HTTP {response.status_code}, empty/CDN interstitial or moved)",
+            http_status=response.status_code,
+        )
 
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:
         _ = since
         if not geo.tract:
             raise AdapterBlockedError(self.code, "tract is required for QCT")
         response = await request_with_retry(self._client, "GET", QCT_XLSX_URL)
-        if response.status_code != 200:
-            raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {QCT_XLSX_URL}")
+        if not _workbook_reachable(response):
+            raise AdapterBlockedError(
+                self.code,
+                f"HUD QCT workbook unavailable at {QCT_XLSX_URL} "
+                f"(HTTP {response.status_code}; confirmed {_BASIS_BLOCKED_CONFIRMED})",
+            )
         flag = _tract_flag(parse_xlsx_table(response.content), geo.tract)
         yield Observation(
             geo_type="tract",
@@ -97,13 +129,23 @@ class HudDdaAdapter:
             response = await request_with_retry(self._client, "GET", DDA_XLSX_URL)
         except httpx.HTTPError as exc:
             return SmokeResult(ok=False, status="FAILED", detail=str(exc))
-        return http_smoke(DDA_XLSX_URL, response.status_code, ok_detail="HUD DDA workbook reachable")
+        if _workbook_reachable(response):
+            return SmokeResult(ok=True, status="SUCCESS", detail="HUD DDA workbook reachable", http_status=200)
+        return _basis_blocked(
+            f"HUD DDA workbook unavailable at {DDA_XLSX_URL} "
+            f"(HTTP {response.status_code}, empty/CDN interstitial or moved)",
+            http_status=response.status_code,
+        )
 
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:
         _ = since
         response = await request_with_retry(self._client, "GET", DDA_XLSX_URL)
-        if response.status_code != 200:
-            raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {DDA_XLSX_URL}")
+        if not _workbook_reachable(response):
+            raise AdapterBlockedError(
+                self.code,
+                f"HUD DDA workbook unavailable at {DDA_XLSX_URL} "
+                f"(HTTP {response.status_code}; confirmed {_BASIS_BLOCKED_CONFIRMED})",
+            )
         key = geo.zcta or geo.county
         flag = _any_flag(parse_xlsx_table(response.content), (geo.tract, geo.county, geo.zcta))
         yield Observation(
@@ -142,15 +184,25 @@ class TreasuryOzAdapter:
             response = await request_with_retry(self._client, "GET", OZ_CSV_URL)
         except httpx.HTTPError as exc:
             return SmokeResult(ok=False, status="FAILED", detail=str(exc))
-        return http_smoke(OZ_CSV_URL, response.status_code, ok_detail="Treasury OZ CSV reachable")
+        if response.status_code == 200 and "html" not in (response.headers.get("content-type") or "").lower():
+            return SmokeResult(ok=True, status="SUCCESS", detail="Treasury OZ CSV reachable", http_status=200)
+        return _basis_blocked(
+            f"Treasury Opportunity Zone CSV unavailable at {OZ_CSV_URL} "
+            f"(HTTP {response.status_code}; CDFI relocated or dropped the public CSV)",
+            http_status=response.status_code,
+        )
 
     async def fetch(self, geo: GeoKeySet, since: date | None) -> AsyncIterator[Observation]:
         _ = since
         if not geo.tract:
             raise AdapterBlockedError(self.code, "tract is required for Opportunity Zones")
         response = await request_with_retry(self._client, "GET", OZ_CSV_URL)
-        if response.status_code != 200:
-            raise AdapterBlockedError(self.code, f"HTTP {response.status_code} {OZ_CSV_URL}")
+        if response.status_code != 200 or "html" in (response.headers.get("content-type") or "").lower():
+            raise AdapterBlockedError(
+                self.code,
+                f"Treasury Opportunity Zone CSV unavailable at {OZ_CSV_URL} "
+                f"(HTTP {response.status_code}; confirmed {_BASIS_BLOCKED_CONFIRMED})",
+            )
         text = response.text
         flag = geo.tract in text or geo.tract.replace(".", "") in text
         yield Observation(
