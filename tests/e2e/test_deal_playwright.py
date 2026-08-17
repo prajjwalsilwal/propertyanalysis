@@ -27,7 +27,7 @@ def live_server() -> Iterator[str]:
     deadline = time.time() + 15
     while time.time() < deadline:
         try:
-            urllib.request.urlopen("http://127.0.0.1:8765/v1/deals", timeout=0.5)
+            urllib.request.urlopen("http://127.0.0.1:8765/", timeout=2)
             break
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
             time.sleep(0.1)

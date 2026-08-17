@@ -31,7 +31,7 @@ def live_server() -> Iterator[str]:
     deadline = time.time() + 15
     while time.time() < deadline:
         try:
-            urllib.request.urlopen("http://127.0.0.1:8766/v1/deals", timeout=0.5)
+            urllib.request.urlopen("http://127.0.0.1:8766/", timeout=2)
             break
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
             time.sleep(0.1)
@@ -111,6 +111,16 @@ def test_playwright_run_analysis_renders_verdict(live_server: str) -> None:
             assert occ_title
             assert "https://example.test/call-sheet" in occ_title
             assert page.locator("[data-rule='comp_occupancy_gap']").count() > 0
+            for section in (
+                "section-overview",
+                "section-market",
+                "section-rents",
+                "section-supply",
+                "section-risk",
+                "section-capital",
+                "section-data-room",
+            ):
+                assert page.locator(f"[data-testid='{section}']").count() > 0, section
             browser.close()
     finally:
         asyncio.set_event_loop_policy(previous_policy)
