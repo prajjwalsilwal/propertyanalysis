@@ -417,11 +417,30 @@ def deal_page(deal_id: str) -> HTMLResponse:
 
 @app.get("/v1/deals/{deal_id}/simulation")
 def deal_simulation(deal_id: str) -> dict[str, Any]:
-    from deal_engine.underwrite.monte_carlo import monte_carlo
-
     deal = get_deal(deal_id)
     if deal is None:
         raise HTTPException(status_code=404, detail="deal not found")
+    return _simulation_payload(deal)
+
+
+@app.get("/v1/analyses/{analysis_id}/simulation")
+def analysis_simulation(analysis_id: str) -> dict[str, Any]:
+    from deal_engine.analysis.runner import _deal_from_inputs
+
+    rec = get_analysis(analysis_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="analysis not found")
+    if rec.units is None or rec.year_built is None or rec.asking_price is None:
+        raise HTTPException(
+            status_code=400,
+            detail="simulation requires units, year_built, and asking_price",
+        )
+    return _simulation_payload(_deal_from_inputs(rec))
+
+
+def _simulation_payload(deal: Any) -> dict[str, Any]:
+    from deal_engine.underwrite.monte_carlo import monte_carlo
+
     out = monte_carlo(deal, runs=256, seed=7)
     return {
         "runs": out["runs"],

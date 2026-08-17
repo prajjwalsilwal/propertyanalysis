@@ -1,6 +1,6 @@
 export type Provenance = {
   value: string | number | null;
-  status: "ASSUMED" | "ESTIMATED" | "VERIFIED" | "SUBJECTIVE";
+  status: "ASSUMED" | "ESTIMATED" | "VERIFIED" | "SUBJECTIVE" | "ASSERTED_UNVERIFIED";
   source: string | null;
   as_of: string | null;
 };
@@ -21,6 +21,32 @@ export type DealListRow = {
   delta_to_ask: string | null;
 };
 
+export type CashFlowMonth = {
+  month: string;
+  occupancy: string;
+  egi: string;
+  opex: string;
+  noi: string;
+  debt_service: string;
+  cash_flow: string;
+};
+
+export type CashFlowYear = {
+  year: string;
+  noi: string;
+  debt_service: string;
+  cash_flow: string;
+};
+
+export type SimulationPayload = {
+  runs: number;
+  probability_of_clearing_hurdle: number;
+  irr: { p10: string; p50: string; p90: string };
+  em: { p10: string; p50: string; p90: string };
+  dscr_min: { p10: string; p50: string; p90: string };
+  tornado: { factor: string; swing: string; low_irr: string; high_irr: string; base_irr: string }[];
+};
+
 export type DealView = {
   name: string;
   address: string;
@@ -36,22 +62,48 @@ export type DealView = {
   confidence_weight: string;
   max_supportable_price: string | null;
   binding_constraint: string | null;
+  conditional_on?: string[] | null;
+  conditional_price_low?: string | null;
+  conditional_price_high?: string | null;
+  binding_constraint_low?: string | null;
+  binding_constraint_high?: string | null;
+  call_sentence?: string | null;
+  noi_current?: string;
   noi_stabilized: string;
   entry_cap: string;
+  exit_cap?: string;
   ltv_on_price: string;
   ltc_on_total_cost: string;
   ltv_on_stabilized_value: string;
+  annual_debt_service?: string;
+  debt_yield_current?: string;
+  debt_yield_stabilized?: string;
   dscr_min: string;
   breakeven_occupancy: string;
   breakeven_margin: string;
+  equity_required?: string;
   levered_irr: string;
+  unlevered_irr?: string;
   equity_multiple: string;
+  peak_equity?: string;
+  coc?: string[];
+  monthly?: CashFlowMonth[];
+  annual?: CashFlowYear[];
   failures: string[];
   warnings: string[];
   conflicts: string[];
   gates: { gate: string; answer: string; blocked: boolean }[];
-  scorecard: { display: string; total: string | null };
-  scenarios: { name: string; mode: string; max_price: string | null; binding_constraint: string | null }[];
+  scorecard: { display: string; total: string | null; hidden?: boolean; rows?: unknown[] };
+  scenarios: {
+    name: string;
+    mode: string;
+    max_price: string | null;
+    binding_constraint: string | null;
+    opex_scale?: string | null;
+    exit_cap?: string | null;
+    ltp?: string | null;
+    conditional_on?: string[];
+  }[];
   inputs: Record<string, Provenance>;
 };
 
@@ -94,7 +146,8 @@ export const api = {
     return res.json() as Promise<DealView>;
   },
   market: (id: string) => getJson<MarketReportPayload>(`/v1/markets/${id}/profile`),
-  simulation: (id: string) => getJson<Record<string, unknown>>(`/v1/deals/${id}/simulation`),
+  simulation: (id: string) => getJson<SimulationPayload>(`/v1/deals/${id}/simulation`),
+  analysisSimulation: (id: string) => getJson<SimulationPayload>(`/v1/analyses/${id}/simulation`),
   createAnalysis: async (body: {
     address: string;
     units?: number;
@@ -244,7 +297,7 @@ export type AnalysisResult = {
     retrieval_url: string;
     vintage: string;
   }[];
-  underwrite: { mode: string; blocking_unverified: string[]; inputs?: Record<string, Provenance> } | null;
+  underwrite: DealView | null;
 };
 
 export type MemoView = {

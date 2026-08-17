@@ -33,6 +33,10 @@ def _num(label: str, value: object, title: str) -> str:
     return f'<p class="num" title="{title}">{label} {value}</p>'
 
 
+def _decimal_rows(rows: list[dict[str, Any]]) -> list[dict[str, str]]:
+    return [{key: str(value) for key, value in row.items()} for row in rows]
+
+
 def result_view(deal: Deal, result: UnderwriteResult) -> dict[str, Any]:
     return {
         "name": deal.name.value,
@@ -61,16 +65,27 @@ def result_view(deal: Deal, result: UnderwriteResult) -> dict[str, Any]:
         "binding_constraint_low": result.binding_constraint_low,
         "binding_constraint_high": result.binding_constraint_high,
         "call_sentence": result.call_sentence,
+        "noi_current": str(result.noi_current),
         "noi_stabilized": str(result.noi_stabilized),
         "entry_cap": str(result.entry_cap),
+        "exit_cap": str(result.exit_cap),
         "ltv_on_price": str(result.ltv_on_price),
         "ltc_on_total_cost": str(result.ltc_on_total_cost),
         "ltv_on_stabilized_value": str(result.ltv_on_stabilized_value),
+        "annual_debt_service": str(result.annual_debt_service),
+        "debt_yield_current": str(result.debt_yield_current),
+        "debt_yield_stabilized": str(result.debt_yield_stabilized),
         "dscr_min": str(result.dscr_min),
         "breakeven_occupancy": str(result.breakeven_occupancy),
         "breakeven_margin": str(result.breakeven_margin),
+        "equity_required": str(result.equity_required),
         "levered_irr": str(result.levered_irr),
+        "unlevered_irr": str(result.unlevered_irr),
         "equity_multiple": str(result.equity_multiple),
+        "peak_equity": str(result.peak_equity),
+        "coc": [str(value) for value in result.coc],
+        "monthly": _decimal_rows(result.monthly),
+        "annual": _decimal_rows(result.annual),
         "failures": result.failures,
         "warnings": result.warnings,
         "conflicts": result.conflicts,
