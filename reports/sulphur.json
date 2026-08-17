@@ -1,0 +1,1489 @@
+{
+  "market_id": "sulphur_la",
+  "run_status": "DEGRADED",
+  "missing_credentials": [
+    "CENSUS_API_KEY",
+    "HUD_USER_TOKEN",
+    "BEA_API_KEY"
+  ],
+  "observation_count": 53,
+  "observations": [
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_households",
+      "metric_name": "Total households",
+      "unit": "households",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "76995",
+      "value_text": null,
+      "moe": "1171",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_median_gross_rent",
+      "metric_name": "Median gross rent",
+      "unit": "usd",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "1096",
+      "value_text": null,
+      "moe": "32",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_median_hh_income",
+      "metric_name": "Median household income",
+      "unit": "usd",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "67849",
+      "value_text": null,
+      "moe": "3462",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_occupied_units",
+      "metric_name": "Occupied housing units",
+      "unit": "units",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "76995",
+      "value_text": null,
+      "moe": "1171",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_rent_burden_30_34",
+      "metric_name": "Rent 30.0-34.9% of income",
+      "unit": "households",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "1461",
+      "value_text": null,
+      "moe": "386",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_rent_burden_35_39",
+      "metric_name": "Rent 35.0-39.9% of income",
+      "unit": "households",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "826",
+      "value_text": null,
+      "moe": "273",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_rent_burden_40_49",
+      "metric_name": "Rent 40.0-49.9% of income",
+      "unit": "households",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "1692",
+      "value_text": null,
+      "moe": "432",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_rent_burden_50_plus",
+      "metric_name": "Rent 50%+ of income",
+      "unit": "households",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "5617",
+      "value_text": null,
+      "moe": "849",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_rent_burden_not_computed",
+      "metric_name": "Rent burden not computed",
+      "unit": "households",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "2495",
+      "value_text": null,
+      "moe": "493",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_rent_burden_universe",
+      "metric_name": "Gross rent as % of income universe",
+      "unit": "households",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "21371",
+      "value_text": null,
+      "moe": "1468",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_renter_occupied",
+      "metric_name": "Renter-occupied housing units",
+      "unit": "units",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "21371",
+      "value_text": null,
+      "moe": "1468",
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "acs_total_pop",
+      "metric_name": "Total population",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "census_acs",
+      "value": "208668",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:31.414042+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b25064.dat",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "bps_mf_units",
+      "metric_name": "MF units permitted (latest annual)",
+      "unit": "units",
+      "is_derived": false,
+      "source_code": "census_bps",
+      "value": "20",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "vintage": "2025",
+      "retrieved_at": "2026-08-15T07:32:34.494425+00:00",
+      "retrieval_url": "https://www2.census.gov/econ/bps/County/co2025a.txt",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "bps_mf_units_t36m",
+      "metric_name": "MF units permitted trailing 36 months",
+      "unit": "units",
+      "is_derived": false,
+      "source_code": "census_bps",
+      "value": "1008",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2023-01-01",
+      "period_end": "2025-12-31",
+      "vintage": "2023-2025",
+      "retrieved_at": "2026-08-15T07:32:34.494425+00:00",
+      "retrieval_url": "https://www2.census.gov/econ/bps/County/co2025a.txt",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "geo_name": "Block 1011",
+      "metric_code": "echo_facility_count_3mi",
+      "metric_name": "ECHO facilities within 3 miles",
+      "unit": "count",
+      "is_derived": false,
+      "source_code": "epa_echo",
+      "value": "354",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "echo",
+      "retrieved_at": "2026-08-15T07:32:43.293814+00:00",
+      "retrieval_url": "https://echodata.epa.gov/echo/echo_rest_services.get_facility_info?output=JSON&p_lat=30.24202268776&p_long=-93.377406389076&p_radius=3",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "geo_name": "Block 1011",
+      "metric_code": "echo_major_source_count_3mi",
+      "metric_name": "ECHO major sources within 3 miles",
+      "unit": "count",
+      "is_derived": false,
+      "source_code": "epa_echo",
+      "value": "1",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "echo",
+      "retrieved_at": "2026-08-15T07:32:43.293814+00:00",
+      "retrieval_url": "https://echodata.epa.gov/echo/echo_rest_services.get_facility_info?output=JSON&p_lat=30.24202268776&p_long=-93.377406389076&p_radius=3",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "geo_name": "Block 1011",
+      "metric_code": "echo_tri_reporter_count_3mi",
+      "metric_name": "ECHO TRI reporters within 3 miles",
+      "unit": "count",
+      "is_derived": false,
+      "source_code": "epa_echo",
+      "value": "1",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "echo",
+      "retrieved_at": "2026-08-15T07:32:43.293814+00:00",
+      "retrieval_url": "https://echodata.epa.gov/echo/echo_rest_services.get_facility_info?output=JSON&p_lat=30.24202268776&p_long=-93.377406389076&p_radius=3",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "geo_name": "Block 1011",
+      "metric_code": "elevation_ft",
+      "metric_name": "Point elevation (feet)",
+      "unit": "ft",
+      "is_derived": false,
+      "source_code": "usgs_elevation",
+      "value": "14.772739468790641",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "3DEP",
+      "retrieved_at": "2026-08-15T07:32:54.281430+00:00",
+      "retrieval_url": "https://epqs.nationalmap.gov/v1/json?x=-93.356343&y=30.229792&wkid=4326&units=Feet",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "geo_name": "Block 1011",
+      "metric_code": "flood_sfha",
+      "metric_name": "Special flood hazard area",
+      "unit": "flag",
+      "is_derived": false,
+      "source_code": "fema_nfhl",
+      "value": null,
+      "value_text": "F",
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "NFHL",
+      "retrieved_at": "2026-08-15T07:32:44.692669+00:00",
+      "retrieval_url": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-93.377406389076%2C30.24202268776&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=FLD_ZONE%2CZONE_SUBTY%2CSFHA_TF&returnGeometry=false&f=json",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "geo_name": "Block 1011",
+      "metric_code": "flood_zone",
+      "metric_name": "FEMA flood zone",
+      "unit": "text",
+      "is_derived": false,
+      "source_code": "fema_nfhl",
+      "value": null,
+      "value_text": "X",
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "NFHL",
+      "retrieved_at": "2026-08-15T07:32:44.692669+00:00",
+      "retrieval_url": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-93.377406389076%2C30.24202268776&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=FLD_ZONE%2CZONE_SUBTY%2CSFHA_TF&returnGeometry=false&f=json",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "fmr_0br",
+      "metric_name": "FMR efficiency",
+      "unit": "usd",
+      "is_derived": false,
+      "source_code": "hud_fmr",
+      "value": "921",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "vintage": "FY2026",
+      "retrieved_at": "2026-08-15T07:32:46.117841+00:00",
+      "retrieval_url": "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs.xlsx",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "fmr_1br",
+      "metric_name": "FMR 1-bedroom",
+      "unit": "usd",
+      "is_derived": false,
+      "source_code": "hud_fmr",
+      "value": "928",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "vintage": "FY2026",
+      "retrieved_at": "2026-08-15T07:32:46.117841+00:00",
+      "retrieval_url": "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs.xlsx",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "fmr_2br",
+      "metric_name": "FMR 2-bedroom",
+      "unit": "usd",
+      "is_derived": false,
+      "source_code": "hud_fmr",
+      "value": "1217",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "vintage": "FY2026",
+      "retrieved_at": "2026-08-15T07:32:46.117841+00:00",
+      "retrieval_url": "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs.xlsx",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "fmr_3br",
+      "metric_name": "FMR 3-bedroom",
+      "unit": "usd",
+      "is_derived": false,
+      "source_code": "hud_fmr",
+      "value": "1459",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "vintage": "FY2026",
+      "retrieved_at": "2026-08-15T07:32:46.117841+00:00",
+      "retrieval_url": "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs.xlsx",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "fmr_4br",
+      "metric_name": "FMR 4-bedroom",
+      "unit": "usd",
+      "is_derived": false,
+      "source_code": "hud_fmr",
+      "value": "1611",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "vintage": "FY2026",
+      "retrieved_at": "2026-08-15T07:32:46.117841+00:00",
+      "retrieval_url": "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs.xlsx",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "geo_name": "Block 1011",
+      "metric_code": "geocoder_lat",
+      "metric_name": "Geocoded latitude",
+      "unit": "degrees",
+      "is_derived": false,
+      "source_code": "census_geocoder",
+      "value": "30.24202268776",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "Public_AR_Current",
+      "retrieved_at": "2026-08-15T07:32:35.199192+00:00",
+      "retrieval_url": "https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?address=500+N+Huntington+Ave%2C+Sulphur%2C+LA+70663&benchmark=Public_AR_Current&vintage=Current_Current&format=json",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "geo_name": "Block 1011",
+      "metric_code": "geocoder_lon",
+      "metric_name": "Geocoded longitude",
+      "unit": "degrees",
+      "is_derived": false,
+      "source_code": "census_geocoder",
+      "value": "-93.377406389076",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "Public_AR_Current",
+      "retrieved_at": "2026-08-15T07:32:35.199192+00:00",
+      "retrieval_url": "https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?address=500+N+Huntington+Ave%2C+Sulphur%2C+LA+70663&benchmark=Public_AR_Current&vintage=Current_Current&format=json",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "irs_inflow_agi",
+      "metric_name": "IRS inflow AGI",
+      "unit": "usd",
+      "is_derived": false,
+      "source_code": "irs_migration",
+      "value": "182582",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2022-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "2223",
+      "retrieved_at": "2026-08-15T07:32:49.942902+00:00",
+      "retrieval_url": "https://www.irs.gov/pub/irs-soi/countyinflow2223.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "irs_inflow_returns",
+      "metric_name": "IRS inflow returns",
+      "unit": "returns",
+      "is_derived": false,
+      "source_code": "irs_migration",
+      "value": "3697",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2022-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "2223",
+      "retrieved_at": "2026-08-15T07:32:49.942902+00:00",
+      "retrieval_url": "https://www.irs.gov/pub/irs-soi/countyinflow2223.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "place",
+      "geo_code": "2273640",
+      "geo_name": "Sulphur city",
+      "metric_code": "land_area_sqmi",
+      "metric_name": "Land area (square miles)",
+      "unit": "sq_mi",
+      "is_derived": false,
+      "source_code": "census_pep",
+      "value": "11.219",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2020-01-01",
+      "period_end": "2020-12-31",
+      "vintage": "2020_gazetteer",
+      "retrieved_at": "2026-08-15T07:32:35.274491+00:00",
+      "retrieval_url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2020_Gazetteer/2020_Gaz_place_national.zip",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "laus_employed",
+      "metric_name": "laus employed",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "bls_laus",
+      "value": "83036",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-06-01",
+      "period_end": "2026-06-30",
+      "vintage": "2026-M06",
+      "retrieved_at": "2026-08-15T07:32:30.195795+00:00",
+      "retrieval_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "laus_labor_force",
+      "metric_name": "laus labor force",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "bls_laus",
+      "value": "87361",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-06-01",
+      "period_end": "2026-06-30",
+      "vintage": "2026-M06",
+      "retrieved_at": "2026-08-15T07:32:30.195795+00:00",
+      "retrieval_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "laus_unemployed",
+      "metric_name": "laus unemployed",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "bls_laus",
+      "value": "4325",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-06-01",
+      "period_end": "2026-06-30",
+      "vintage": "2026-M06",
+      "retrieved_at": "2026-08-15T07:32:30.195795+00:00",
+      "retrieval_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "laus_unemp_rate",
+      "metric_name": "laus unemp rate",
+      "unit": "percent",
+      "is_derived": false,
+      "source_code": "bls_laus",
+      "value": "5.0",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-06-01",
+      "period_end": "2026-06-30",
+      "vintage": "2026-M06",
+      "retrieved_at": "2026-08-15T07:32:30.195795+00:00",
+      "retrieval_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "geo_name": "Block 1011",
+      "metric_code": "lihtc_property_count_3mi",
+      "metric_name": "LIHTC properties within 3 miles",
+      "unit": "count",
+      "is_derived": false,
+      "source_code": "hud_lihtc",
+      "value": "10",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "lihtcpub",
+      "retrieved_at": "2026-08-15T07:32:47.573386+00:00",
+      "retrieval_url": "https://www.huduser.gov/portal/datasets/lihtc/LIHTCPUB.zip",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "geo_name": "Block 1011",
+      "metric_code": "lihtc_units_3mi",
+      "metric_name": "LIHTC units within 3 miles (source)",
+      "unit": "units",
+      "is_derived": false,
+      "source_code": "hud_lihtc",
+      "value": "584",
+      "value_text": "{\"yr_pis\": {\"1988\": 1, \"1997\": 1, \"2002\": 2, \"2006\": 2, \"2008\": 1, \"2009\": 1, \"2010\": 1, \"9999\": 1}}",
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "lihtcpub",
+      "retrieved_at": "2026-08-15T07:32:47.573386+00:00",
+      "retrieval_url": "https://www.huduser.gov/portal/datasets/lihtc/LIHTCPUB.zip",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "lihtc_units_within_3mi",
+      "metric_name": "LIHTC units within 3 miles",
+      "unit": "units",
+      "is_derived": true,
+      "source_code": "derived",
+      "value": "584",
+      "value_text": "{\"yr_pis\": {\"1988\": 1, \"1997\": 1, \"2002\": 2, \"2006\": 2, \"2008\": 1, \"2009\": 1, \"2010\": 1, \"9999\": 1}}",
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "derived:lihtcpub",
+      "retrieved_at": "2026-08-15T07:32:55.111627+00:00",
+      "retrieval_url": "https://deal-engine.invalid/features/lihtc_units_within_3mi",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "lodes_jobs_at_work",
+      "metric_name": "LODES jobs at workplace",
+      "unit": "jobs",
+      "is_derived": false,
+      "source_code": "lehd_lodes",
+      "value": "85678",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "2023",
+      "retrieved_at": "2026-08-15T07:32:51.445095+00:00",
+      "retrieval_url": "https://lehd.ces.census.gov/data/lodes/LODES8/la/wac/la_wac_S000_JT00_2023.csv.gz",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "nri_eal_score",
+      "metric_name": "NRI expected annual loss score",
+      "unit": "index",
+      "is_derived": false,
+      "source_code": "fema_nri",
+      "value": "94.70915841584159",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "nri",
+      "retrieved_at": "2026-08-15T07:32:45.336760+00:00",
+      "retrieval_url": "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Counties/FeatureServer/0/query?where=STCOFIPS%3D%2722019%27&outFields=STCOFIPS%2CRISK_SCORE%2CRISK_RATNG%2CEAL_SCORE&returnGeometry=false&f=json",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "nri_rating",
+      "metric_name": "NRI risk rating",
+      "unit": "text",
+      "is_derived": false,
+      "source_code": "fema_nri",
+      "value": null,
+      "value_text": "Relatively High",
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "nri",
+      "retrieved_at": "2026-08-15T07:32:45.336760+00:00",
+      "retrieval_url": "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Counties/FeatureServer/0/query?where=STCOFIPS%3D%2722019%27&outFields=STCOFIPS%2CRISK_SCORE%2CRISK_RATNG%2CEAL_SCORE&returnGeometry=false&f=json",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "nri_score",
+      "metric_name": "NRI risk score",
+      "unit": "index",
+      "is_derived": false,
+      "source_code": "fema_nri",
+      "value": "95.70610687022901",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2026-08-15",
+      "period_end": "2026-08-15",
+      "vintage": "nri",
+      "retrieved_at": "2026-08-15T07:32:45.336760+00:00",
+      "retrieval_url": "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Counties/FeatureServer/0/query?where=STCOFIPS%3D%2722019%27&outFields=STCOFIPS%2CRISK_SCORE%2CRISK_RATNG%2CEAL_SCORE&returnGeometry=false&f=json",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "pep_estimates_base_2020",
+      "metric_name": "2020 Census estimates base",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "census_pep",
+      "value": "216785",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2020-01-01",
+      "period_end": "2020-12-31",
+      "vintage": "ESTIMATESBASE2020",
+      "retrieved_at": "2026-08-15T07:32:35.274491+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "place",
+      "geo_code": "2273640",
+      "geo_name": "Sulphur city",
+      "metric_code": "pep_estimates_base_2020",
+      "metric_name": "2020 Census estimates base",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "census_pep",
+      "value": "21826",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2020-01-01",
+      "period_end": "2020-12-31",
+      "vintage": "ESTIMATESBASE2020",
+      "retrieved_at": "2026-08-15T07:32:35.274491+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/cities/totals/sub-est2024_22.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "pep_population",
+      "metric_name": "PEP population",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "census_pep",
+      "value": "216493",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2020-01-01",
+      "period_end": "2020-12-31",
+      "vintage": "2020",
+      "retrieved_at": "2026-08-15T07:32:35.274491+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "pep_population",
+      "metric_name": "PEP population",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "census_pep",
+      "value": "204947",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2021-01-01",
+      "period_end": "2021-12-31",
+      "vintage": "2021",
+      "retrieved_at": "2026-08-15T07:32:35.274491+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "pep_population",
+      "metric_name": "PEP population",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "census_pep",
+      "value": "202664",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "vintage": "2022",
+      "retrieved_at": "2026-08-15T07:32:35.274491+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "pep_population",
+      "metric_name": "PEP population",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "census_pep",
+      "value": "204474",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2023-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "2023",
+      "retrieved_at": "2026-08-15T07:32:35.274491+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "pep_population",
+      "metric_name": "PEP population",
+      "unit": "people",
+      "is_derived": false,
+      "source_code": "census_pep",
+      "value": "206861",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "vintage": "2024",
+      "retrieved_at": "2026-08-15T07:32:35.274491+00:00",
+      "retrieval_url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "qcew_emp_by_naics",
+      "metric_name": "QCEW employment by NAICS",
+      "unit": "jobs",
+      "is_derived": false,
+      "source_code": "bls_qcew",
+      "value": "89107",
+      "value_text": "10",
+      "moe": null,
+      "period_start": "2025-10-01",
+      "period_end": "2025-12-31",
+      "vintage": "2025Q4:10",
+      "retrieved_at": "2026-08-15T07:32:31.030665+00:00",
+      "retrieval_url": "https://data.bls.gov/cew/data/api/2025/4/area/22019.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "qcew_emp_total",
+      "metric_name": "QCEW employment total",
+      "unit": "jobs",
+      "is_derived": false,
+      "source_code": "bls_qcew",
+      "value": "89107",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2025-10-01",
+      "period_end": "2025-12-31",
+      "vintage": "2025Q4",
+      "retrieved_at": "2026-08-15T07:32:31.030665+00:00",
+      "retrieval_url": "https://data.bls.gov/cew/data/api/2025/4/area/22019.csv",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "rent_burden_gt30",
+      "metric_name": "Rent burden >= 30%",
+      "unit": "ratio",
+      "is_derived": true,
+      "source_code": "derived",
+      "value": "0.5083704174613265522356431447",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "derived:acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:55.111627+00:00",
+      "retrieval_url": "https://deal-engine.invalid/features/rent_burden_gt30",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "rent_burden_gt50",
+      "metric_name": "Rent burden >= 50%",
+      "unit": "ratio",
+      "is_derived": true,
+      "source_code": "derived",
+      "value": "0.2975736384827293918203009112",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "derived:acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:55.111627+00:00",
+      "retrieval_url": "https://deal-engine.invalid/features/rent_burden_gt50",
+      "quality_flag": null
+    },
+    {
+      "geo_type": "county",
+      "geo_code": "22019",
+      "geo_name": "Calcasieu Parish",
+      "metric_code": "renter_share",
+      "metric_name": "Renter share of occupied units",
+      "unit": "ratio",
+      "is_derived": true,
+      "source_code": "derived",
+      "value": "0.2775634781479316838755763361",
+      "value_text": null,
+      "moe": null,
+      "period_start": "2019-01-01",
+      "period_end": "2023-12-31",
+      "vintage": "derived:acs5_2023",
+      "retrieved_at": "2026-08-15T07:32:55.111627+00:00",
+      "retrieval_url": "https://deal-engine.invalid/features/renter_share",
+      "quality_flag": null
+    }
+  ],
+  "completeness": {
+    "market_id": "sulphur_la",
+    "overall_fraction": 0.7619047619047619,
+    "declared_metrics": 63,
+    "populated_metrics": 48,
+    "layers": {
+      "geo": {
+        "declared_metrics": 2,
+        "populated_metrics": 2,
+        "fraction": 1.0,
+        "adapters": {
+          "census_geocoder": {
+            "status": "SUCCESS",
+            "declared": [
+              "geocoder_lat",
+              "geocoder_lon"
+            ],
+            "populated": [
+              "geocoder_lat",
+              "geocoder_lon"
+            ]
+          }
+        }
+      },
+      "census": {
+        "declared_metrics": 17,
+        "populated_metrics": 17,
+        "fraction": 1.0,
+        "adapters": {
+          "census_acs": {
+            "status": "SUCCESS",
+            "declared": [
+              "acs_total_pop",
+              "acs_households",
+              "acs_occupied_units",
+              "acs_renter_occupied",
+              "acs_rent_burden_universe",
+              "acs_rent_burden_30_34",
+              "acs_rent_burden_35_39",
+              "acs_rent_burden_40_49",
+              "acs_rent_burden_50_plus",
+              "acs_rent_burden_not_computed",
+              "acs_median_hh_income",
+              "acs_median_gross_rent"
+            ],
+            "populated": [
+              "acs_total_pop",
+              "acs_households",
+              "acs_occupied_units",
+              "acs_renter_occupied",
+              "acs_rent_burden_universe",
+              "acs_rent_burden_30_34",
+              "acs_rent_burden_35_39",
+              "acs_rent_burden_40_49",
+              "acs_rent_burden_50_plus",
+              "acs_rent_burden_not_computed",
+              "acs_median_hh_income",
+              "acs_median_gross_rent"
+            ]
+          },
+          "census_pep": {
+            "status": "SUCCESS",
+            "declared": [
+              "pep_population",
+              "pep_estimates_base_2020",
+              "land_area_sqmi"
+            ],
+            "populated": [
+              "pep_population",
+              "pep_estimates_base_2020",
+              "land_area_sqmi"
+            ]
+          },
+          "census_bps": {
+            "status": "SUCCESS",
+            "declared": [
+              "bps_mf_units",
+              "bps_mf_units_t36m"
+            ],
+            "populated": [
+              "bps_mf_units",
+              "bps_mf_units_t36m"
+            ]
+          }
+        }
+      },
+      "labor": {
+        "declared_metrics": 8,
+        "populated_metrics": 6,
+        "fraction": 0.75,
+        "adapters": {
+          "bls_qcew": {
+            "status": "SUCCESS",
+            "declared": [
+              "qcew_emp_total",
+              "qcew_emp_23",
+              "qcew_emp_by_naics"
+            ],
+            "populated": [
+              "qcew_emp_total",
+              "qcew_emp_by_naics"
+            ]
+          },
+          "bls_laus": {
+            "status": "SUCCESS",
+            "declared": [
+              "laus_unemp_rate",
+              "laus_unemployed",
+              "laus_employed",
+              "laus_labor_force"
+            ],
+            "populated": [
+              "laus_unemp_rate",
+              "laus_unemployed",
+              "laus_employed",
+              "laus_labor_force"
+            ]
+          },
+          "bea_regional": {
+            "status": "BLOCKED_EXTERNAL",
+            "declared": [
+              "bea_personal_income"
+            ],
+            "populated": []
+          }
+        }
+      },
+      "hud": {
+        "declared_metrics": 10,
+        "populated_metrics": 7,
+        "fraction": 0.7,
+        "adapters": {
+          "hud_fmr": {
+            "status": "SUCCESS",
+            "declared": [
+              "fmr_0br",
+              "fmr_1br",
+              "fmr_2br",
+              "fmr_3br",
+              "fmr_4br"
+            ],
+            "populated": [
+              "fmr_0br",
+              "fmr_1br",
+              "fmr_2br",
+              "fmr_3br",
+              "fmr_4br"
+            ]
+          },
+          "hud_il": {
+            "status": "BLOCKED_EXTERNAL",
+            "declared": [
+              "il_median_family",
+              "il_50pct_4person"
+            ],
+            "populated": []
+          },
+          "hud_usps_vacancy": {
+            "status": "BLOCKED_EXTERNAL",
+            "declared": [
+              "vacancy_usps_raw"
+            ],
+            "populated": []
+          },
+          "hud_lihtc": {
+            "status": "SUCCESS",
+            "declared": [
+              "lihtc_property_count_3mi",
+              "lihtc_units_3mi"
+            ],
+            "populated": [
+              "lihtc_property_count_3mi",
+              "lihtc_units_3mi"
+            ]
+          }
+        }
+      },
+      "risk": {
+        "declared_metrics": 9,
+        "populated_metrics": 9,
+        "fraction": 1.0,
+        "adapters": {
+          "fema_nfhl": {
+            "status": "SUCCESS",
+            "declared": [
+              "flood_zone",
+              "flood_sfha"
+            ],
+            "populated": [
+              "flood_zone",
+              "flood_sfha"
+            ]
+          },
+          "fema_nri": {
+            "status": "SUCCESS",
+            "declared": [
+              "nri_score",
+              "nri_rating",
+              "nri_eal_score"
+            ],
+            "populated": [
+              "nri_score",
+              "nri_rating",
+              "nri_eal_score"
+            ]
+          },
+          "epa_echo": {
+            "status": "SUCCESS",
+            "declared": [
+              "echo_facility_count_3mi",
+              "echo_major_source_count_3mi",
+              "echo_tri_reporter_count_3mi"
+            ],
+            "populated": [
+              "echo_facility_count_3mi",
+              "echo_major_source_count_3mi",
+              "echo_tri_reporter_count_3mi"
+            ]
+          },
+          "usgs_elevation": {
+            "status": "SUCCESS",
+            "declared": [
+              "elevation_ft"
+            ],
+            "populated": [
+              "elevation_ft"
+            ]
+          }
+        }
+      },
+      "flows": {
+        "declared_metrics": 3,
+        "populated_metrics": 3,
+        "fraction": 1.0,
+        "adapters": {
+          "lehd_lodes": {
+            "status": "SUCCESS",
+            "declared": [
+              "lodes_jobs_at_work"
+            ],
+            "populated": [
+              "lodes_jobs_at_work"
+            ]
+          },
+          "irs_migration": {
+            "status": "SUCCESS",
+            "declared": [
+              "irs_inflow_agi",
+              "irs_inflow_returns"
+            ],
+            "populated": [
+              "irs_inflow_agi",
+              "irs_inflow_returns"
+            ]
+          }
+        }
+      },
+      "satellite": {
+        "declared_metrics": 1,
+        "populated_metrics": 0,
+        "fraction": 0.0,
+        "adapters": {
+          "planetary_computer": {
+            "status": "BLOCKED_EXTERNAL",
+            "declared": [
+              "viirs_ntl_monthly_mean"
+            ],
+            "populated": []
+          }
+        }
+      },
+      "derived": {
+        "declared_metrics": 13,
+        "populated_metrics": 4,
+        "fraction": 0.3076923076923077,
+        "adapters": {
+          "derived": {
+            "status": "NOT_RUN",
+            "declared": [
+              "pop_cagr_5y",
+              "pop_cagr_10y",
+              "hh_formation_rate",
+              "emp_lq_23",
+              "emp_hhi",
+              "emp_construction_share",
+              "emp_permanent_base",
+              "supply_demand_ratio",
+              "rent_burden_gt30",
+              "rent_burden_gt50",
+              "renter_share",
+              "vacancy_usps",
+              "lihtc_units_within_3mi"
+            ],
+            "populated": [
+              "rent_burden_gt30",
+              "rent_burden_gt50",
+              "renter_share",
+              "lihtc_units_within_3mi"
+            ]
+          }
+        }
+      }
+    },
+    "populated_counts": {
+      "lodes_jobs_at_work": 1,
+      "fmr_3br": 1,
+      "fmr_1br": 1,
+      "laus_unemployed": 1,
+      "geocoder_lon": 1,
+      "acs_renter_occupied": 1,
+      "lihtc_property_count_3mi": 1,
+      "fmr_0br": 1,
+      "geocoder_lat": 1,
+      "rent_burden_gt30": 1,
+      "fmr_2br": 1,
+      "nri_eal_score": 1,
+      "land_area_sqmi": 1,
+      "acs_rent_burden_50_plus": 1,
+      "qcew_emp_by_naics": 1,
+      "fmr_4br": 1,
+      "acs_median_gross_rent": 1,
+      "acs_households": 1,
+      "acs_rent_burden_40_49": 1,
+      "qcew_emp_total": 1,
+      "echo_major_source_count_3mi": 1,
+      "flood_zone": 1,
+      "acs_total_pop": 1,
+      "acs_rent_burden_30_34": 1,
+      "nri_rating": 1,
+      "bps_mf_units_t36m": 1,
+      "acs_rent_burden_universe": 1,
+      "laus_unemp_rate": 1,
+      "renter_share": 1,
+      "irs_inflow_returns": 1,
+      "laus_employed": 1,
+      "flood_sfha": 1,
+      "acs_occupied_units": 1,
+      "echo_tri_reporter_count_3mi": 1,
+      "bps_mf_units": 1,
+      "lihtc_units_within_3mi": 1,
+      "pep_population": 5,
+      "acs_median_hh_income": 1,
+      "lihtc_units_3mi": 1,
+      "acs_rent_burden_not_computed": 1,
+      "nri_score": 1,
+      "pep_estimates_base_2020": 2,
+      "elevation_ft": 1,
+      "irs_inflow_agi": 1,
+      "laus_labor_force": 1,
+      "acs_rent_burden_35_39": 1,
+      "echo_facility_count_3mi": 1,
+      "rent_burden_gt50": 1
+    }
+  },
+  "adapter_runs": [
+    {
+      "adapter": "bea_regional",
+      "status": "BLOCKED_EXTERNAL",
+      "rows_written": 0,
+      "error": "BEA_API_KEY missing; signup https://apps.bea.gov/api/signup/"
+    },
+    {
+      "adapter": "bls_laus",
+      "status": "SUCCESS",
+      "rows_written": 4,
+      "error": null
+    },
+    {
+      "adapter": "bls_qcew",
+      "status": "SUCCESS",
+      "rows_written": 2,
+      "error": null
+    },
+    {
+      "adapter": "census_acs",
+      "status": "SUCCESS",
+      "rows_written": 12,
+      "error": null
+    },
+    {
+      "adapter": "census_bps",
+      "status": "SUCCESS",
+      "rows_written": 2,
+      "error": null
+    },
+    {
+      "adapter": "census_geocoder",
+      "status": "SUCCESS",
+      "rows_written": 2,
+      "error": null
+    },
+    {
+      "adapter": "census_pep",
+      "status": "SUCCESS",
+      "rows_written": 8,
+      "error": null
+    },
+    {
+      "adapter": "epa_echo",
+      "status": "SUCCESS",
+      "rows_written": 3,
+      "error": null
+    },
+    {
+      "adapter": "fema_nfhl",
+      "status": "SUCCESS",
+      "rows_written": 2,
+      "error": null
+    },
+    {
+      "adapter": "fema_nri",
+      "status": "SUCCESS",
+      "rows_written": 3,
+      "error": null
+    },
+    {
+      "adapter": "hud_fmr",
+      "status": "SUCCESS",
+      "rows_written": 5,
+      "error": null
+    },
+    {
+      "adapter": "hud_il",
+      "status": "BLOCKED_EXTERNAL",
+      "rows_written": 0,
+      "error": "HUD_USER_TOKEN missing; signup https://www.huduser.gov/hudapi/public/register"
+    },
+    {
+      "adapter": "hud_lihtc",
+      "status": "SUCCESS",
+      "rows_written": 2,
+      "error": null
+    },
+    {
+      "adapter": "hud_usps_vacancy",
+      "status": "BLOCKED_EXTERNAL",
+      "rows_written": 0,
+      "error": "USPS vacancy is a separate HUD USER dataset, not on the public FMR/IL token path; not filled from ACS vacancy"
+    },
+    {
+      "adapter": "irs_migration",
+      "status": "SUCCESS",
+      "rows_written": 2,
+      "error": null
+    },
+    {
+      "adapter": "lehd_lodes",
+      "status": "SUCCESS",
+      "rows_written": 1,
+      "error": null
+    },
+    {
+      "adapter": "planetary_computer",
+      "status": "BLOCKED_EXTERNAL",
+      "rows_written": 0,
+      "error": "No VIIRS/nighttime-lights collection in Planetary Computer STAC catalog (confirmed 2026-08-15)"
+    },
+    {
+      "adapter": "usgs_elevation",
+      "status": "SUCCESS",
+      "rows_written": 1,
+      "error": null
+    },
+    {
+      "adapter": "credentials",
+      "status": "DEGRADED",
+      "rows_written": 0,
+      "error": "CENSUS_API_KEY,HUD_USER_TOKEN,BEA_API_KEY"
+    }
+  ]
+}

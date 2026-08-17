@@ -1,0 +1,5102 @@
+{
+  "run_status": "DEGRADED",
+  "observation_count": 1419,
+  "observations": [
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "1096",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "1083.395348837209302325581395",
+      "value_text": null,
+      "vintage": "acs5_2023:ring_3mi"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "1113.201812070729212333771738",
+      "value_text": null,
+      "vintage": "acs5_2023:ring_5mi"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "935",
+      "value_text": null,
+      "vintage": "acs5_2023:ring_1mi"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "1244",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "1576",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "1124",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "948",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "1056",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "1137",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "2072",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "935",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001302",
+      "value": "1173",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019980000",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "1746",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002002",
+      "value": "1479",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002208",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019003602",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "789",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019003601",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002300",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "1428",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "1147",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "954",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "902",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "1070",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "1223",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002401",
+      "value": "1054",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "933",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019003400",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "1783",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "1295",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001803",
+      "value": "2308",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "701",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "1225",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019000601",
+      "value": "804",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019980100",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "1385",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "1016",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "1115",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "1173",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "972",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019000700",
+      "value": "1009",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "1110",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "1129",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "949",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "957",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "937",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019000900",
+      "value": "1329",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "1167",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "717",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "1063",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002204",
+      "value": "1343",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002701",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "849",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "1078",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001402",
+      "value": "941",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "1106",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002206",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_gross_rent",
+      "geo_type": "tract",
+      "geo_code": "22019002205",
+      "value": "946",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "38697",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "19680",
+      "value_text": null,
+      "vintage": "acs5_2023:ring_1mi"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "29685.16155728864183190906828",
+      "value_text": null,
+      "vintage": "acs5_2023:ring_5mi"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "49320.73990911520983694199412",
+      "value_text": null,
+      "vintage": "acs5_2023:ring_3mi"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002206",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "55887",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002205",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002204",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019980000",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019003602",
+      "value": "15081",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019003601",
+      "value": "30862",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "24216",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "20583",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "37661",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "14583",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "24297",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019003400",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "43421",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "23632",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019000601",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "29157",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "53088",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019000700",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "68750",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "35385",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019000900",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "83049",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "55195",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "40208",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "27917",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "51769",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "45430",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "24449",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "19680",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "46591",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001302",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "40764",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "33032",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002701",
+      "value": "23563",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001402",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "19183",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "22024",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "23114",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "53472",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "57576",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "70647",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "31553",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001803",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "83403",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002401",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "37485",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002300",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "98247",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "37367",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002208",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019980100",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "98421",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "61842",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "55322",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_median_hh_income_renter",
+      "geo_type": "tract",
+      "geo_code": "22019002002",
+      "value": null,
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "21371",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "1580",
+      "value_text": null,
+      "vintage": "acs5_2023:ring_3mi"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "2906",
+      "value_text": null,
+      "vintage": "acs5_2023:ring_5mi"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "371",
+      "value_text": null,
+      "vintage": "acs5_2023:ring_1mi"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "564",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "292",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002300",
+      "value": "67",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "715",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "328",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002401",
+      "value": "158",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "270",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "711",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "213",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "160",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001803",
+      "value": "322",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "221",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "1071",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "422",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "998",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "410",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002701",
+      "value": "85",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "320",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "295",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001402",
+      "value": "153",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "445",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "371",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001302",
+      "value": "400",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "184",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "174",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "768",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "786",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "771",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "1206",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "249",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "256",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "164",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019000900",
+      "value": "423",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "550",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "106",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019000700",
+      "value": "876",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "782",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "578",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002206",
+      "value": "94",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019000601",
+      "value": "627",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019003400",
+      "value": "58",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002204",
+      "value": "767",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "560",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "231",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "248",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019003601",
+      "value": "58",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "192",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019003602",
+      "value": "90",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "426",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019980000",
+      "value": "0",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002205",
+      "value": "188",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019980100",
+      "value": "0",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "154",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002002",
+      "value": "236",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "536",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "acs_renter_occupied",
+      "geo_type": "tract",
+      "geo_code": "22019002208",
+      "value": "42",
+      "value_text": null,
+      "vintage": "acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "967.425",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "1233.018497727880245923549853",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_3mi"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "742.129038932216045797726707",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_5mi"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "492.00",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_1mi"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "605.40",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "1294.225",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "697.925",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "1379.875",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "884.625",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "728.925",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "1085.525",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "607.425",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "364.575",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "514.575",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019003602",
+      "value": "377.025",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "941.525",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "590.80",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "1327.20",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "1718.75",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "2076.225",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "1005.20",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "1135.75",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "492.00",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "1019.10",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019002701",
+      "value": "589.075",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "550.60",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "1336.80",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "788.825",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "1546.05",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019003601",
+      "value": "771.55",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "1397.175",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "1383.05",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "611.225",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "1164.775",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "825.80",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "479.575",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "577.85",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "1439.40",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "1766.175",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "2085.075",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "937.125",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "2456.175",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "934.175",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "affordable_rent_30pct_renter_median",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "2460.525",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "emp_hhi",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "749.0251577493180044530062187",
+      "value_text": null,
+      "vintage": "derived:2025Q4"
+    },
+    {
+      "metric_code": "lihtc_units_3mi",
+      "geo_type": "block",
+      "geo_code": "220190028001011",
+      "value": "584",
+      "value_text": "{\"yr_pis\": {\"1988\": 1, \"1997\": 1, \"2002\": 2, \"2006\": 2, \"2008\": 1, \"2009\": 1, \"2010\": 1, \"9999\": 1}}",
+      "vintage": "lihtcpub"
+    },
+    {
+      "metric_code": "lihtc_units_within_3mi",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "584",
+      "value_text": "{\"yr_pis\": {\"1988\": 1, \"1997\": 1, \"2002\": 2, \"2006\": 2, \"2008\": 1, \"2009\": 1, \"2010\": 1, \"9999\": 1}}",
+      "vintage": "derived:lihtcpub"
+    },
+    {
+      "metric_code": "lodes_jobs_at_home",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "79601",
+      "value_text": null,
+      "vintage": "2023"
+    },
+    {
+      "metric_code": "lodes_jobs_at_work",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "85678",
+      "value_text": null,
+      "vintage": "2023"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "4714",
+      "value_text": "56",
+      "vintage": "2023:56"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "6289",
+      "value_text": "61",
+      "vintage": "2023:61"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "12450",
+      "value_text": "62",
+      "vintage": "2023:62"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "1552",
+      "value_text": "71",
+      "vintage": "2023:71"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "10960",
+      "value_text": "72",
+      "vintage": "2023:72"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "1743",
+      "value_text": "81",
+      "vintage": "2023:81"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "3856",
+      "value_text": "92",
+      "vintage": "2023:92"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "93",
+      "value_text": "11",
+      "vintage": "2023:11"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "266",
+      "value_text": "21",
+      "vintage": "2023:21"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "500",
+      "value_text": "22",
+      "vintage": "2023:22"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "8744",
+      "value_text": "23",
+      "vintage": "2023:23"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "10541",
+      "value_text": "31-33",
+      "vintage": "2023:31-33"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "2593",
+      "value_text": "42",
+      "vintage": "2023:42"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "10498",
+      "value_text": "44-45",
+      "vintage": "2023:44-45"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "2574",
+      "value_text": "48-49",
+      "vintage": "2023:48-49"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "613",
+      "value_text": "51",
+      "vintage": "2023:51"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "1775",
+      "value_text": "52",
+      "vintage": "2023:52"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "3947",
+      "value_text": "54",
+      "vintage": "2023:54"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "1318",
+      "value_text": "53",
+      "vintage": "2023:53"
+    },
+    {
+      "metric_code": "lodes_jobs_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "652",
+      "value_text": "55",
+      "vintage": "2023:55"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "1885",
+      "value_text": "52",
+      "vintage": "2023:52"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "3871",
+      "value_text": "54",
+      "vintage": "2023:54"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "739",
+      "value_text": "55",
+      "vintage": "2023:55"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "4350",
+      "value_text": "56",
+      "vintage": "2023:56"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "6213",
+      "value_text": "61",
+      "vintage": "2023:61"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "11631",
+      "value_text": "62",
+      "vintage": "2023:62"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "1445",
+      "value_text": "71",
+      "vintage": "2023:71"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "9603",
+      "value_text": "72",
+      "vintage": "2023:72"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "3753",
+      "value_text": "92",
+      "vintage": "2023:92"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "1759",
+      "value_text": "81",
+      "vintage": "2023:81"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "167",
+      "value_text": "11",
+      "vintage": "2023:11"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "711",
+      "value_text": "21",
+      "vintage": "2023:21"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "483",
+      "value_text": "22",
+      "vintage": "2023:22"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "7708",
+      "value_text": "23",
+      "vintage": "2023:23"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "8790",
+      "value_text": "31-33",
+      "vintage": "2023:31-33"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "2391",
+      "value_text": "42",
+      "vintage": "2023:42"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "9674",
+      "value_text": "44-45",
+      "vintage": "2023:44-45"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "2532",
+      "value_text": "48-49",
+      "vintage": "2023:48-49"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "646",
+      "value_text": "51",
+      "vintage": "2023:51"
+    },
+    {
+      "metric_code": "lodes_residents_by_naics",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "1250",
+      "value_text": "53",
+      "vintage": "2023:53"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "0.5083704174613265522356431447",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "0.3928820655966503838101884159",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_3mi"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "0.6033057851239669421487603306",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_1mi"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "0.4857142857142857142857142857",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_5mi"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019000900",
+      "value": "0.6746268656716417910447761194",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "0.9463087248322147651006711409",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001302",
+      "value": "0.4933333333333333333333333333",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "0.5816091954022988505747126437",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001402",
+      "value": "0.6363636363636363636363636364",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "0.6353790613718411552346570397",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "0.7815789473684210526315789474",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "0.4926289926289926289926289926",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "0.3856209150326797385620915033",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001803",
+      "value": "0.8602484472049689440993788820",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "0.6050420168067226890756302521",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "0.4739803094233473980309423347",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "0.3201219512195121951219512195",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "0.6363636363636363636363636364",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "0.4921259842519685039370078740",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "0.3",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002002",
+      "value": "0.5593220338983050847457627119",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "0.5372549019607843137254901961",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002204",
+      "value": "0.2410329985652797704447632712",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002205",
+      "value": "0.5348837209302325581395348837",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002206",
+      "value": "0",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "0.1363636363636363636363636364",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002208",
+      "value": "1",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "0.625",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002300",
+      "value": "1",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002401",
+      "value": "0.6296296296296296296296296296",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "0.3809523809523809523809523810",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "0.3366834170854271356783919598",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "0.6221590909090909090909090909",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "0.5841346153846153846153846154",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002701",
+      "value": "0.4324324324324324324324324324",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "0.1330049261083743842364532020",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "0.7022900763358778625954198473",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "0.6033057851239669421487603306",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "0.7218543046357615894039735099",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "0.5661375661375661375661375661",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "0.2696296296296296296296296296",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "0.2172131147540983606557377049",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "0.6097560975609756097560975610",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "0.2987804878048780487804878049",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "0.32",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "0.4863157894736842105263157895",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "0.8370044052863436123348017621",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019003400",
+      "value": "0",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019000601",
+      "value": "0.2842535787321063394683026585",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "0.5836653386454183266932270916",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019003601",
+      "value": "1",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019003602",
+      "value": "0.1525423728813559322033898305",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "0.6247654784240150093808630394",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019000700",
+      "value": "0.4383561643835616438356164384",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "0.4090177133655394524959742351",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "0.4325",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "0.6601941747572815533980582524",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt30",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "0.3789473684210526315789473684",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "0.2975736384827293918203009112",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "0.1845730027548209366391184573",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_1mi"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "0.2653620352250489236790606654",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_5mi"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "0.1584089323098394975575715283",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_3mi"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "0.2475",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002701",
+      "value": "0",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "0.1706730769230769230769230769",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019003601",
+      "value": "1",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "0.03940886699507389162561576355",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "0.2368421052631578947368421053",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "0.1845730027548209366391184573",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "0.6946564885496183206106870229",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019003602",
+      "value": "0",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "0.1788079470198675496688741722",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "0.5339805825242718446601941748",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "0.5771812080536912751677852349",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "0.1970370370370370370370370370",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "0.2592592592592592592592592593",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "0.1371951219512195121951219512",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "0",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "0.4335664335664335664335664336",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "0.2911392405063291139240506329",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "0.3808630393996247654784240150",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "0.3464566929133858267716535433",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "0.2521008403361344537815126050",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "0.1288888888888888888888888889",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001803",
+      "value": "0.1366459627329192546583850932",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "0.25",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002002",
+      "value": "0.1864406779661016949152542373",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "0.2679738562091503267973856209",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "0.1658536585365853658536585366",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "0.1647058823529411764705882353",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "0.4410319410319410319410319410",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "0.06280193236714975845410628019",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "0.2629482071713147410358565737",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "0.3664772727272727272727272727",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019000601",
+      "value": "0.2842535787321063394683026585",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001302",
+      "value": "0.45",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019000700",
+      "value": "0.2534246575342465753424657534",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "0",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "0.1507537688442211055276381910",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002204",
+      "value": "0.2410329985652797704447632712",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "0.5210526315789473684210526316",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "0.05",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002205",
+      "value": "0.09883720930232558139534883721",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019000900",
+      "value": "0.6",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002206",
+      "value": "0",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "0.3393501805054151624548736462",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "0.3581460674157303370786516854",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "0.05844155844155844155844155844",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001402",
+      "value": "0",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "0.5903083700440528634361233480",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002208",
+      "value": "0.7619047619047619047619047619",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "0.1031578947368421052631578947",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002300",
+      "value": "0.725",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "0.4850574712643678160919540230",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019003400",
+      "value": "0",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_burden_gt50",
+      "geo_type": "tract",
+      "geo_code": "22019002401",
+      "value": "0.2148148148148148148148148148",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "159.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "320.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_1mi"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "142.298187929270787666228262",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_5mi"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "172.104651162790697674418605",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_3mi"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002205",
+      "value": "309.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "466.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "108.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "353.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "322.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "-39.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019000601",
+      "value": "451.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "239.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019000700",
+      "value": "246.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "306.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019000900",
+      "value": "-73.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "192.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "177.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "149.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "307.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "-816.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001302",
+      "value": "82.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "131.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001402",
+      "value": "314.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "538.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "298.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "283.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "-129.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001803",
+      "value": "-1052.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "-527.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "32.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "-172.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "11.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "-490.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "118.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002002",
+      "value": "-223.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "185.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002204",
+      "value": "-87.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "145.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002401",
+      "value": "201.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "554.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "82.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "318.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "199.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "320.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "-320.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "406.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "88.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "126.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "140.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "30.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_ceiling_headroom",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "301.50",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "0.4160967741935483870967741935",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "0.53033053665715279394561284",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_3mi"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "0.3191952855622434605581620245",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_5mi"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "0.2116129032258064516129032258",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_1mi"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "0.2213225806451612903225806452",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "1.056419354838709677419354839",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "0.6190967741935483870967741935",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "0.2603870967741935483870967742",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019003602",
+      "value": "0.1621612903225806451612903226",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "0.3804838709677419354838709677",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "0.4030645161290322580645161290",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "0.7596451612903225806451612903",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "0.8968064516129032258064516129",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "0.4049569892473118279569892473",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "0.3001827956989247311827956989",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "0.5708387096774193548387096774",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "0.4668924731182795698924731183",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "0.5566559139784946236559139785",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "0.5948602150537634408602150538",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "1.058290322580645161290322581",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "0.2485376344086021505376344086",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "0.4017956989247311827956989247",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "0.893",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "0.2062688172043010752688172043",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "0.6009354838709677419354838710",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "0.5934946236559139784946236559",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "0.4323440860215053763440860215",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "0.2612580645161290322580645161",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "0.2628924731182795698924731183",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "0.4884946236559139784946236559",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "0.2116129032258064516129032258",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "0.7392473118279569892473118280",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "0.4383225806451612903225806452",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "0.5009784946236559139784946237",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "0.1568064516129032258064516129",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019002701",
+      "value": "0.2533655913978494623655913978",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "0.2368172043010752688172043011",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "0.3135161290322580645161290323",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "0.5749677419354838709677419355",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "0.3551827956989247311827956989",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "0.2541075268817204301075268817",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "0.3392795698924731182795698925",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019003601",
+      "value": "0.3318494623655913978494623656",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_income_as_pct_ami",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "0.6649677419354838709677419355",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "0.2775634781479316838755763361",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "0.2274399311262424669327698208",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_5mi"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "0.2471685542971352431712191872",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_1mi"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "0.2454940957116221255438160348",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_3mi"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "0.2345747637576431350750416898",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "0.3213675213675213675213675214",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "0.2440476190476190476190476190",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "0.1315136476426799007444168734",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "0.2060301507537688442211055276",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "0.6294277929155313351498637602",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "0.1209912536443148688046647230",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "0.3864306784660766961651917404",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "0.4778225806451612903225806452",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "0.4796905222437137330754352031",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "0.2064056939501779359430604982",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "0.2471685542971352431712191872",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "0.5189189189189189189189189189",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "0.1024983984625240230621396541",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "0.1938239159001314060446780552",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002701",
+      "value": "0.05606860158311345646437994723",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001803",
+      "value": "0.1821266968325791855203619910",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "0.4432882414151925078043704475",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "0.4251687177451369591107582374",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "0.1613138686131386861313868613",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "0.2468464011872372000989364333",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "0.3775322283609576427255985267",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "0.2505882352941176470588235294",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "0.4500703234880450070323488045",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001402",
+      "value": "0.1207576953433307024467245462",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002401",
+      "value": "0.1471135940409683426443202980",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "0.4960981047937569676700111483",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002300",
+      "value": "0.06041478809738503155996393147",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002208",
+      "value": "0.03160270880361173814898419865",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "0.1419354838709677419354838710",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001302",
+      "value": "0.2607561929595827900912646675",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002206",
+      "value": "0.06564245810055865921787709497",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002205",
+      "value": "0.1146341463414634146341463415",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002204",
+      "value": "0.3240388677651035065483734685",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "0.2253756260434056761268781302",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002002",
+      "value": "0.1326587970770095559302979202",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "0.1207349081364829396325459318",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "0.2745901639344262295081967213",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "0.2207105064247921390778533636",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "0.1273631840796019900497512438",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019000900",
+      "value": "0.2779237844940867279894875164",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "0.6565051714752313554708764290",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "0.4321748878923766816143497758",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "0.3335354760460885385081867799",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "0.6725043782837127845884413310",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019000700",
+      "value": "0.5180366646954464813719692490",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019003602",
+      "value": "0.2727272727272727272727272727",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "0.4848993288590604026845637584",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019003601",
+      "value": "0.05119152691968225948808473080",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "0.6021505376344086021505376344",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019000601",
+      "value": "0.4830508474576271186440677966",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019003400",
+      "value": "0.03513022410660205935796486978",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "0.5841503267973856209150326797",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "renter_share",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "0.3119266055045871559633027523",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "128.575",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "-149.623148890670943597968458",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_3mi"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "371.072773138513166536045031",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_5mi"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "443.00",
+      "value_text": null,
+      "vintage": "derived:acs5_2023:ring_1mi"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "907.225",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "-163.80",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "-302.075",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "12.475",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "-188.225",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "298.20",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "443.00",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "285.875",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "-381.175",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "-436.05",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "-212.20",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "-87.825",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "-1028.175",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "-467.40",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "287.075",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "380.075",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "309.825",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "440.25",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "386.40",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "336.775",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "634.20",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "-714.525",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "379.15",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "237.425",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "64.375",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "209.475",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "36.90",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "-327.175",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "325.575",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "537.425",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "-316.875",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "-589.75",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "-246.05",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "-156.20",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "183.60",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "632.425",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "rent_to_income_gap",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "-909.225",
+      "value_text": null,
+      "vintage": "derived:acs5_2023"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "county",
+      "geo_code": "22019",
+      "value": "0.04716672125777923354077956109",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "ring",
+      "geo_code": "5mi",
+      "value": "0.3468685478320715760495526497",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "ring",
+      "geo_code": "1mi",
+      "value": "2.716981132075471698113207547",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "ring",
+      "geo_code": "3mi",
+      "value": "0.6379746835443037974683544304",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001907",
+      "value": "1.409790209790209790209790210",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019003400",
+      "value": "17.37931034482758620689655172",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001908",
+      "value": "3.452054794520547945205479452",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001500",
+      "value": "3.15",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002001",
+      "value": "1.880597014925373134328358209",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001000",
+      "value": "3.9375",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002002",
+      "value": "4.271186440677966101694915254",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019003300",
+      "value": "1.289002557544757033248081841",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019000100",
+      "value": "2.366197183098591549295774648",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002100",
+      "value": "3.733333333333333333333333333",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002204",
+      "value": "1.314211212516297262059973924",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019000601",
+      "value": "1.607655502392344497607655502",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002205",
+      "value": "5.361702127659574468085106383",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002206",
+      "value": "10.72340425531914893617021277",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001402",
+      "value": "6.588235294117647058823529412",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002207",
+      "value": "6.545454545454545454545454545",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002208",
+      "value": "24",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002300",
+      "value": "15.04477611940298507462686567",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002401",
+      "value": "6.379746835443037974683544304",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001401",
+      "value": "2.265168539325842696629213483",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002402",
+      "value": "4.732394366197183098591549296",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019000200",
+      "value": "5.25",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001302",
+      "value": "2.52",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002500",
+      "value": "4.561085972850678733031674208",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019000602",
+      "value": "1.743944636678200692041522491",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002600",
+      "value": "2.388625592417061611374407583",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001301",
+      "value": "5.478260869565217391304347826",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002701",
+      "value": "11.85882352941176470588235294",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019000900",
+      "value": "2.382978723404255319148936170",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002702",
+      "value": "3.416949152542372881355932203",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019003602",
+      "value": "11.2",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001202",
+      "value": "1.3125",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019000300",
+      "value": "4.064516129032258064516129032",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002800",
+      "value": "2.716981132075471698113207547",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019003200",
+      "value": "9.509433962264150943396226415",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019002900",
+      "value": "5.793103448275862068965517241",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001201",
+      "value": "1.307392996108949416342412451",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019003000",
+      "value": "1.282442748091603053435114504",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019000800",
+      "value": "1.832727272727272727272727273",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019003101",
+      "value": "4.048192771084337349397590361",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019000400",
+      "value": "4.363636363636363636363636364",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019003102",
+      "value": "6.146341463414634146341463415",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019003601",
+      "value": "17.37931034482758620689655172",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001802",
+      "value": "0.9411764705882352941176470588",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001803",
+      "value": "3.130434782608695652173913043",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019000700",
+      "value": "1.150684931506849315068493151",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001901",
+      "value": "6.3",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001100",
+      "value": "0.8358208955223880597014925373",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019003500",
+      "value": "1.8",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001905",
+      "value": "1.417721518987341772151898734",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001700",
+      "value": "1.010020040080160320641282565",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001906",
+      "value": "3.073170731707317073170731707",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019001600",
+      "value": "2.458536585365853658536585366",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    },
+    {
+      "metric_code": "supply_pct_renter_stock_t36m",
+      "geo_type": "tract",
+      "geo_code": "22019000500",
+      "value": "1.787234042553191489361702128",
+      "value_text": null,
+      "vintage": "derived:2023-2025"
+    }
+  ]
+}
